@@ -118,6 +118,8 @@ COMP-078 — Workspace list icons, viewBox `0 0 16 16` at 15×15, stroke `#9A7B4
 
 COMP-079 — Stacking and slide glyphs, viewBox `0 0 18 18`, stroked, no fill. The top-right square stands for the selected node, whole when it is in front and cut where it is behind. Bring to front: `M7 3 H15 V11 H7 Z M7 7 H3 V15 H11 V11`. Send to back: `M3 7 H11 V15 H3 Z M7 7 V3 H15 V11 H11`. Presentation (the rail tile): `M2.5 3.5 H15.5 V12 H2.5 Z M9 12 V14.5 M6 15 H12`.
 
+COMP-082 — Document glyphs, viewBox `0 0 18 18` at 16×16, stroked `#5E452C` (light when on), no fill. Bold (the selection bar): `M5.5 3.5 H10 A2.75 2.75 0 0 1 10 9 H5.5 Z M5.5 9 H10.75 A3.25 3.25 0 0 1 10.75 15.5 H5.5 Z` at 1.7. Highlight (the selection bar): `M11 3.5 L14.5 7 L8.5 13 L5 9.5 Z M5 9.5 L3.5 14 L8.5 13 M3 16 H15` at 1.4. Full width (the switch, at 14×14): `M2 3 V15 M16 3 V15 M5 9 H13 M7 7 L5 9 L7 11 M11 7 L13 9 L11 11` at 1.5.
+
 ## Edge cases
 
 COMP-080 — When a bar has only the arrow controls, its estimated width for clamping is 330px (single arrow) or 290px (several); a node bar's estimate sums its items (30px per icon button, Bring to front and Send to back included, 80 Copy style, 56 Paste, 88 `→ Shape`, 100 `→ Question`, 92 `Convert ▾`, `6.6 × label length + 26` for Compile, 76 `Add slide`, 5 per divider).

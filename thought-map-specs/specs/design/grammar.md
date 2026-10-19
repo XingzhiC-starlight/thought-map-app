@@ -14,9 +14,9 @@ A new popover for the arrow color: white, radius 0, a 1px `#9A7B4F` hairline, th
 
 GRAM-001 — Structural surfaces — panes, panels, nodes, pages, menus, modals, popovers, buttons, toasts — have border-radius 0.
 
-GRAM-002 — The radius inventory is exhaustive: the `VIEWING MAP` pill (999px); the dock flyouts and the floating toolbar containers (6px); icon buttons inside icon strips — dock buttons, toolbar buttons, zoom and gear buttons, flyout cells (4px). The dock's own container is square. Shape kinds "rounded square" (10px), circle and oval (50%) are user content. Connection dots, endpoint handles and anchor previews are circles (50%) — system marks, not chrome. Nothing else is rounded; the opacity slider's track, stops and thumb are all square.
+GRAM-002 — The radius inventory is exhaustive: the `VIEWING MAP` pill (999px); the dock flyouts, the floating toolbar and the page's selection bar containers (6px); icon buttons inside icon strips — dock buttons, toolbar and selection-bar buttons, zoom and gear buttons, flyout cells (4px). The dock's own container is square. Shape kinds "rounded square" (10px), circle and oval (50%) are user content. Connection dots, endpoint handles and anchor previews are circles (50%) — system marks, not chrome. Nothing else is rounded; the opacity slider's track, stops and thumb are all square.
 
-GRAM-003 — Two chrome families. Icon strips (dock, flyouts, floating toolbar): 1px border in `--primary-100` (dock) or `--primary-200` (flyouts, toolbar), the rest shadow (dock) or hover shadow, and the radii GRAM-002 grants them. Floating panels (popovers, menus, modals, the add popover, the drag chips): radius 0, a 1px `#9A7B4F` hairline, the hover shadow. No cards, sheets or bubble metaphors; floating chrome floats by hairline and elevation only.
+GRAM-003 — Two chrome families. Icon strips (dock, flyouts, floating toolbar, the page's selection bar): 1px border in `--primary-100` (dock) or `--primary-200` (flyouts, toolbar, selection bar), the rest shadow (dock) or hover shadow, and the radii GRAM-002 grants them. Floating panels (popovers, menus, modals, the add popover, the drag chips): radius 0, a 1px `#9A7B4F` hairline, the hover shadow. No cards, sheets or bubble metaphors; floating chrome floats by hairline and elevation only.
 
 GRAM-004 — No scrim anywhere except behind a modal dialog (`rgba(63,48,32,0.38)`).
 
@@ -56,7 +56,9 @@ GRAM-033 — Collaborator inks are a closed set of six — Blue `#2F6690`, Plum 
 
 GRAM-034 — Presence marks live only while their person is present; they are never stored, never animated in or out (same-frame cuts), and never take a pointer event except the initials squares in the presence strip. They follow the chrome families: initials squares, name tags and the `Share` button are square (radius 0); the remote pointer is a glyph, not chrome.
 
-GRAM-035 — Selected text — the highlight behind words selected with the pointer or the keyboard — is pale blue `#CFE3F7` everywhere text can be selected: the node editor, document headers, paragraphs and list items, the document title, every rename input, the slide title, the email and invite fields. The text keeps its own color on it. The pale blue is used for nothing else, and it is distinct from the collaborator Blue `#2F6690` (GRAM-033), which stays reserved for presence.
+GRAM-035 — Selected text — the highlight behind words selected with the pointer or the keyboard — is pale blue `#CFE3F7` everywhere text can be selected: the node editor, document headers, paragraphs and list items, the document title, every rename input, the slide title, the email and invite fields. The same pale blue fills the rows of a block selection on the page ([CDOC-073](components-document.md)). The text keeps its own color on it. The pale blue is used for nothing else, and it is distinct from the collaborator Blue `#2F6690` (GRAM-033), which stays reserved for presence.
+
+GRAM-036 — Highlighter yellow `#FAE38C` ([tokens.json](tokens.json) `color.mark.highlight`) is the user's own mark on body text ([EDIT-066](../product/documents-editing.md)) and nothing else: no system state wears it, no UI offers it as a fill, and it is the only highlighter color. It is distinct from the palette Yellow `#F7D774` and from the transient section flash.
 *Why:* the earlier yellow selection vanished inside yellow questions and against the yellow section flash, so the user could not see what they had selected.
 
 ### Marks and motion

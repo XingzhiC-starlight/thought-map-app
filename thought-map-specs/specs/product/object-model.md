@@ -31,7 +31,7 @@ OM-008 — `style.opacity` is an integer percent 0–100 (default 100) applied t
 
 OM-009 — Empty `text` is a legal state for any node, questions included. The node renders without text; document surfaces show the placeholder "Untitled question" for a question with empty text (presentation only, never stored).
 
-OM-010 — A question owns at most one canonical answer, keyed by the node's id and stored beside the canvas's documents, never on the node object. Canvas operations, undo included, never touch it.
+OM-010 — A question owns at most one canonical answer, keyed by the node's id and stored beside the canvas's documents, never on the node object. Canvas operations, the canvas's undo included, never touch it; the page's undo can ([EDIT-082](documents-editing.md)).
 
 ### Edge (arrow)
 
@@ -51,7 +51,9 @@ OM-016 — No two edges share the same `{a, aAnchor, b, bAnchor}` pair in either
 
 OM-017 — A document is `{id, name, createdAt, blocks: Block[]}`. `createdAt` is a Unix millisecond timestamp.
 
-OM-018 — A block is one of: `{id, kind: 'h1', nodeId}` (a section marker), `{id, kind: 'p', text}` (a paragraph), `{id, kind: 'li', list: 'ul' | 'ol', depth: 0..3, text}` (a list item).
+OM-018 — A block is one of: `{id, kind: 'h1', nodeId}` (a section marker), `{id, kind: 'p', text, marks}` (a paragraph), `{id, kind: 'li', list: 'ul' | 'ol', depth: 0..3, text, marks}` (a list item).
+
+OM-044 — `marks` is an array of `{start, end, kind: 'bold' | 'highlight'}`: half-open character ranges into the block's `text` (0 ≤ start < end ≤ text length), sorted by start; ranges of one kind never overlap or touch (adjacent runs merge), while a bold range and a highlight range may overlap. An absent or empty array means plain text. Marks are part of the block's text and save and win with it as one field group ([ACCT-012](account-and-data.md)). Section markers, nodes and documents' names carry no marks ([EDIT-065](documents-editing.md)).
 
 OM-019 — An `h1` block is a pure membership marker: it stores only the id of a question node and contributes the section's position. It stores no text. H1 is the only heading level in the product.
 
@@ -71,7 +73,7 @@ OM-026 — A question's answer counts as "written" when any of its blocks holds 
 
 ### Canvas, folder, world
 
-OM-027 — A canvas is shared content plus one placement per person in it. The shared part is `{id, name, ownerId, content}` where `content = {nodes, edges, docs, answers, slides}`; it is the same for everyone in the canvas. Each person's placement is `{role: 'owner' | 'editor' | 'viewer', ink, folderId: string | null, ord, lastOpened, view}` where `view = {pan: {x, y}, zoom, openDocId, layout: 'doc' | 'split' | 'map', libCollapsed, docLibCollapsed, docStates: {[docId]: {layout?, outlineCollapsed?, scroll?}}}`; it is that person's alone ([COLLAB-016](collaboration.md), [ACCT-026](account-and-data.md)).
+OM-027 — A canvas is shared content plus one placement per person in it. The shared part is `{id, name, ownerId, content}` where `content = {nodes, edges, docs, answers, slides}`; it is the same for everyone in the canvas. Each person's placement is `{role: 'owner' | 'editor' | 'viewer', ink, folderId: string | null, ord, lastOpened, view}` where `view = {pan: {x, y}, zoom, openDocId, layout: 'doc' | 'split' | 'map', libCollapsed, docLibCollapsed, docStates: {[docId]: {layout?, outlineCollapsed?, scroll?, fullWidth?}}}`; it is that person's alone ([COLLAB-016](collaboration.md), [ACCT-026](account-and-data.md)).
 
 OM-028 — Canvas sealing: a canvas is a closed world. Its nodes, arrows, documents and canonical answers exist only within it; no act on one canvas reads or writes another; no surface aggregates content across canvases. Membership, compile, the live link and the read-only split map are all canvas-local.
 *Why:* the compile gradient assumes a map whose questions belong together; one unbounded map would erode that as the tool is used for more than one thing.
@@ -82,7 +84,7 @@ OM-030 — Ordering is manual, never recency. Items carry an integer `ord`; the 
 
 OM-031 — A created or moved item takes the FIRST slot of its container: `min(ord) − 10` over the container's remaining items (both root canvases and folders count at the root; an empty container seeds at 0). A reorder drop rewrites the whole container's `ord`s as multiples of ten (0, 10, 20, …).
 
-OM-032 — A user's world is `{canvases, folders, preferences}` — the canvases they own or are a member of, each seen through their own placement, and their own folders and preferences — where preferences = `{atHome, curCanvasId, homeView: 'grid' | 'list', homeLoc: folderId | null, outlineWidth, settings: {showTypeBadge, grid}, qColor, shapeKind, shapeColor, qSetup, shapeSetup}`. Preferences are tool and posture state, not map content; sealing governs content only.
+OM-032 — A user's world is `{canvases, folders, preferences}` — the canvases they own or are a member of, each seen through their own placement, and their own folders and preferences — where preferences = `{atHome, curCanvasId, homeView: 'grid' | 'list', homeLoc: folderId | null, outlineWidth, outlineWidthDoc, settings: {showTypeBadge, grid}, qColor, shapeKind, shapeColor, qSetup, shapeSetup}`. Preferences are tool and posture state, not map content; sealing governs content only.
 
 OM-033 — The Question tool's working setup is `qSetup = {textColor, textSize, bold, align, w, h}` (factory `#2D2D2D`, 14, false, center, 210, 88); its working color is `qColor` (factory `#F7D774`).
 

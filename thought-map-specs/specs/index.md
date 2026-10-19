@@ -20,8 +20,8 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/canvas-arrows.md](product/canvas-arrows.md) | Arrow creation, geometry, the arrow bar, insert shape, re-anchoring | `ARROW-` |
 | [product/canvas-clipboard.md](product/canvas-clipboard.md) | `⌘C`/`⌘V`: payload, Miro, external text | `CLIP-` |
 | [product/canvas-snapping.md](product/canvas-snapping.md) | Alignment guides, equal spacing, dimension matching | `SNAP-` |
-| [product/documents.md](product/documents.md) | Library and rail, library order and reorder, compile, membership and live link, open/close, page chrome, outline, block rendering | `DOC-` |
-| [product/documents-editing.md](product/documents-editing.md) | Row menus, exact keyboard behavior, markdown triggers, minting | `EDIT-` |
+| [product/documents.md](product/documents.md) | Library and rail, library order and reorder, compile, membership and live link, open/close, page chrome, outline, block rendering, page width and the room below | `DOC-` |
+| [product/documents-editing.md](product/documents-editing.md) | Row menus, exact keyboard behavior, markdown triggers, minting, selecting across blocks, the selection bar, bold and highlight, page copy and paste, the page's undo | `EDIT-` |
 | [product/split-view.md](product/split-view.md) | Layout states, the read-only map, add popover, section-chip drag, member highlight | `SPLIT-` |
 | [product/presentation.md](product/presentation.md) | The canvas's presentation: slides from a selection, default titles, the presentation view, presenting full screen, PNG and PDF download | `PRES-` |
 | [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, document/canvas/folder deletion | `DEL-` |
@@ -31,7 +31,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [design/tokens.json](design/tokens.json) | Every color, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
 | [design/grammar.md](design/grammar.md) | Radius inventory, chrome families, banned chrome, color reservations, typography roles, copy conventions | `GRAM-` |
 | [design/components.md](design/components.md) | Canvas and canvas chrome with exact styles; shape silhouettes; icon paths | `COMP-` |
-| [design/components-document.md](design/components-document.md) | Library, rail, document pane, outline, block rows, menus, layout control | `CDOC-` |
+| [design/components-document.md](design/components-document.md) | Library, rail, document pane, outline, block rows, menus, selected rows, the selection bar, marks, the Full width switch, layout control | `CDOC-` |
 | [design/components-workspace.md](design/components-workspace.md) | Workspace header, toggle, tiles, rows, menus, chip, marks | `CWS-` |
 | [design/components-collab.md](design/components-collab.md) | Presence strip, initials, remote pointers and outlines, caret bars, the Share dialog's parts | `CCOL-` |
 | [design/components-presentation.md](design/components-presentation.md) | Presentation view, sorter, stage, the slide page in slide units, presenting, downloads | `CPRS-` |
@@ -59,6 +59,12 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Compile** — turn the selected questions into a new document in reading order.
 - **Mint** — create a question node from inside a document (`+ → Question` or `# `).
 - **Live link** — header text = node text; section body = canonical answer; edits anywhere show everywhere.
+- **Block selection** — whole rows of the page selected at once, tinted pale blue, acted on together ([EDIT-051](product/documents-editing.md)).
+- **Selection bar** — the small strip above a selection on the page: Turn into, Bold, Highlight.
+- **Marks** — bold and highlight on runs of body text, stored with the block's text; headers never carry them.
+- **Page undo** — a document's own undo stack for everything done on its page, separate from the canvas's.
+- **Room below** — the half-pane of empty space the page always keeps under its last row.
+- **Full width** — a person's per-document switch that widens the full-document column to the pane.
 - **Member highlight** — the selection-outline treatment on an open document's member questions; a highlight, not a selection.
 - **Read-only map / split layout** — the canvas beside an open document, pan and zoom only, marked by the `VIEWING MAP` pill.
 - **Presentation** — a canvas's one ordered list of slides, for showing its thinking step by step.
@@ -71,7 +77,7 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Transient amber** — `#A97415`, used only for marks that live inside a gesture.
 - **Screen-fixed** — a mark whose size is specified in screen pixels and divided by the zoom when drawn in the canvas.
 - **Hairline** — the 1px `#9A7B4F` border of floating panels.
-- **Icon strip** — the dock, its flyouts and the floating toolbar: the one chrome family with rounded corners.
+- **Icon strip** — the dock, its flyouts, the floating toolbar and the page's selection bar: the one chrome family with rounded corners.
 - **Status word** — `● SAVED` / `○ SAVING` / `○ OFFLINE` (and `○ VIEW ONLY` for a viewer), the only persistent trace of saving.
 - **Owner / editor / viewer** — the three roles in a canvas: its one creator; a member who may change it; a member who may only look.
 - **Shared / private** — a canvas with / without members or pending invites besides its owner.
@@ -100,7 +106,7 @@ INV-007 — The read-only map is the same renderer with editing disabled; its do
 
 INV-008 — The member highlight dresses an open document's members in the selection outline and never coexists with a real selection ([SPLIT-030](product/split-view.md)).
 
-INV-009 — Undo is canvas-only, canvas-scoped and in memory; document edits, memberships and answers are never undoable ([CANVAS-038](product/canvas.md)).
+INV-009 — Undo is per person and in memory, on two kinds of stack: the canvas's, for canvas acts, and each document's own, for everything done on its page — answers, memberships and mints included; `⌘Z` picks one by layout. Neither reverts a change someone else saved since, and the end-of-question dialog's acts are on neither ([CANVAS-038](product/canvas.md), [EDIT-080](product/documents-editing.md), [KEY-014](product/keyboard.md)).
 
 INV-010 — An account is required; signed out, only the sign-in screen renders; the browser never holds a copy of the user's world, only the changes the account has not yet confirmed, each leaving the browser once confirmed ([ACCT-001](product/account-and-data.md), [ACCT-007](product/account-and-data.md), [ACCT-070](product/account-and-data.md)).
 
@@ -114,7 +120,7 @@ INV-014 — Every count, name and sentence the user sees is in [motion-and-copy.
 
 INV-015 — A first sign-in to an empty account shows an empty workspace with only the create tile; a fresh canvas is born blank; no demo content ever ships ([WS-002](product/workspace.md), [OM-038](product/object-model.md)).
 
-INV-018 — Collaboration never takes control from the person at the keyboard: a remote change never interrupts a gesture or the field being typed in, never enters or clears their undo stack, and their undo never reverts anyone else's change ([COLLAB-051](product/collaboration.md), [COLLAB-052](product/collaboration.md), [CANVAS-040](product/canvas.md)).
+INV-018 — Collaboration never takes control from the person at the keyboard: a remote change never interrupts a gesture or the field being typed in, never enters or clears their undo stacks, and their undo never reverts anyone else's change ([COLLAB-051](product/collaboration.md), [COLLAB-052](product/collaboration.md), [CANVAS-040](product/canvas.md)).
 
 INV-019 — Shared content is the same for everyone in a canvas; placement, posture, folders and preferences are each person's own and never seen by anyone else ([OM-027](product/object-model.md), [ACCT-026](product/account-and-data.md)).
 

@@ -28,7 +28,7 @@ SPLIT-007 — In full map the canvas is fully editable with the document still o
 
 ### The read-only map
 
-SPLIT-010 — In split layout the canvas is the same renderer with editing disabled: same settings (badge, grid), full pan and zoom; a left drag on the ground pans; the pointer shows `grab` / `grabbing`. No selection, no selection marks, no toolbar, no tools, no undo, no paste, no in-place editing. The one system exception is the member highlight (SPLIT-030). A viewer's map is this read-only map in every layout, without the add popover and the section-chip drag ([COLLAB-003](collaboration.md)).
+SPLIT-010 — In split layout the canvas is the same renderer with editing disabled: same settings (badge, grid), full pan and zoom; a left drag on the ground pans; the pointer shows `grab` / `grabbing`. No selection, no selection marks, no toolbar, no tools, no canvas undo (`⌘Z` there undoes the open document's page, [KEY-014](keyboard.md)), no paste, no in-place editing. The one system exception is the member highlight (SPLIT-030). A viewer's map is this read-only map in every layout, without the add popover and the section-chip drag ([COLLAB-003](collaboration.md)).
 
 SPLIT-011 — The sole state marker is the `VIEWING MAP` pill at the top center of the canvas ([COMP-050](../design/components.md)); it is non-interactive. No other chrome marks the state.
 

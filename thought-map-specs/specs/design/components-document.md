@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Exact styles for the library sidebar and rail (with the presentation section and tile), the in-place rename, the library reorder chip and line, the document pane and its title row, the outline rail, block rows with their hover controls and menus, the insertion line, and the layout control. Behavior is in [documents.md](../product/documents.md), [documents-editing.md](../product/documents-editing.md) and [split-view.md](../product/split-view.md). IDs: `CDOC-`.
+Exact styles for the library sidebar and rail (with the presentation section and tile), the in-place rename, the library reorder chip and line, the document pane and its title row, the outline rail, block rows with their hover controls and menus, the insertion line, the page's editing surface, the room below, the full-document column, selected rows, the selection bar, bold and highlight, the Full width switch, and the layout control. Behavior is in [documents.md](../product/documents.md), [documents-editing.md](../product/documents-editing.md) and [split-view.md](../product/split-view.md). IDs: `CDOC-`.
 
 ## Worked example
 
@@ -74,19 +74,35 @@ CDOC-042 — Insertion line (drag path): absolute in the scroll area, left 58, w
 
 ### The page
 
-CDOC-050 — Scroll area: `flex: 1`, `overflow-y: auto`, relative, padding 2px 6px 120px 8px, cursor text.
+CDOC-050 — Scroll area: `flex: 1`, `overflow-y: auto`, relative, padding 2px 6px 0 8px, cursor text; its content ends with the room below (CDOC-071).
 
-CDOC-051 — Block row: flex, 10px gap, relative, max-width 570. A header row has margin-top 26 (0 when it is the first rendered row); every other row margin-top 6. A header row's background is `rgba(247,215,116,0.45)` while flashing (`transition: background 600ms ease`), `rgba(169,116,21,0.08)` while it is a member-drag target (with `outline: 2px solid #A97415; outline-offset: 4px`), else transparent.
+CDOC-051 — Block row: flex, 10px gap, relative; max-width 570 in split layout, and in full-document layout the full width of the centered column (CDOC-072). A header row has margin-top 26 (0 when it is the first rendered row); every other row margin-top 6. A header row's background is `rgba(247,215,116,0.45)` while flashing (`transition: background 600ms ease`), `rgba(169,116,21,0.08)` while it is a member-drag target (with `outline: 2px solid #A97415; outline-offset: 4px`), else transparent.
 
 CDOC-052 — Gutter: width 40 (`flex: 0 0 40px`), right-aligned, padding-right 2, padding-top 8 for headers and 2 for body rows. Ordinal: label face 9px, `#BFA37A`, 0.08em. Free-block mark `¶`: label face 11px, `#BFA37A`. Hover controls replace the ordinal: a right-aligned flex with 3px gap — `+` 16×16, `1px solid #9A7B4F`, `#5E452C`, 11px, line-height 14px, centered, 700, white, hover `--primary-50`; `⋮` 16×16, `1px solid #EEE6D7`, `#9A7B4F`, 10px, line-height 14px, centered, white, hover ink.
 
-CDOC-053 — Header field: a textarea with no border, transparent, heading face 800 19px `#3F3020`, width 100%, padding 0, line-height 1.35, `resize: none`, overflow hidden, one row, auto-grown to its content with a 26px minimum; placeholder `Untitled question` italic `#BFA37A`.
+CDOC-053 — Header field: a plain-text field of the page's editing surface (CDOC-070) with no border, transparent, heading face 800 19px `#3F3020`, width 100%, padding 0, line-height 1.35, `resize: none`, overflow hidden, one row, auto-grown to its content with a 26px minimum; placeholder `Untitled question` italic `#BFA37A`.
 
-CDOC-054 — Body row content: `flex: 1`, min-width 0, relative, padding-left `depth × 22` for list items; inside, a flex row (8px gap, align start) of the marker span and the field. Marker span: `flex: 0 0 auto`, min-width 16, right-aligned, `#5E452C`, `user-select: none`; bullets in the thought face 13.5px line-height 1.75; numbers in the metric face 11px, padding-top 1. The field: thought face 13.5px, line-height 1.75, `#3F3020` (free blocks `#8A8A8A`), no border, transparent, width 100%, `resize: none`, overflow hidden, padding 0, auto-grown with a 24px minimum.
+CDOC-054 — Body row content: `flex: 1`, min-width 0, relative, padding-left `depth × 22` for list items; inside, a flex row (8px gap, align start) of the marker span and the field. Marker span: `flex: 0 0 auto`, min-width 16, right-aligned, `#5E452C`, `user-select: none`; bullets in the thought face 13.5px line-height 1.75; numbers in the metric face 11px, padding-top 1. The field: a rich-text field of the page's editing surface (CDOC-070) carrying bold and highlight runs (CDOC-075), thought face 13.5px, line-height 1.75, `#3F3020` (free blocks `#8A8A8A`), no border, transparent, width 100%, `resize: none`, overflow hidden, padding 0, auto-grown with a 24px minimum.
 
 CDOC-055 — Placeholder row: margin-top 6, the hint in the thought face italic 13px `#BFA37A`, cursor text, padding 2px 0.
 
 CDOC-056 — Post-commit badge under a header: inline-block, background `#F7D774`, `#3F3020`, label face 7.5px, 0.08em, 700, padding 3px 7px, margin-top 4: `NEW QUESTION · ADDED TO THE MAP`.
+
+### Selection, marks and width
+
+CDOC-070 — Editing surface: the page's headers and body fields are parts of one editable surface, so a native text selection can run across rows ([EDIT-050](../product/documents-editing.md)); one textarea per row cannot do this and is not used. List markers, ordinals, the `¶` mark, the gutter and its hover controls, and the room below are `user-select: none`. Selected text uses `#CFE3F7` ([GRAM-035](grammar.md)).
+
+CDOC-071 — Room below ([DOC-083](../product/documents.md)): the scroll area's content ends with an empty spacer whose height is 50% of the scroll area's client height, re-measured on resize and on every layout change; cursor text. It replaces the scroll area's former 120px bottom padding.
+
+CDOC-072 — Full-document column ([DOC-085](../product/documents.md)): the rows sit in one column centered in the scroll area with `margin: 0 auto`: standard `width: min(750px, calc(100% − 48px))`; Full width `width: calc(100% − 96px)` with `max-width: calc(100% − 48px)`. Each row fills the column: the 40px gutter, the 10px gap and the field taking the rest. The insertion line ([CDOC-042](components-document.md)) and the caret bars ([CCOL-013](components-collab.md)) follow the column's left edge. Switching width cuts on the same frame ([MOTION-019](motion-and-copy.md)). In split layout there is no column: rows keep max-width 570 at the scroll area's left.
+
+CDOC-073 — Selected rows ([EDIT-051](../product/documents-editing.md)): `#CFE3F7` fills each selected row's content box from the gutter's right edge to the end of the measure, extended 3px above and below so consecutive selected rows read as one band; radius 0; the gutter stays clear; header rows the same. The text keeps its ink and its highlight on the band.
+
+CDOC-074 — Selection bar ([EDIT-061](../product/documents-editing.md)): the icon-strip family of the floating toolbar ([COMP-043](components.md)) — absolute in the scroll area at the computed position, `translateX(−50%)`, z 45; the strip white, `1px solid #EEE6D7`, radius 6, hover shadow, padding 5px 6px, a row with 4px gaps, `white-space: nowrap`. Items: the Turn into chip, a ghost text chip ([COMP-045](components.md)) — padding 6px 10px, `--primary-50`, `1px solid #EEE6D7`, label in the heading face 700 11px `#5E452C` ending in ` ▾`, the open state `1px solid #3F3020`; a divider 1×20 `#F6F1E7` with 2px horizontal margins; Bold and Highlight as 26×26 icon buttons ([COMP-044](components.md)) with the glyphs of [COMP-082](components.md), the on state as COMP-044's active state. The Turn into menu takes the insert menu's shell ([CDOC-040](components-document.md)) at width 200, left 0, `top: 100%`, margin-top 4: its rows `Text`, `Bullet list`, `Numbered list` styled as CDOC-040's Text, Bullet list and Numbered list rows, the checked row ending in a right-aligned `✓` in `#5E452C` 11px.
+
+CDOC-075 — Marks ([EDIT-066](../product/documents-editing.md)): bold is the thought face at weight 700; highlight is `background: #FAE38C` on the run ([GRAM-036](grammar.md)), no padding, no radius, `box-decoration-break: clone` across wrapped lines. The text keeps its ink under both — free blocks their muted `#8A8A8A`.
+
+CDOC-076 — Full width switch ([DOC-086](../product/documents.md)): absolute top 14 / right 118 of the shell's main region — directly left of the layout control with a 6px gap — one 32×26 segment in the layout control's chrome: `1px solid #9A7B4F`, white, rest shadow, z 40, cursor pointer, glyph `#5E452C` ([COMP-082](components.md)); while on, background `#3F3020` and glyph `#FBF8F2`. Rendered only in full-document layout.
 
 ### Layout control
 

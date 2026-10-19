@@ -2,11 +2,11 @@
 
 ## Purpose
 
-The library sidebar and rail, library order and reorder, compiling selected questions into a new document, the membership and live-link rules, opening and closing a document, the page's chrome, outline rail, block rendering and typography rules. Editing keystrokes, menus and minting are in [documents-editing.md](documents-editing.md); the read-only map and add-to-document gestures in [split-view.md](split-view.md). IDs: `DOC-`.
+The library sidebar and rail, library order and reorder, compiling selected questions into a new document, the membership and live-link rules, opening and closing a document, the page's chrome, outline rail, block rendering and typography rules, and the page's width and the room below its last row. Editing keystrokes, menus and minting are in [documents-editing.md](documents-editing.md); the read-only map and add-to-document gestures in [split-view.md](split-view.md). IDs: `DOC-`.
 
 ## Worked example
 
-Mei marquees four questions and presses `Compile 4 questions`. A document named "Why do we remember emotional events more vividly?" (the first question in reading order) prepends to the library, the library collapses to a rail of initials tiles, the document opens beside the read-only map, the map zooms to fit the four members, and a toast says `Compiled 4 questions — saved to the library`. The page shows four numbered headers, the first followed by the italic hint "Write the answer — or paste one back from your AI chat." She clicks the hint and writes. In the outline rail she drags section 04 above 02; the whole section moves and the ordinals renumber. She double-clicks a header, edits a word, and watches the node on the map change too. She presses `[` for the full document: the library opens beside the page with this document's row highlighted, and she drags it to the top of the list. She double-clicks another row to rename it: the name stays where it was, all of it selected in pale blue; she presses → and the caret jumps after the last letter, and she types on from there.
+Mei marquees four questions and presses `Compile 4 questions`. A document named "Why do we remember emotional events more vividly?" (the first question in reading order) prepends to the library, the library collapses to a rail of initials tiles, the document opens beside the read-only map, the map zooms to fit the four members, and a toast says `Compiled 4 questions — saved to the library`. The page shows four numbered headers, the first followed by the italic hint "Write the answer — or paste one back from your AI chat." She clicks the hint and writes. In the outline rail she drags section 04 above 02; the whole section moves and the ordinals renumber. She double-clicks a header, edits a word, and watches the node on the map change too. She presses `[` for the full document: the library opens beside the page with this document's row highlighted, and she drags it to the top of the list. She double-clicks another row to rename it: the name stays where it was, all of it selected in pale blue; she presses → and the caret jumps after the last letter, and she types on from there. Back on the page she switches Full width on and the text stretches across the pane; writing the last answer, she never types against the pane's bottom edge — the page keeps half a pane of room below her last line and scrolls to keep the caret clear of the edge.
 
 ## Behaviors
 
@@ -58,7 +58,7 @@ DOC-014 — The document's `createdAt` is the compile time; it takes the library
 
 ### Membership and the live link
 
-DOC-020 — A section header IS the node's text: editing the header edits the node, and editing the node (in-place on the canvas) updates every header for it, live, in every document. A section body IS the node's canonical answer, shared by every document the question is in. Only plain text crosses the link — styling, bold, position, fill and arrows never do.
+DOC-020 — A section header IS the node's text: editing the header edits the node, and editing the node (in-place on the canvas) updates every header for it, live, in every document. A section body IS the node's canonical answer, shared by every document the question is in. Only plain text crosses the link — the node's styling (its bold included), position, fill and arrows never reach a header, and a header never carries the bold and highlight marks of body text ([EDIT-065](documents-editing.md)). Marks inside a canonical answer are part of the answer and render in every document it is in.
 
 DOC-021 — A document holds at most one section per question ([OM-021](object-model.md)). Adding a question that is already a member reveals its section (scroll + flash) instead of adding.
 
@@ -90,17 +90,17 @@ DOC-050 — The outline rail shows the eyebrow `OUTLINE` with a collapse chevron
 
 DOC-051 — Clicking a row smooth-scrolls the page to that section (row top minus 10px). Double-clicking scrolls and focuses the header.
 
-DOC-052 — Dragging a row reorders: dropping on another row moves the section's marker directly before that row's marker; dropping on the end zone (26px tall, below the last row) moves it to the end. The hovered target shows a 2px amber top border. The WHOLE section moves because the answer rides the marker; document-local blocks hold their positions. Dropping a row on itself changes nothing. Reordering is not undoable.
+DOC-052 — Dragging a row reorders: dropping on another row moves the section's marker directly before that row's marker; dropping on the end zone (26px tall, below the last row) moves it to the end. The hovered target shows a 2px amber top border. The WHOLE section moves because the answer rides the marker; document-local blocks hold their positions. Dropping a row on itself changes nothing. A reorder is one step on the page's undo stack ([EDIT-080](documents-editing.md)).
 
 DOC-053 — Free blocks (paragraphs above the first section) appear above the section rows as non-draggable muted rows marked `¶`, labelled with the block's text or `Free block` when empty; clicking one scrolls to it. The outline never accepts add-drops from the map.
 
 DOC-054 — Collapsed, the outline is a 26px vertical tab showing an outline glyph and the vertical text `OUTLINE · N` (N = member count); clicking it expands (tooltip `Open the outline — N sections`).
 
-DOC-055 — A 7px drag rail right of the outline (tooltip `Drag to resize the outline`) resizes it: width = width at press + pointer travel, clamped to 120–320px; default 172px. The width is an account-wide preference. The collapsed state is remembered per document; a document with no stored choice is collapsed in split layout and expanded in full-document layout.
+DOC-055 — A 7px drag rail right of the outline (tooltip `Drag to resize the outline`) resizes it: width = width at press + pointer travel, clamped to 120–320px. Split and full-document layouts each keep their own width — default 172px in split, 240px in full document — and each is an account-wide preference changed only by dragging in its own layout ([OM-032](object-model.md)). The collapsed state is remembered per document; a document with no stored choice is collapsed in split layout and expanded in full-document layout.
 
 ### The page: structure and typography
 
-DOC-060 — The page renders, in order, the document's own blocks, with each section marker followed by the blocks of its question's canonical answer. Every row is capped at 570px: a 40px ordinal gutter, a 10px gap and a 520px text measure.
+DOC-060 — The page renders, in order, the document's own blocks, with each section marker followed by the blocks of its question's canonical answer. Every row is a 40px ordinal gutter, a 10px gap and the text measure: 520px in split layout, where the rows sit at the scroll area's left; in full-document layout 700px, or wider with Full width, in a column centered in the scroll area ([DOC-085](documents.md)).
 
 DOC-061 — A section header row shows its ordinal in the gutter; a free block shows `¶`; answer blocks and materialized local blocks show nothing. On row hover the gutter content yields to the hover controls ([EDIT-001](documents-editing.md)).
 
@@ -122,6 +122,16 @@ DOC-069 — Hover controls appear in the gutter of the hovered row: `+` (tooltip
 
 DOC-070 — The page's scroll position is remembered per document 300ms after scrolling stops and restored on reopen.
 
+### Page width and the room below
+
+DOC-083 — The room below: the page always ends with empty space below its last rendered row, as tall as half the scroll area's visible height, so the last row can always scroll up to the middle of the pane. It holds in every layout that shows the page and at every length, the empty page included. It is the scroll area's whitespace: a click in it follows DOC-068.
+
+DOC-084 — Caret clearance: whenever typing, Enter, a paste or an undo puts the caret — or the moving end of a selection — within 120px of the scroll area's visible bottom edge, or below it, the page scrolls at once, without animation, until that line's bottom sits 120px above the edge. It never scrolls the other way by itself, and scrolling by hand is never resisted.
+
+DOC-085 — Width in full-document layout: the rows stand in one column centered in the scroll area (the space right of the outline). The standard column is the 50px gutter-and-gap plus a 700px measure; with the document's Full width on, the column is the scroll area's width less 48px on each side. Either column narrows to keep at least 24px on each side when the scroll area is smaller. The title row and meta line stay where they are, above the outline and the page. Split layout always uses the 520px measure at the scroll area's left.
+
+DOC-086 — The Full width switch is a single button left of the layout control, shown only in full-document layout, with the tooltip `Full width` while off and `Standard width` while on ([CDOC-076](../design/components-document.md)). Clicking it toggles the open document between the standard column and full width at once, keeping the row at the top of the viewport where it was. The choice is per document and per person — part of that person's view of the canvas ([OM-027](object-model.md)), default off — so it is the same for viewers and never changes anyone else's page.
+
 ## Edge cases
 
 DOC-071 — A document whose first ordered question is empty is named `Untitled document` even if later questions have text.
@@ -135,6 +145,10 @@ DOC-074 — The initials tile for a one-word name shows one letter.
 DOC-081 — Another person's reorder during your library drag moves the rows beneath it, and the target recomputes against the new order on the next frame. A drag whose document is deleted meanwhile ends at once with no effect and no snap-back; a rename made elsewhere leaves the chip showing the name it lifted with. Being made a viewer mid-drag ends the drag with no effect ([COLLAB-019](collaboration.md)). A drag is never stored.
 
 DOC-082 — A remote rename of a document you are renaming is held until your field loses focus ([COLLAB-051](collaboration.md)); deleting the document you are renaming discards the rename ([COLLAB-053](collaboration.md)).
+
+DOC-087 — In a scroll area shorter than 360px the caret clearance of DOC-084 is a third of its visible height instead of 120px.
+
+DOC-088 — The outline scrolls on its own and keeps no room below; the room below and the caret clearance belong to the page's scroll area alone.
 
 ## Out of scope
 

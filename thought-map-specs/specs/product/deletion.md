@@ -34,7 +34,7 @@ DEL-016 — Shapes and arrows delete without confirmation ([SEL-036](canvas-sele
 
 ### Removing a section from one document
 
-DEL-020 — "Remove from this document" is non-destructive by construction and therefore never confirmed: the section marker leaves this document only; the node, its canonical answer and its arrows are untouched; numbering closes the gap. It is not undoable (a document edit). Toast `Removed from "<name>"` (the document name through the 52-character truncation). Exactly two affordances, identical in effect: the section header's `⋮` entry ([EDIT-005](documents-editing.md)) and the add popover's member state ([SPLIT-017](split-view.md)). The outline rail is not one.
+DEL-020 — "Remove from this document" is non-destructive by construction and therefore never confirmed: the section marker leaves this document only; the node, its canonical answer and its arrows are untouched; numbering closes the gap. It is one step on the page's undo stack ([EDIT-080](documents-editing.md)). Toast `Removed from "<name>"` (the document name through the 52-character truncation). Exactly two affordances, identical in effect: the section header's `⋮` entry ([EDIT-005](documents-editing.md)) and the add popover's member state ([SPLIT-017](split-view.md)). The outline rail is not one.
 
 DEL-021 — A question removed from its last document keeps its canonical answer latent ([OM-025](object-model.md)).
 

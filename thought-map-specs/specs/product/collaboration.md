@@ -68,7 +68,7 @@ COLLAB-043 — While another person edits a node's text in place, the node also 
 
 COLLAB-044 — Live gestures: while another person moves or resizes nodes, those nodes move and resize on your map as they do, streamed like pointers (COLLAB-041), and settle where they release. Nothing else of their gestures is shown — no marquee, arrow preview, guide, snap mark or chip.
 
-COLLAB-045 — Document presence: on a document page, the block another person's caret is in — a header, a paragraph or a list item — shows a 2px bar in their ink at the left edge of its gutter for as long as their caret stays there ([CCOL-012](../design/components-collab.md)); hovering the row still shows your hover controls beside it. In the expanded library, a document's row carries the initials squares of the other people who have it open, at the right of its meta line; the collapsed rail shows none.
+COLLAB-045 — Document presence: on a document page, the block another person's caret is in — a header, a paragraph or a list item; while they hold a selection, the row its moving end is in — shows a 2px bar in their ink at the left edge of its gutter for as long as their caret stays there ([CCOL-013](../design/components-collab.md)); hovering the row still shows your hover controls beside it. In the expanded library, a document's row carries the initials squares of the other people who have it open, at the right of its meta line; the collapsed rail shows none.
 
 ### Remote changes
 
@@ -79,9 +79,9 @@ COLLAB-051 — A remote change never interrupts what you are doing:
 - The text field you are typing in — node editor, header, body block, document title, a rename input — keeps your text. A remote change to that same text is held until the field loses focus: if you typed after it arrived, your save came later and stands; if you did not, the held text shows when the field loses focus.
 - Open menus, popovers, the toolbar and dialogs stay open. A dialog's counts and rows are fixed when it opens; its confirm acts on what exists at the moment of confirming.
 - Your scroll position on a document holds: blocks added or removed above the viewport leave the block at its top where it was.
-- Your selection keeps everything that still exists.
+- Your selection — on the map, or a text or block selection on the page — keeps everything that still exists.
 
-COLLAB-052 — Remote changes never enter your undo stack and never clear it; your undo reverts only your own steps and skips anything someone else has changed since ([CANVAS-040](canvas.md)).
+COLLAB-052 — Remote changes never enter your undo stacks — the canvas's or any page's — and never clear them; your undo reverts only your own steps and skips anything someone else has changed since ([CANVAS-040](canvas.md), [EDIT-082](documents-editing.md)).
 
 COLLAB-053 — When something you are using is deleted by someone else: a node you are moving, resizing or editing, or a block you are typing in, disappears; your gesture or edit ends and is discarded; and the toast `<name> deleted what you were editing` shows. Deleted items leave your selection silently. A popover or menu whose subject is gone closes. An open document deleted by someone else closes as in [DEL-051](deletion.md), with the toast `<name> deleted "<document name>"` instead of `Document deleted`.
 

@@ -12,31 +12,31 @@ Mei has "Retrieval notes" open in split layout with a Fill popover open on the f
 
 ### Where shortcuts apply
 
-KEY-001 — Every shortcut below is inert while a text field or textarea has focus (node editor, header, body block, title, rename inputs, the email field); the field handles its own keys. The one exception is KEY-002.
+KEY-001 — Every shortcut below is inert while a text field or textarea has focus (node editor, header, body block, title, rename inputs, the email field); the field handles its own keys. The exceptions are KEY-002 and, in the page's headers, body blocks and title, the page keys of KEY-014, KEY-015, KEY-016, KEY-029 and KEY-030.
 
 KEY-002 — While a dialog is open, Esc dismisses it (with the dialog's cancel semantics, [DEL-001](deletion.md)) even from a focused field, and every other shortcut is inert. With a menu open inside the dialog (the Share dialog's role menu), Esc closes that menu first ([COLLAB-066](collaboration.md)).
 
-KEY-003 — Mutating shortcuts (tools, undo, redo, select all, delete, paste, restack) act only while the canvas is editable ([SPLIT-001](split-view.md)); they are consumed without effect while the map is read-only, except that the tool keys and `⌘A` are simply ignored there. For a viewer ([COLLAB-003](collaboration.md)) the canvas is never editable, so the same holds in every layout; `[`, `]`, Esc and the wheel still work.
+KEY-003 — Mutating shortcuts (tools, undo, redo, select all, delete, paste, restack) act only while the canvas is editable ([SPLIT-001](split-view.md)); they are consumed without effect while the map is read-only, except that the tool keys and `⌘A` are simply ignored there and undo and redo reach the open document's page instead (KEY-014). For a viewer ([COLLAB-003](collaboration.md)) the canvas is never editable, so the same holds in every layout; `[`, `]`, Esc and the wheel still work.
 
 ### The Esc ladder
 
-KEY-010 — Inside a canvas, one Esc press does exactly the first applicable rung and nothing more: (1) an open dialog closes (KEY-002); (2) an open add popover closes ([SPLIT-018](split-view.md)); (3) an open floating-toolbar popover, block insert or action menu, library menu, MAP SETTINGS popover, or dock flyout closes; (4) with a document open in full-document or full-map layout, the layout returns to split; (5) with a document open in split layout, the document closes and the library expands (browse); (6) with no document open, the tool returns to Select and the node and arrow selections clear. The ladder never exits the canvas. With the presentation view open ([PRES-022](presentation.md)) the ladder is its own: (1) an open slide menu closes; (2) the view closes, back to the shell exactly as it was. While presenting, Esc ends presenting and nothing more ([PRES-053](presentation.md)).
+KEY-010 — Inside a canvas, one Esc press does exactly the first applicable rung and nothing more: (1) an open dialog closes (KEY-002); (2) an open add popover closes ([SPLIT-018](split-view.md)); (3) an open floating-toolbar popover, block insert or action menu, the selection bar's Turn into menu, library menu, MAP SETTINGS popover, or dock flyout closes; (4) a block selection on the page clears, and the selection bar with it ([EDIT-052](documents-editing.md)); (5) with a document open in full-document or full-map layout, the layout returns to split; (6) with a document open in split layout, the document closes and the library expands (browse); (7) with no document open, the tool returns to Select and the node and arrow selections clear. The ladder never exits the canvas. With the presentation view open ([PRES-022](presentation.md)) the ladder is its own: (1) an open slide menu closes; (2) the view closes, back to the shell exactly as it was. While presenting, Esc ends presenting and nothing more ([PRES-053](presentation.md)).
 
 KEY-011 — On the workspace page, Esc: (1) closes the account menu; else (2) closes an open tile menu; else (3) cancels an in-place rename (reverting); else (4) steps a folder view back to the root; at the root it is unbound. Every other shortcut is inert on the workspace page.
 
-KEY-012 — Esc while a creation tool is armed and nothing else is open returns the tool to Select and closes the flyout (rung 6).
+KEY-012 — Esc while a creation tool is armed and nothing else is open returns the tool to Select and closes the flyout (rung 7).
 
 ### Tools and canvas
 
 KEY-013 — `V`, `Q`, `S`, `T` (no modifier) arm Select, Question, Shape, Text with their current working choices and close any flyout, never opening one ([CANVAS-004](canvas.md)); `Q`, `S` and `T` also clear the selection, `V` keeps it ([CANVAS-048](canvas.md)).
 
-KEY-014 — `⌘Z` undoes and `⇧⌘Z` redoes (`Ctrl` on non-Mac keyboards is accepted wherever `⌘` is written); both are consumed and inert while read-only ([CANVAS-038](canvas.md)).
+KEY-014 — `⌘Z` undoes and `⇧⌘Z` redoes (`Ctrl` on non-Mac keyboards is accepted wherever `⌘` is written). With a document open in full-document or split layout they act on that document's page stack ([EDIT-080](documents-editing.md)) wherever focus is — in the page's fields, on the map or nowhere — except in the library's rename field, which keeps its native undo. With no document open, or in full-map layout, they act on the canvas's stack ([CANVAS-038](canvas.md)) and are consumed and inert while the map is read-only. For a viewer both are inert everywhere.
 
-KEY-015 — `⌘A` selects all nodes ([SEL-004](canvas-selection.md)).
+KEY-015 — `⌘A` selects all nodes ([SEL-004](canvas-selection.md)); with the caret in the page's headers or body blocks it selects the row's text, then every row ([EDIT-059](documents-editing.md)).
 
-KEY-016 — `⌘C` copies the selected nodes and the arrows between them; `⌘V` pastes ([canvas-clipboard.md](canvas-clipboard.md)).
+KEY-016 — `⌘C` copies the selected nodes and the arrows between them; `⌘V` pastes ([canvas-clipboard.md](canvas-clipboard.md)). With the caret or a selection on the page, `⌘C`, `⌘X` and `⌘V` copy, cut and paste text and blocks instead ([EDIT-070](documents-editing.md) to [EDIT-075](documents-editing.md)).
 
-KEY-017 — `Delete` and `⌫`: with arrows selected, delete them silently; with nodes selected, request deletion ([SEL-036](canvas-selection.md)); with nothing selected, a consumed no-op.
+KEY-017 — `Delete` and `⌫`: with arrows selected, delete them silently; with nodes selected, request deletion ([SEL-036](canvas-selection.md)); with nothing selected, a consumed no-op. With a block selection on the page, they remove its body blocks ([EDIT-056](documents-editing.md)).
 
 KEY-018 — Holding `⌘` or `Ctrl` during a move or resize drag bypasses snapping while held ([SNAP-001](canvas-snapping.md)).
 
@@ -50,7 +50,11 @@ KEY-020 — With a document open and no field focused, `[` steps the layout one 
 
 KEY-021 — In the node editor: Enter commits, Shift+Enter inserts a newline, Esc commits ([CANVAS-025](canvas.md)).
 
-KEY-022 — On the page: Enter, Shift+Enter, Backspace, Tab and Shift+Tab follow [EDIT-012](documents-editing.md) through [EDIT-024](documents-editing.md); `# `, `- `, `1. ` at the start of a paragraph convert it ([EDIT-008](documents-editing.md)).
+KEY-022 — On the page: Enter, Shift+Enter, Backspace, Tab and Shift+Tab follow [EDIT-012](documents-editing.md) through [EDIT-024](documents-editing.md); `# `, `- `, `1. ` at the start of a paragraph convert it ([EDIT-008](documents-editing.md)). With a selection spanning rows, Tab and Shift+Tab indent and outdent every selected list item ([EDIT-055](documents-editing.md)); with a block selection, ⇧-click, ⇧↑, ⇧↓, ↑, ↓ and Enter follow [EDIT-052](documents-editing.md).
+
+KEY-029 — On the page, `⌘B` toggles bold and `⇧⌘H` toggles highlight on the selection or at the caret ([EDIT-067](documents-editing.md)); in headers, the title and everywhere else both are ignored.
+
+KEY-030 — Esc with the caret or a text selection in the page's headers or body blocks: closes the selection bar's Turn into menu if it is open; otherwise it turns the caret or text selection into a block selection of the rows it touches ([EDIT-051](documents-editing.md)). The next Esc climbs the ladder from rung 4 (KEY-010).
 
 ### Presentation
 
@@ -67,25 +71,27 @@ KEY-024 — In the sign-in screen's email field, Enter sends the link when the f
 | Keys | Action |
 |---|---|
 | `V` / `Q` / `S` / `T` | Arm tool with its working choice; no flyout |
-| `⌘Z` / `⇧⌘Z` | Undo / redo (canvas only; inert read-only) |
+| `⌘Z` / `⇧⌘Z` | Undo / redo: the open document's page in full-document or split layout, else the canvas (inert read-only) |
 | `⌘A` | Select all nodes |
-| `⌘C` / `⌘V` | Copy selected nodes (+ arrows between them) / paste |
+| `⌘C` / `⌘V` | Copy selected nodes (+ arrows between them) / paste; on the page, copy / paste text and blocks |
+| `⌘X` | Cut text and blocks on the page |
+| `⌘B` / `⇧⌘H` | Bold / highlight on the page |
 | `Delete` / `⌫` | Delete selected arrows silently, or request node deletion |
 | `⇧⌘]` / `⇧⌘[` | Bring selected nodes to front / send to back |
 | `⌘` / `Ctrl` held mid-drag | Bypass snapping |
 | `[` / `]` | Step layout: full document ← split → full map |
 | `↑` / `↓` | Step the current slide in the presentation view |
 | `→` `←` Space Enter PageUp PageDown Home End | Step slides while presenting |
-| `Esc` | The ladder of KEY-010 / KEY-011; closes the presentation view; ends presenting |
+| `Esc` | The ladder of KEY-010 / KEY-011; in the page, selects the caret's rows (KEY-030); closes the presentation view; ends presenting |
 | `Enter` / `⇧Enter` | Commit / newline in the node editor; split or continue blocks on the page; commit a rename; send the sign-in link |
-| `Tab` / `⇧Tab` | List depth in / out (0–3) |
+| `Tab` / `⇧Tab` | List depth in / out (0–3), for every selected list item |
 | `# ` `- ` `1. ` | Markdown conversion at the start of a paragraph |
 
 ## Edge cases
 
-KEY-025 — A letter key pressed with `⌘` held (other than Z, A, C, V) is ignored, never treated as a tool key.
+KEY-025 — A letter key pressed with `⌘` held (other than Z, A, C, V, and on the page X, B and ⇧H) is ignored, never treated as a tool key.
 
-KEY-026 — Esc during a live drag (move, marquee, arrow, section chip, library row) does not cancel the drag; drags end on release only.
+KEY-026 — Esc during a live drag (move, marquee, arrow, section chip, library row, a block-selection drag) does not cancel the drag; drags end on release only.
 
 ## Out of scope
 

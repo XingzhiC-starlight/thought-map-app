@@ -199,6 +199,10 @@ NEW-69 — Undo of a document's name depends on where it was typed (decided). Ty
 
 NEW-70 — Arrows bend like Miro connectors (decided) ([ARROW-007](product/canvas-arrows.md), [ARROW-008](product/canvas-arrows.md), [ARROW-031](product/canvas-arrows.md) to [ARROW-035](product/canvas-arrows.md), [OM-011](product/object-model.md), [COMP-039](design/components.md)). The owner asked to edit an arrow's curvature the way a Miro arrow is edited. A selected curved arrow now shows a white handle at its middle; dragging it pulls the curve through the pointer, double-clicking it resets the curve, and the bend is stored relative to the two ends so it stretches when nodes move. Decided: (1) one bend point per arrow, not Miro's chain of waypoints, each of which adds further handles — the owner chose this; proposed alongside it and open to change: (2) only curved arrows bend — straight and elbow arrows get no handle, though routing changes keep the stored bend; (3) the handle snaps back to the default curve within 8 screen px; (4) Insert shape and Miro import produce unbent arrows.
 
+### NEW decisions (hosting, 2026-10-19)
+
+NEW-71 — The app is hosted on Vercel (decided). The owner chose Vercel to serve the web app. Supabase stays the only store (INV-011); Vercel serves the app and holds no user data. Not yet decided: whether the server functions PREM-05 and PREM-09 call for (`delete_account()`, `save_items`, the sharing functions, the invitation email sender) run on Supabase or as Vercel functions.
+
 ### Dropped, and why
 
 DROP-01 — Local-first storage: IndexedDB primary, the localStorage mirror, the `seq` envelope, the load rule, the pagehide flush, `storage.persist()`. Replaced by the account as the only store. NEW-27 brings back a narrower piece: an IndexedDB holding area for unconfirmed changes only, never a copy of the world.

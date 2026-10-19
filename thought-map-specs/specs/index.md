@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The complete, self-contained specification of Thought Map for a team that will build it from scratch, online-only and account-required, on Supabase, with live multi-person collaboration in shared canvases. This file maps the set, defines the vocabulary, and states the invariants that cut across files. Every other file follows one skeleton — purpose, worked example, behaviors, edge cases, out of scope — and every behavior is one ID'd, testable statement (`PREFIX-NNN — When…, the app…`), each rule living in exactly one file and cited by ID elsewhere. `tokens.json` is the one file that cannot carry the skeleton; its `$description` holds the same four parts. IDs: `INV-`.
+The complete, self-contained specification of Thought Map for a team that will build it from scratch, online-only and account-required, on Supabase and hosted on Vercel, with live multi-person collaboration in shared canvases. This file maps the set, defines the vocabulary, and states the invariants that cut across files. Every other file follows one skeleton — purpose, worked example, behaviors, edge cases, out of scope — and every behavior is one ID'd, testable statement (`PREFIX-NNN — When…, the app…`), each rule living in exactly one file and cited by ID elsewhere. `tokens.json` is the one file that cannot carry the skeleton; its `$description` holds the same four parts. IDs: `INV-`.
 
 ## Worked example
 

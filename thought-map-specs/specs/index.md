@@ -17,7 +17,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/workspace-organize.md](product/workspace-organize.md) | Reorder and move-to-folder by drag; the ordering math shared with menus | `WSO-` |
 | [product/canvas.md](product/canvas.md) | Tool dock, flyouts, working setups, creation, node rendering rules, text editing, pan/zoom, settings, undo | `CANVAS-` |
 | [product/canvas-selection.md](product/canvas-selection.md) | Selecting, moving, resizing, marks, the floating toolbar and style popovers, Convert and Compile entry | `SEL-` |
-| [product/canvas-arrows.md](product/canvas-arrows.md) | Arrow creation, geometry, the arrow bar, insert shape, re-anchoring | `ARROW-` |
+| [product/canvas-arrows.md](product/canvas-arrows.md) | Arrow creation, geometry, the arrow bar, insert shape, re-anchoring, bending | `ARROW-` |
 | [product/canvas-clipboard.md](product/canvas-clipboard.md) | `⌘C`/`⌘V`: payload, Miro, external text | `CLIP-` |
 | [product/canvas-snapping.md](product/canvas-snapping.md) | Alignment guides, equal spacing, dimension matching | `SNAP-` |
 | [product/documents.md](product/documents.md) | Library and rail, library order and reorder, compile, membership and live link, open/close, page chrome, outline, block rendering, page width and the room below | `DOC-` |

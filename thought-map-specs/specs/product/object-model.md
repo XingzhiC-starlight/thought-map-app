@@ -35,13 +35,13 @@ OM-010 — A question owns at most one canonical answer, keyed by the node's id 
 
 ### Edge (arrow)
 
-OM-011 — An edge is `{id, a, b, aAnchor, bAnchor, direction: 'none' | 'single' | 'both', headEnd: 'a' | 'b', routing: 'straight' | 'curved' | 'elbow', style: {color, thickness, dash: 'solid' | 'dashed' | 'dotted'}}`.
+OM-011 — An edge is `{id, a, b, aAnchor, bAnchor, direction: 'none' | 'single' | 'both', headEnd: 'a' | 'b', routing: 'straight' | 'curved' | 'elbow', bend: {u, v} | null, style: {color, thickness, dash: 'solid' | 'dashed' | 'dotted'}}`. `bend` is the point a curved arrow is dragged through, measured against its two anchor points ([ARROW-007](canvas-arrows.md)); `null` is the default curve.
 
 OM-012 — End identity is stable for the life of the edge: `a` is the node the creating drag started from, `b` the node it dropped on. No operation swaps `a` and `b`; Reverse ([ARROW-015](canvas-arrows.md)) changes `headEnd` only.
 
 OM-013 — Each end binds to one anchor of its node, `left | right | top | bottom`, set at creation or by re-anchoring ([ARROW-026](canvas-arrows.md)); the system never reassigns an anchor as nodes move.
 
-OM-014 — Creation defaults: `routing: 'curved'`, `direction: 'single'`, `headEnd: 'b'`, `style: {color: '#9A7B4F', thickness: 2, dash: 'solid'}`.
+OM-014 — Creation defaults: `routing: 'curved'`, `bend: null`, `direction: 'single'`, `headEnd: 'b'`, `style: {color: '#9A7B4F', thickness: 2, dash: 'solid'}`.
 
 OM-015 — `thickness` is one of 1, 1.5, 2, 3, 4.5.
 

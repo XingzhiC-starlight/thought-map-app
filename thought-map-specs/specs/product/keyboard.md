@@ -91,7 +91,7 @@ KEY-024 — In the sign-in screen's email field, Enter sends the link when the f
 
 KEY-025 — A letter key pressed with `⌘` held (other than Z, A, C, V, and on the page X, B and ⇧H) is ignored, never treated as a tool key.
 
-KEY-026 — Esc during a live drag (move, marquee, arrow, section chip, library row, a block-selection drag) does not cancel the drag; drags end on release only.
+KEY-026 — Esc during a live drag (move, marquee, arrow, arrow bend, section chip, library row, a block-selection drag) does not cancel the drag; drags end on release only.
 
 ## Out of scope
 

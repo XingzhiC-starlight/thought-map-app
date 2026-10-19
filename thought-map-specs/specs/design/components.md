@@ -46,7 +46,7 @@ COMP-031 — Edge resize strips: transparent, z 3; top strip at `(x + 7, y − 6
 
 COMP-032 — Connection dots: a 7×7 circle, background `#7BC8B2`, `1px solid #FFFFFF`, shadow `0 1px 3px rgba(0,0,0,0.25)`, pointer-events none, z 5, centered 14px outside each edge midpoint along the normal; an 18×18 transparent circular hit disc (z 5, cursor crosshair) centered on the same point.
 
-COMP-033 — Arrow strokes: halo path beneath, stroke `rgba(94,69,44,0.25)` when selected (transparent otherwise), width `t + 7`, round caps; the arrow path, stroke = color, width t, dash per [ARROW-009](../product/canvas-arrows.md); the head path filled with the color, no stroke; the hit path transparent, width `max(14, t + 10)`, cursor pointer when editable. During a re-anchor drag the arrow and head render at opacity 0.35 and the halo is transparent.
+COMP-033 — Arrow strokes: halo path beneath, stroke `rgba(94,69,44,0.25)` when selected (transparent otherwise), width `t + 7`, round caps; the arrow path, stroke = color, width t, dash per [ARROW-009](../product/canvas-arrows.md); the head path filled with the color, no stroke; the hit path transparent, width `max(14, t + 10)`, cursor pointer when editable. During a re-anchor drag the arrow and head render at opacity 0.35 and the halo is transparent; during a bend drag both stay as selected.
 
 COMP-034 — Arrow creation preview: a path with stroke `#A97415`, width 2.5, dash `6 5`, no fill. Anchor previews on the target: four circles, 11×11 white with `1.5px solid #9A7B4F` (z 5), the landing one 16×16 `#A97415` with a `2px solid #FFFFFF` ring and shadow `0 1px 4px rgba(0,0,0,0.3)`. The source anchor shows a 7×7 teal dot (creation) or a 12×12 `#5E452C` disc with a 1.5px white ring (re-anchor) while the drag is live.
 
@@ -59,6 +59,8 @@ COMP-037 — Guide marks (z 6, pointer-events none), color `rgba(169,116,21,0.5)
 COMP-038 — The arrow-target outline and the mint flash outline of COMP-012 are drawn in canvas units (they scale with zoom); the selection and member outlines are screen-fixed.
 
 ### Tool dock and flyouts
+
+COMP-039 — Bend handle: 12×12 circle, background `#FFFFFF`, `1.5px solid #5E452C`, shadow `0 1px 4px rgba(0,0,0,0.3)`, pointer-events none, z 6, centered on the curved arrow's midpoint ([ARROW-031](../product/canvas-arrows.md)); a 16×16 transparent hit circle (z 6, cursor grab, `grabbing` while dragged) on the same point. White against the endpoint handles' dark fill, so the two kinds read apart.
 
 COMP-040 — Dock: absolute, left 14px, vertically centered (`top 50%; translateY(−50%)`), white, `1px solid #F6F1E7`, radius 0, rest shadow, padding 8px 6px, a column with 4px gaps, items centered, z 30. Buttons 36×36, radius 4, heading face 800 15px, color `#5E452C` on transparent; active: background `#5E452C`, color `#FBF8F2`; disabled: opacity 0.3, cursor default. The divider is 26×1 `#F6F1E7` with 3px vertical margins. Glyphs: Select is the 15×15 arrow icon (COMP-070); Question is the text `?` with the 8×8 swatch at right 5 / bottom 5 bordered `1px solid rgba(58,42,20,0.45)`; Shape is the 17×17 kind glyph (stroke currentColor 1.7, no fill) plus the same swatch when a color is set; Text is the letter `T`; Undo `↺`; Redo `↻`.
 

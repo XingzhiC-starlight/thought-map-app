@@ -49,11 +49,11 @@ ACCT-028 — If a canvas's content fails to load, the canvas region shows the si
 
 ### Saving: item by item, the later save wins
 
-ACCT-010 — Every change saves automatically, item by item: 350ms after the last change to an item, that item's changed field groups (ACCT-012) are written. An item is a node, an arrow, a document, a block, a canvas's name, a folder, the user's placement and posture of a canvas, or the preferences record. There is no save button anywhere.
+ACCT-010 — Every change saves automatically, item by item: 350ms after the last change to an item, that item's changed field groups (ACCT-012) are written. An item is a node, an arrow, a document, a block, a slide, a canvas's name, a folder, the user's placement and posture of a canvas, or the preferences record. There is no save button anywhere.
 
 ACCT-011 — Per item, at most one write is in flight at a time; a change landing mid-write queues exactly one follow-up carrying the latest state, so an item's writes never land out of order. Different items write concurrently. The writes of one act — a compile, a paste, a Keep in documents, a mint that splits an answer, a reorder — are sent together and land together.
 
-ACCT-012 — An item's fields fall into groups that save, and win, independently: a node's text; its box (position and size); its style; its type; its stacking order. An arrow's ends (nodes and anchors); its heads (direction and head end); its look (routing and style). A block's text; its form (kind, list type, depth); its place (owner and position). A document's name. A canvas's name. Two people changing different groups of one item both keep their change: if one moves a question while the other retypes it, it ends up moved and retyped.
+ACCT-012 — An item's fields fall into groups that save, and win, independently: a node's text; its box (position and size); its style; its type; its stacking order. An arrow's ends (nodes and anchors); its heads (direction and head end); its look (routing and style). A block's text; its form (kind, list type, depth); its place (owner and position). A slide's title; its nodes; its place in the presentation. A document's name. A canvas's name. Two people changing different groups of one item both keep their change: if one moves a question while the other retypes it, it ends up moved and retyped.
 
 ACCT-013 — Creations and deletions are saves too. A deleted item stays deleted: a write to it is refused, except the restore its deleter's own undo makes ([CANVAS-040](canvas.md)). Deleting a canvas (its owner only) deletes it for everyone; leaving a canvas removes only your membership and placement; deleting a folder updates your placements and deletes the folder. Deleting an item that was never saved is a no-op.
 
@@ -159,8 +159,8 @@ create table invites (
 create table items (
   canvas_id  uuid not null references canvases(id) on delete cascade,
   id         text not null,
-  kind       text not null check (kind in ('node','edge','doc','block')),
-  data       jsonb not null,                -- the item's fields (OM-001, OM-011, OM-017, OM-018, OM-041)
+  kind       text not null check (kind in ('node','edge','doc','block','slide')),
+  data       jsonb not null,                -- the item's fields (OM-001, OM-011, OM-017, OM-018, OM-041, OM-043)
   vers       jsonb not null,                -- {group: version} per field group (ACCT-012)
   writers    jsonb not null,                -- {group: writer id}
   ver        bigint not null,               -- greatest of vers; the catch-up cursor (ACCT-017)
@@ -223,4 +223,4 @@ ACCT-066 — The version counter is global, so versions only order saves; nothin
 
 ## Out of scope
 
-Character-level merging of concurrent typing in one block, opening or working in the app without a network after a reload, any browser copy of the world beyond the pending store (ACCT-070), telemetry (none, anywhere), export and import, billing, public or link sharing.
+Character-level merging of concurrent typing in one block, opening or working in the app without a network after a reload, any browser copy of the world beyond the pending store (ACCT-070), telemetry (none, anywhere), export and import of canvases or the account (a presentation's slides download as images, [PRES-060](presentation.md)), billing, public or link sharing.

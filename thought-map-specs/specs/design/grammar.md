@@ -30,11 +30,11 @@ GRAM-007 — Actions live in one overflow (`⋮`) menu per item, not in icon row
 
 GRAM-008 — Banned: banners, overlays, onboarding tours, tooltip tours, persistent legends, loading spinners, update or install prompts, empty-state illustrations, and any always-visible instruction. The read-only map is marked by the `VIEWING MAP` pill alone; gestures teach themselves.
 
-GRAM-009 — Quiet hints are an exhaustive list and live only inside opened popovers and menus or in the browser's native tooltip layer: the insert menu footer `Type #, -, 1. + space · Tab indents lists`; the MAP SETTINGS footer `Question colors live on the Question tool in the dock.`; the `Rename` menu rows' small suffix `or double-click`; the empty-library copy `No documents yet — select questions on the map and press Compile.`; the empty-document hint `Write the answer — or paste one back from your AI chat.`; and native `title` tooltips throughout, including shortcut mentions. Do not add more.
+GRAM-009 — Quiet hints are an exhaustive list and live only inside opened popovers and menus or in the browser's native tooltip layer: the insert menu footer `Type #, -, 1. + space · Tab indents lists`; the MAP SETTINGS footer `Question colors live on the Question tool in the dock.`; the `Rename` menu rows' small suffix `or double-click`; the empty-library copy `No documents yet — select questions on the map and press Compile.`; the empty-presentation copy `No slides yet — select nodes on the map and press Add slide.` ([PRES-020](../product/presentation.md)); the empty-document hint `Write the answer — or paste one back from your AI chat.`; and native `title` tooltips throughout, including shortcut mentions. Do not add more.
 
 GRAM-010 — Loading states show the bare sand frame and nothing on it; a failed load shows one centered sentence in the body face, 12.5px, muted, and nothing else ([CDLG-031](components-dialogs.md)).
 
-GRAM-011 — Empty states show the create affordance (workspace) or the one empty-library line (library); no copy beyond that, no illustration.
+GRAM-011 — Empty states show the create affordance (workspace), the one empty-library line (library) or the one empty-presentation line (the library's presentation section); no copy beyond that, no illustration.
 
 GRAM-012 — Tiles show content parity: a canvas tile carries its name, its question count, the identical mini-map motif, and — when shared — the ` · SHARED` or ` · VIEW ONLY` suffix on its meta ([WS-012](../product/workspace.md)); nothing previews or ranks one canvas over another.
 
@@ -55,6 +55,9 @@ GRAM-018 — The dark action ink `#3A2A14` (hover `#5E452C`) is for primary acts
 GRAM-033 — Collaborator inks are a closed set of six — Blue `#2F6690`, Plum `#8C3D6B`, Moss `#4F7A28`, Indigo `#5A4FA3`, Crimson `#A3324B`, Slate `#22707A` ([tokens.json](tokens.json) `color.collab`) — used only for presence marks: initials squares, remote pointers and their name tags, remote selection outlines and halos, editing tags, and document caret bars ([COLLAB-040](../product/collaboration.md)). They are deep enough to carry white text and stay apart from the question palette, transient amber, teal, the saved green and the destructive ink; no other UI uses them, and no user may pick them.
 
 GRAM-034 — Presence marks live only while their person is present; they are never stored, never animated in or out (same-frame cuts), and never take a pointer event except the initials squares in the presence strip. They follow the chrome families: initials squares, name tags and the `Share` button are square (radius 0); the remote pointer is a glyph, not chrome.
+
+GRAM-035 — Selected text — the highlight behind words selected with the pointer or the keyboard — is pale blue `#CFE3F7` everywhere text can be selected: the node editor, document headers, paragraphs and list items, the document title, every rename input, the slide title, the email and invite fields. The text keeps its own color on it. The pale blue is used for nothing else, and it is distinct from the collaborator Blue `#2F6690` (GRAM-033), which stays reserved for presence.
+*Why:* the earlier yellow selection vanished inside yellow questions and against the yellow section flash, so the user could not see what they had selected.
 
 ### Marks and motion
 

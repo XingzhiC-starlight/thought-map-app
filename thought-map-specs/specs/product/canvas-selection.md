@@ -61,7 +61,7 @@ SEL-020 — Placement: the bar's bottom sits 48 screen px above the top of the s
 
 SEL-021 — The bar's popovers open below the bar (6px gap) and flip above it when `barTop + 38 + 230 > viewportHeight`. One popover is open at a time; clicking its trigger again closes it; clicking another trigger replaces it; outside mousedown and Esc close it.
 
-SEL-022 — Node bar contents, in order: Fill · Border (pure-shape selections only) · Text · Bold · Align · Shape (pure-shape only) · divider · Copy style · Paste · divider · the Convert control (SEL-033) · and, whenever at least one question is selected, divider · `Compile N questions` (`Compile 1 question`), a dark primary chip. There is no type label and no overflow menu.
+SEL-022 — Node bar contents, in order: Fill · Border (pure-shape selections only) · Text · Bold · Align · Shape (pure-shape only) · divider · Bring to front · Send to back (SEL-045) · divider · Copy style · Paste · divider · the Convert control (SEL-033) · divider · whenever at least one question is selected, `Compile N questions` (`Compile 1 question`), a dark primary chip · `Add slide`, an outline chip ([PRES-010](presentation.md)). There is no type label and no overflow menu.
 
 SEL-023 — The first selected node is the reference node: its fill shows in the Fill swatch (white when `none`), its border in the Border preview (a dashed grey outline when none), its text color colors the `A` glyph (grey when the text color is white), its bold state lights the `B`, its alignment picks the Align glyph, its kind the Shape glyph.
 
@@ -84,6 +84,11 @@ SEL-031 — Every style application from the bar or a popover is one undo step (
 SEL-032 — Copy style is enabled only when exactly one node is selected: it copies that node's full style into a session-only style clipboard (never persisted, lost on reload) and toasts `Style copied`. With two or more nodes selected it renders disabled (0.4 opacity, [COMP-045](../design/components.md)), does nothing when clicked, shows no toast and leaves the style clipboard as it was. Paste renders at 0.4 opacity and does nothing until a style has been copied; afterwards it works on a selection of any size, applying the copied style to every selected shape in full, and to every selected question only `textColor`, `textSize`, `bold`, `align` plus the fill only when the copied fill is one of the four palette colors. One undo step. The style chips never touch the node clipboard of [canvas-clipboard.md](canvas-clipboard.md).
 *Why:* the nodes of a multi-selection may differ in style, and copying from whichever was selected first is a guess the user cannot see; pasting one known style onto many is the useful direction.
 
+### Stacking
+
+SEL-045 — Bring to front and Send to back — two icon buttons in the node bar, and the keys `⇧⌘]` and `⇧⌘[` ([KEY-028](keyboard.md)) — restack every selected node, questions, shapes and text nodes alike: Bring to front draws them above every other node, Send to back beneath every other node, keeping the selected nodes' order among themselves. Each moved node takes a new stacking key above the highest (or below the lowest) key of the nodes not selected ([OM-041](object-model.md)), so no other node's key changes. Arrows stay beneath all nodes ([CANVAS-023](canvas.md)). One undo step; when the selected nodes already sit at that end, in that order, nothing changes and no undo step is pushed. The change saves as each node's stacking order ([ACCT-012](account-and-data.md)) and reaches everyone in the canvas live. It never changes the selection, a node's box or its style, and never folds into a working setup.
+*Why:* creation always stacks on top ([CANVAS-017](canvas.md)), so a shape drawn later as a backdrop covers the questions it was meant to frame until it can be sent behind them.
+
 ### Convert and compile
 
 SEL-033 — The Convert control depends on the selection: pure questions → an outlined chip `→ Shape` (`→ N shapes` for several) that requests question-to-shape conversion ([DEL-030](deletion.md)); pure shapes → `→ Question` (`→ N questions`) that converts at once (SEL-034); a mix → a `Convert ▾` trigger opening the popover `CONVERT — APPLIES TO THE MATCHING NODES` with two chips `SHAPES → QUESTIONS (N)` and `QUESTIONS → SHAPES (N)`, each acting on its matching subset.
@@ -98,11 +103,11 @@ SEL-036 — `Delete` or `⌫` with a node selection: if the selection holds any 
 
 ### Tooltips
 
-SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold — the whole node`; Align `Align text: <left|center|right> — click to cycle`; Shape `Shape`; Copy style `Copy this node’s style` (disabled with several selected: `Copy style — select one node`); Paste `Paste the copied style`; `→ Shape` chips `Convert to shape — keeps its look, loses the badge, stops compiling`; `→ Question` chips `Convert to question — snaps to the working color, badge on, compiles`; `Convert ▾` `Convert — mixed selection`; Compile `Compile the selected questions into a document`. Opacity slider `Fill opacity`.
+SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold — the whole node`; Align `Align text: <left|center|right> — click to cycle`; Shape `Shape`; Copy style `Copy this node’s style` (disabled with several selected: `Copy style — select one node`); Paste `Paste the copied style`; `→ Shape` chips `Convert to shape — keeps its look, loses the badge, stops compiling`; `→ Question` chips `Convert to question — snaps to the working color, badge on, compiles`; `Convert ▾` `Convert — mixed selection`; Compile `Compile the selected questions into a document`; Bring to front `Bring to front — ⇧⌘]`; Send to back `Send to back — ⇧⌘[`; Add slide `Add the selected nodes as the next slide`. Opacity slider `Fill opacity`.
 
 ## Edge cases
 
-SEL-038 — A selection containing both questions and shapes shows Fill (palette mode), Text, Bold, Align, the style chips, `Convert ▾` and the Compile chip; Border and Shape are absent.
+SEL-038 — A selection containing both questions and shapes shows Fill (palette mode), Text, Bold, Align, Bring to front, Send to back, the style chips, `Convert ▾`, the Compile chip and `Add slide`; Border and Shape are absent.
 
 SEL-039 — When the selected node is deleted or converted, the bar re-derives from the resulting selection (conversion keeps the selection; deletion clears it).
 
@@ -116,6 +121,8 @@ SEL-043 — A node exactly 32 screen px on an axis passes the size test. A long 
 
 SEL-044 — Copy style with several nodes selected: select two questions, one yellow and one sage, and click Copy style — nothing is copied and no toast shows; a style copied earlier from a single node stays on the style clipboard and Paste still applies it to both.
 
+SEL-046 — Send to back on a large shape drawn over three questions: the questions now draw above it, and a press on one of them selects that question, because a press goes to the topmost node under the pointer. Bring to front on two overlapping questions selected together lifts both above the rest and keeps whichever was on top of the other on top.
+
 ## Out of scope
 
-Exact mark and toolbar styles ([components.md](../design/components.md)); the arrow bar ([canvas-arrows.md](canvas-arrows.md)); question-to-shape conversion semantics ([deletion.md](deletion.md)); snapping math ([canvas-snapping.md](canvas-snapping.md)).
+Exact mark and toolbar styles ([components.md](../design/components.md)); slides and the presentation ([presentation.md](presentation.md)); the arrow bar ([canvas-arrows.md](canvas-arrows.md)); question-to-shape conversion semantics ([deletion.md](deletion.md)); snapping math ([canvas-snapping.md](canvas-snapping.md)).

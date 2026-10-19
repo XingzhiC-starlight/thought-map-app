@@ -30,7 +30,7 @@ DEL-014 — Delete everywhere: the nodes, every arrow touching them, their secti
 
 DEL-015 — Keep in documents: the nodes and their arrows go; in every member document each section marker becomes a paragraph holding the question's text (`Untitled question` when empty), keeping the marker's block id, followed by fresh-id copies of the canonical answer's blocks — document-local text, independent in each document from then on; the canonical answer is destroyed. Toast `Question deleted — write-ups kept as plain text`.
 
-DEL-016 — Shapes and arrows delete without confirmation ([SEL-036](canvas-selection.md), [ARROW-021](canvas-arrows.md)).
+DEL-016 — Shapes and arrows delete without confirmation ([SEL-036](canvas-selection.md), [ARROW-021](canvas-arrows.md)). Deleting any node also takes it off the slides that show it, which is never named in a dialog: a slide holds nothing written but its title ([PRES-070](presentation.md)). A slide itself deletes without confirmation ([PRES-031](presentation.md)).
 
 ### Removing a section from one document
 
@@ -64,7 +64,7 @@ DEL-041 — Body: let parts be the non-zero items among `N question` / `N questi
 
 DEL-042 — Rows (DEL-002) list every document of the canvas with its total section count and ` · WRITTEN` when any of its member questions' answers holds text. Actions `Cancel · Delete canvas` (dark).
 
-DEL-043 — Confirm destroys the canvas record and everything inside it — map, documents and canonical answers (the canvas is sealed, so nothing can go latent). If it was the last-open canvas the launch target clears ([WS-031](workspace.md)). Toast `Canvas deleted`. Not undoable. In a shared canvas it is destroyed for everyone, live ([COLLAB-020](collaboration.md)), and pending invites are withdrawn.
+DEL-043 — Confirm destroys the canvas record and everything inside it — map, documents, canonical answers and the presentation's slides (the canvas is sealed, so nothing can go latent). If it was the last-open canvas the launch target clears ([WS-031](workspace.md)). Toast `Canvas deleted`. Not undoable. In a shared canvas it is destroyed for everyone, live ([COLLAB-020](collaboration.md)), and pending invites are withdrawn.
 
 ### Deleting a folder
 

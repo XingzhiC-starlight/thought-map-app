@@ -118,6 +118,24 @@ NEW-37 — Loading becomes two-level ([ACCT-020](product/account-and-data.md), [
 
 NEW-38 — Account deletion destroys the canvases the user owns for everyone in them and leaves the ones shared with them; the dialog says so with two extra sentences ([ACCT-032](product/account-and-data.md)). Deleting a shared canvas adds ` It is also destroyed for the N people it is shared with.` ([DEL-041](product/deletion.md)).
 
+### NEW decisions (canvas requests after prototype testing, 2026-10-18)
+
+The owner asked for three canvas features: bring to front and send to back for every node, a blue highlight for selected words, and a presentation that shows the map's thinking one slide at a time, with each slide downloadable as a PNG and the whole presentation as a PDF. The owner confirmed four choices: the blue applies to selected text, not a new highlighter; each slide shows only the nodes chosen for it; the default title is the first question in reading order; slides are live, not snapshots. The rest below was proposed in the same exchange and is open to change.
+
+NEW-39 — Bring to front and Send to back are two icon buttons in the node bar between Shape and Copy style, with `⇧⌘]` and `⇧⌘[` ([SEL-045](product/canvas-selection.md), [KEY-028](product/keyboard.md)). They reuse the node's existing stacking-order field group, so no new storage, and they are one undo step. Bring forward and send backward by one step were not asked for and are not specified.
+
+NEW-40 — One presentation per canvas, with no name of its own, entered from a section at the foot of the library and a rail tile ([PRES-001](product/presentation.md), [PRES-020](product/presentation.md), [PRES-021](product/presentation.md)). Several named presentations per canvas, like documents, would be the alternative.
+
+NEW-41 — A slide is added from the floating toolbar's `Add slide` chip with any node selection, shapes included, and holds exactly those nodes plus the arrows between them ([PRES-010](product/presentation.md), [OM-043](product/object-model.md)). A slide's node set cannot be changed after it is added; to change one, delete it and add another (Out of scope in presentation.md).
+
+NEW-42 — The presentation view replaces the whole shell, like the Canvases page, and is never stored ([PRES-022](product/presentation.md)); slides are 16:9 at 1280 × 720 slide units on white, with a 40px title at the top left and the graph fitted below it, enlarged at most 2× ([PRES-040](product/presentation.md) to [PRES-042](product/presentation.md), [CPRS-020](design/components-presentation.md)).
+
+NEW-43 — Adding, retitling, reordering and deleting slides are not undoable, matching documents; `Delete slide` has no dialog because a slide holds nothing written but its title ([PRES-013](product/presentation.md), [PRES-031](product/presentation.md)). Viewers can present and download but not edit ([PRES-033](product/presentation.md)).
+
+NEW-44 — Downloads are images: a PNG at 1920 × 1080, and a PDF whose pages each carry that image, so PDF text cannot be selected or searched ([PRES-060](product/presentation.md), [PRES-061](product/presentation.md)). Both are made on the device. A vector PDF with real text is the upgrade path. This narrows the "export and import" exclusion (DROP-03) for slides only; canvases and the account still cannot be exported.
+
+NEW-45 — Presenting uses the browser's full screen with no on-screen chrome, arrow keys, Space, Enter or a click to advance, and Esc to stop ([PRES-050](product/presentation.md) to [PRES-053](product/presentation.md)).
+
 ### Dropped, and why
 
 DROP-01 — Local-first storage: IndexedDB primary, the localStorage mirror, the `seq` envelope, the load rule, the pagehide flush, `storage.persist()`. Replaced by the account as the only store. NEW-27 brings back a narrower piece: an IndexedDB holding area for unconfirmed changes only, never a copy of the world.
@@ -189,6 +207,8 @@ FIX-03 — Arming a creation tool or picking in a dock flyout left the selection
 FIX-04 — With a creation tool armed, a press on an existing node selected it instead of creating, so no node could be placed inside a large shape used as a border. The press now creates on top; the node underneath is untouched. Frames and containment stay out of the product ([CANVAS-017](product/canvas.md), [CANVAS-049](product/canvas.md)).
 
 FIX-05 — A pasted copy of an answered question arrived with the source's answer, and editing the copy removed the source's section from its document: the build let the copy share the source's identity. The specs already forbade this; the rules now say so explicitly and carry a step-by-step check ([CLIP-010](product/canvas-clipboard.md), [CLIP-014](product/canvas-clipboard.md), [CLIP-033](product/canvas-clipboard.md), [OM-035](product/object-model.md)). Decided (2026-10-18), a server-side backstop as well: `save_items` used to refuse a stale group only when its writer differed, so a create that reused an existing id from the same person would have overwritten the original row. Every create now carries a one-time create key; a create for an existing id with a different key is refused as `id taken` and the original stands, while a re-send of a create that already landed (same key) applies only the groups no one has saved since ([ACCT-050](product/account-and-data.md), [ACCT-052](product/account-and-data.md), [ACCT-071](product/account-and-data.md), [ACCT-073](product/account-and-data.md)). The key, not the writer id, identifies the re-send, because writer ids are per tab and a reload starts a new one.
+
+FIX-06 — Selected text was highlighted in the palette yellow, which vanished inside yellow questions and against the yellow section flash. It is now pale blue `#CFE3F7` everywhere text can be selected, kept apart from the collaborator Blue `#2F6690` ([GRAM-035](design/grammar.md), [tokens.json](design/tokens.json) `color.mark.text-selection`).
 
 ## Edge cases
 

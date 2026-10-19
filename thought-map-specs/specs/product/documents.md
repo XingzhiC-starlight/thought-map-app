@@ -12,7 +12,7 @@ Mei marquees four questions and presses `Compile 4 questions`. A document named 
 
 ### Library sidebar and rail
 
-DOC-001 — The library sidebar is expanded (230px) or collapsed to a rail (56px); the state is part of the canvas's view and persists with it. The expanded sidebar shows: the compass mark and the title "Thought Map" (both leave for the workspace page, [WS-004](workspace.md)) with a collapse chevron (tooltip `Collapse library`); a line with the current canvas's name (ellipsized) and the save-status word right-aligned ([ACCT-040](account-and-data.md)); the eyebrow `LIBRARY`; the document rows; or the empty state.
+DOC-001 — The library sidebar is expanded (230px) or collapsed to a rail (56px); the state is part of the canvas's view and persists with it. The expanded sidebar shows: the compass mark and the title "Thought Map" (both leave for the workspace page, [WS-004](workspace.md)) with a collapse chevron (tooltip `Collapse library`); a line with the current canvas's name (ellipsized) and the save-status word right-aligned ([ACCT-040](account-and-data.md)); the eyebrow `LIBRARY`; the document rows, or the empty state; and, at the foot, the presentation section ([PRES-020](presentation.md)).
 
 DOC-002 — Rows list the canvas's documents most recent first (a new document prepends). A row shows the name ("Untitled" when empty) over the meta `N SECTIONS`, where N is the count of section markers (the string is `N SECTIONS` for every N; no singular form); no date. The open document's row renders as the active card. In a shared canvas, a row also carries the initials of the other people who have that document open ([COLLAB-045](collaboration.md)).
 
@@ -22,9 +22,9 @@ DOC-004 — Renaming: the name swaps for a bordered inline input holding the nam
 
 DOC-005 — Empty state (no documents): `No documents yet — select questions on the map and press Compile.`
 
-DOC-006 — Opening a document collapses the library to the rail. The rail shows: the compass as the top tile (leaves for the workspace page), a divider, the expand chevron `⟩`, a divider, then one 32×32 tile per document carrying its initials — the uppercase first letters of the first two words of its name ("U" when the name is empty) — in library order, each with the document name as tooltip. The open document's tile is active.
+DOC-006 — Opening a document collapses the library to the rail. The rail shows: the compass as the top tile (leaves for the workspace page), a divider, the expand chevron `⟩`, a divider, then one 32×32 tile per document carrying its initials — the uppercase first letters of the first two words of its name ("U" when the name is empty) — in library order, each with the document name as tooltip. The open document's tile is active. While the canvas has slides, a divider and the presentation tile follow ([PRES-021](presentation.md)).
 
-DOC-007 — Clicking anywhere on the rail except the compass is **browse**: the library expands AND the open document closes ([DOC-031](documents.md)). Browse and read are mutually exclusive. Rail tooltip `Open the library (closes the document)`.
+DOC-007 — Clicking anywhere on the rail except the compass and the presentation tile ([PRES-021](presentation.md)) is **browse**: the library expands AND the open document closes ([DOC-031](documents.md)). Browse and read are mutually exclusive. Rail tooltip `Open the library (closes the document)`.
 
 DOC-008 — The collapse chevron collapses the library with no document open; the rail then shows the compass, chevron and tiles, and a click expands it.
 

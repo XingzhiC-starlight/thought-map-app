@@ -12,7 +12,7 @@ At 80% zoom a selected 210×88 yellow question renders as a box with a 2px trans
 
 ### Frame and canvas surface
 
-COMP-001 — The app frame fills the viewport (`100vw × 100vh`, overflow hidden), background `--bg #E5DCC8`, body face, ink `#2D2D2D`, root font-size 15px, line-height 1.55, antialiased. The body has no margin; the page never scrolls.
+COMP-001 — The app frame fills the viewport (`100vw × 100vh`, overflow hidden), background `--bg #E5DCC8`, body face, ink `#2D2D2D`, root font-size 15px, line-height 1.55, antialiased; `::selection` background `#CFE3F7` ([GRAM-035](grammar.md)) for every selectable text in the app. The body has no margin; the page never scrolls.
 
 COMP-002 — The canvas surface fills its region, background `--primary-200 #EEE6D7`, overflow hidden. With Grid on it draws the hierarchical line grid: levels L = 0, 1, 2, … with canvas spacing `24 × 4^L`; a level renders while its screen spacing `s = 24 × 4^L × zoom` is at most 3072px, as full-viewport 1px vertical and horizontal screen-fixed lines colored `rgba(154, 123, 79, α)` with `α = 0.18 × clamp((s − 12) / 36, 0, 1)` (levels with α = 0 are skipped — no level renders below 12px spacing); the lines are offset by the pan; coarser levels paint over finer ones and coincident lines stack alpha — that stacking is the only major-line emphasis. Implementation: one `linear-gradient` pair per level in the background image, coarsest first, `background-size s×s`, `background-position panX panY`.
 
@@ -72,7 +72,7 @@ COMP-043 — Bar container: absolute at the computed position ([SEL-020](../prod
 
 COMP-044 — Icon buttons: 26×26, radius 4, white, `1px solid #EEE6D7`; while their popover is open: `1px solid #3F3020` on `--primary-50`; active (Bold on): background `#5E452C`, border `#5E452C`, glyph light. Glyph SVGs are 16×16 at viewBox `0 0 18 18`, stroke `#5E452C` (light when active) width 1.6, no fill. The Fill swatch is 15×15 bordered `1px solid rgba(63,48,32,0.25)`; the Border preview is 15×11 transparent with the node's border (`2px dashed rgba(63,48,32,0.25)` when none); the Text button is the heading-face letter `A` at 800 13px in the text color; Bold is `B` at 900 13px. The end buttons of the arrow bar are height 26 with padding 0 5px, holding the 16px glyph plus a label `A ▾` / `B ▾` in the label face 7.5px, letter-spacing 0.04em, `#9A7B4F`, margin-left 2; the Type button likewise holds its glyph plus `▾` at 8px.
 
-COMP-045 — Text chips: radius 4, `box-sizing: border-box`, label in the heading face 11px `white-space: nowrap`. Variants: ghost (Copy style, Paste) — padding 6px 10px, `--primary-50` background, `1px solid #EEE6D7`, label 700 `#5E452C`; disabled — the ghost chip at opacity 0.4; outline (`→ Shape`, `→ Question`) — white, `1px solid #9A7B4F`, label 700 `#5E452C`; primary (Compile) — padding 7px 12px, background and border `#5E452C`, label 800 `#FBF8F2`; danger (Delete) — white, `1px solid #EEE6D7`, label 700 `#F4845F`. The `Convert ▾` trigger: padding 6px 10px, white, `1px solid #9A7B4F` (open: `#3F3020` on `--primary-50`), label 700 11px `#5E452C`.
+COMP-045 — Text chips: radius 4, `box-sizing: border-box`, label in the heading face 11px `white-space: nowrap`. Variants: ghost (Copy style, Paste) — padding 6px 10px, `--primary-50` background, `1px solid #EEE6D7`, label 700 `#5E452C`; disabled — the ghost chip at opacity 0.4; outline (`→ Shape`, `→ Question`, `Add slide`) — white, `1px solid #9A7B4F`, label 700 `#5E452C`; primary (Compile) — padding 7px 12px, background and border `#5E452C`, label 800 `#FBF8F2`; danger (Delete) — white, `1px solid #EEE6D7`, label 700 `#F4845F`. The `Convert ▾` trigger: padding 6px 10px, white, `1px solid #9A7B4F` (open: `#3F3020` on `--primary-50`), label 700 11px `#5E452C`.
 
 COMP-046 — Toolbar popover: absolute, left 0 of the bar, `top 100%` with margin-top 6 (flipped: `bottom 100%`, margin-bottom 6), white, `1px solid #9A7B4F`, radius 0, hover shadow, padding 10px, width max-content, z 32. Title: label face 8px, letter-spacing 0.12em, muted, margin-bottom 7.
 
@@ -116,9 +116,11 @@ COMP-077 — View toggle glyphs, viewBox `0 0 12 12` at 11×11: rows `M1 2.2 H11
 
 COMP-078 — Workspace list icons, viewBox `0 0 16 16` at 15×15, stroke `#9A7B4F`: folder `M2 13 V3.5 H6.8 L8.4 5.6 H14 V13 Z` stroked 1.3; canvas `M2 3.5 H14 V12.5 H2 Z` stroked 1.3 plus faint cross-lines `M7 3.5 V12.5 M2 8.4 H14` stroked 0.8 at opacity 0.5. The create plus, viewBox `0 0 14 14`: `M7 1 V13 M1 7 H13` stroked `#9A7B4F` 1.5 (15×15 in the tile, 13×13 in the row).
 
+COMP-079 — Stacking and slide glyphs, viewBox `0 0 18 18`, stroked, no fill. The top-right square stands for the selected node, whole when it is in front and cut where it is behind. Bring to front: `M7 3 H15 V11 H7 Z M7 7 H3 V15 H11 V11`. Send to back: `M3 7 H11 V15 H3 Z M7 7 V3 H15 V11 H11`. Presentation (the rail tile): `M2.5 3.5 H15.5 V12 H2.5 Z M9 12 V14.5 M6 15 H12`.
+
 ## Edge cases
 
-COMP-080 — When a bar has only the arrow controls, its estimated width for clamping is 330px (single arrow) or 290px (several); a node bar's estimate sums its items (30px per icon button, 80 Copy style, 56 Paste, 88 `→ Shape`, 100 `→ Question`, 92 `Convert ▾`, `6.6 × label length + 26` for Compile, 5 per divider).
+COMP-080 — When a bar has only the arrow controls, its estimated width for clamping is 330px (single arrow) or 290px (several); a node bar's estimate sums its items (30px per icon button, Bring to front and Send to back included, 80 Copy style, 56 Paste, 88 `→ Shape`, 100 `→ Question`, 92 `Convert ▾`, `6.6 × label length + 26` for Compile, 76 `Add slide`, 5 per divider).
 
 COMP-081 — A node narrower than 14 screen px has zero-length edge strips; its corner handles still render.
 

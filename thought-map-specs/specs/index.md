@@ -23,6 +23,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/documents.md](product/documents.md) | Library and rail, compile, membership and live link, open/close, page chrome, outline, block rendering | `DOC-` |
 | [product/documents-editing.md](product/documents-editing.md) | Row menus, exact keyboard behavior, markdown triggers, minting | `EDIT-` |
 | [product/split-view.md](product/split-view.md) | Layout states, the read-only map, add popover, section-chip drag, member highlight | `SPLIT-` |
+| [product/presentation.md](product/presentation.md) | The canvas's presentation: slides from a selection, default titles, the presentation view, presenting full screen, PNG and PDF download | `PRES-` |
 | [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, document/canvas/folder deletion | `DEL-` |
 | [product/keyboard.md](product/keyboard.md) | Every key, the complete Esc ladder, where shortcuts are inert | `KEY-` |
 | [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, schema proposal | `ACCT-` |
@@ -33,11 +34,12 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [design/components-document.md](design/components-document.md) | Library, rail, document pane, outline, block rows, menus, layout control | `CDOC-` |
 | [design/components-workspace.md](design/components-workspace.md) | Workspace header, toggle, tiles, rows, menus, chip, marks | `CWS-` |
 | [design/components-collab.md](design/components-collab.md) | Presence strip, initials, remote pointers and outlines, caret bars, the Share dialog's parts | `CCOL-` |
+| [design/components-presentation.md](design/components-presentation.md) | Presentation view, sorter, stage, the slide page in slide units, presenting, downloads | `CPRS-` |
 | [design/components-dialogs.md](design/components-dialogs.md) | Modal shell, sign-in screen, status word, failure sentence, toast, account rows | `CDLG-` |
 | [design/motion-and-copy.md](design/motion-and-copy.md) | Every timing and easing; every user-facing string verbatim | `MOTION-`, `COPY-` |
 | [_extraction-notes.md](_extraction-notes.md) | Spec/code disagreements, NEW decisions for the owner, what was dropped, premise questions, fixes from prototype testing | `DIS-`, `NEW-`, `PREM-`, `FIX-` |
 
-Suggested reading order for a builder: this file → object-model → account-and-data → collaboration → workspace → canvas → canvas-selection → canvas-arrows → documents → documents-editing → split-view → deletion → keyboard → the design files alongside each product file → clipboard and snapping last.
+Suggested reading order for a builder: this file → object-model → account-and-data → collaboration → workspace → canvas → canvas-selection → canvas-arrows → documents → documents-editing → split-view → presentation → deletion → keyboard → the design files alongside each product file → clipboard and snapping last.
 
 ## Glossary
 
@@ -59,6 +61,11 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Live link** — header text = node text; section body = canonical answer; edits anywhere show everywhere.
 - **Member highlight** — the selection-outline treatment on an open document's member questions; a highlight, not a selection.
 - **Read-only map / split layout** — the canvas beside an open document, pan and zoom only, marked by the `VIEWING MAP` pill.
+- **Presentation** — a canvas's one ordered list of slides, for showing its thinking step by step.
+- **Slide** — one page of the presentation: a title over a chosen set of nodes and the arrows between them, always drawn as the map has them now.
+- **Default title** — a slide's title while none is typed: its first question in reading order.
+- **Presentation view** — the surface that replaces the canvas shell to sort, retitle, present and download slides.
+- **Stacking order** — which node draws on top of which; changed by creation, paste, Bring to front and Send to back.
 - **End-of-question dialog** — the one dialog for deleting a question or converting it to a shape, with the "Keep in documents" choice.
 - **Keep in documents** — leave each section behind as plain, independent text when a question ends.
 - **Transient amber** — `#A97415`, used only for marks that live inside a gesture.
@@ -111,6 +118,8 @@ INV-018 — Collaboration never takes control from the person at the keyboard: a
 
 INV-019 — Shared content is the same for everyone in a canvas; placement, posture, folders and preferences are each person's own and never seen by anyone else ([OM-027](product/object-model.md), [ACCT-026](product/account-and-data.md)).
 
+INV-020 — A slide never owns map content: it names nodes and shows them as they are now; nothing done on a slide changes the map, and nothing done on the map changes which nodes a slide names ([OM-043](product/object-model.md), [PRES-003](product/presentation.md)).
+
 ## Edge cases
 
 INV-016 — Where two files could both claim a rule, the product file owns the behavior and the design file owns the pixels; the pair cite each other by ID.
@@ -119,4 +128,4 @@ INV-017 — Where the prototype's documentation and its code disagreed, these sp
 
 ## Out of scope
 
-Export and import, offline use beyond the pending store, character-level merging of concurrent typing in one block, public or link sharing and publishing, comments and notifications beyond the invitation email, ownership transfer, images, search, mobile and touch input, billing, telemetry, the development process and test tooling of the prototype.
+Export and import of canvases or the account (a presentation's slides download as PNG and PDF, [PRES-060](product/presentation.md)), offline use beyond the pending store, character-level merging of concurrent typing in one block, public or link sharing and publishing, comments and notifications beyond the invitation email, ownership transfer, images, search, mobile and touch input, billing, telemetry, the development process and test tooling of the prototype.

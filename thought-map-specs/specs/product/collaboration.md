@@ -14,11 +14,11 @@ Mei opens "Human memory" and presses `Share` at the top right of the map. In the
 
 COLLAB-001 — Every canvas has exactly one owner — the person who created it — and any number of members, each an editor or a viewer. A canvas is **shared** while it has at least one member or pending invite besides its owner, and **private** otherwise.
 
-COLLAB-002 — The owner and editors may do everything the product allows inside the canvas: edit the map, compile, write, rename and delete documents, delete and convert questions, and rename the canvas. Only the owner may invite, change roles, remove members, and delete the canvas ([DEL-040](deletion.md)).
+COLLAB-002 — The owner and editors may do everything the product allows inside the canvas: edit the map, compile, write, rename and delete documents, delete and convert questions, add, retitle, reorder and delete slides ([presentation.md](presentation.md)), and rename the canvas. Only the owner may invite, change roles, remove members, and delete the canvas ([DEL-040](deletion.md)).
 
 COLLAB-003 — A viewer sees everything live and changes nothing shared. Their map is read-only in every layout — the read-only map of [SPLIT-010](split-view.md), but a press on a question pans like a press on a shape (no add popover, no section-chip drag) — and the `VIEWING MAP` pill shows wherever their map renders. The dock and the floating toolbar never render. Document fields are not editable: the title, headers and blocks render as text, with no hover controls ([EDIT-001](documents-editing.md)), no library `⋮`, no rename, no whitespace click ([DOC-068](documents.md)), no outline reordering. Every mutating shortcut is inert ([KEY-003](keyboard.md)).
 
-COLLAB-004 — A viewer may still pan, zoom, open and close documents (browse), switch layouts, collapse the library and the outline, resize the outline, scroll, and leave. Their posture saves like anyone's ([ACCT-026](account-and-data.md)).
+COLLAB-004 — A viewer may still pan, zoom, open and close documents (browse), switch layouts, collapse the library and the outline, resize the outline, scroll, open the presentation view, present it and download its slides ([PRES-033](presentation.md)), and leave. Their posture saves like anyone's ([ACCT-026](account-and-data.md)).
 
 COLLAB-005 — Inside a canvas they view, a viewer sees `○ VIEW ONLY` in place of the save-status word in the sidebar's canvas-name line and the document title row ([ACCT-040](account-and-data.md)); the workspace header keeps the save word.
 
@@ -72,7 +72,7 @@ COLLAB-045 — Document presence: on a document page, the block another person's
 
 ### Remote changes
 
-COLLAB-050 — Changes other people save appear without a reload, normally within a second of being saved: nodes, arrows, documents, sections, answers, blocks, the canvas name, roles and the people list. A remote change lands as a same-frame cut ([MOTION-016](../design/motion-and-copy.md)); only live gestures (COLLAB-044) and pointers move smoothly.
+COLLAB-050 — Changes other people save appear without a reload, normally within a second of being saved: nodes, arrows, documents, sections, answers, blocks, slides, the canvas name, roles and the people list. A remote change lands as a same-frame cut ([MOTION-016](../design/motion-and-copy.md)); only live gestures (COLLAB-044) and pointers move smoothly.
 
 COLLAB-051 — A remote change never interrupts what you are doing:
 - A gesture in progress — move, resize, marquee, arrow drag or re-anchor, section-chip drag, workspace drag — continues against the items as you found them. A change to an item you are moving or resizing is held until you release; your release then saves after it and stands ([ACCT-014](account-and-data.md)).

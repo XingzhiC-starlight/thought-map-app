@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Exact styles for the library sidebar and rail, the document pane and its title row, the outline rail, block rows with their hover controls and menus, the insertion line, and the layout control. Behavior is in [documents.md](../product/documents.md), [documents-editing.md](../product/documents-editing.md) and [split-view.md](../product/split-view.md). IDs: `CDOC-`.
+Exact styles for the library sidebar and rail (with the presentation section and tile), the document pane and its title row, the outline rail, block rows with their hover controls and menus, the insertion line, and the layout control. Behavior is in [documents.md](../product/documents.md), [documents-editing.md](../product/documents-editing.md) and [split-view.md](../product/split-view.md). IDs: `CDOC-`.
 
 ## Worked example
 
@@ -28,11 +28,15 @@ CDOC-007 — Rename input (library): width 100%, heading face 700 12.5px, `1px s
 
 CDOC-008 — Empty state text: 11px muted, line-height 1.6, padding 6.
 
+CDOC-009 — Presentation section ([PRES-020](../product/presentation.md)): after the row list, `flex: 0 0 auto`, `border-top: 1px solid #EEE6D7`, padding-top 12, a column with 6px gaps. The eyebrow `PRESENTATION` styled as CDOC-004; then one row styled as an inactive CDOC-005 row with the name `Presentation` over the meta `N SLIDES` and no `⋮`, hover `--primary-50`; or, with no slides, the empty line styled as CDOC-008.
+
 ### Library rail
 
 CDOC-010 — Rail: width 56 (`flex: 0 0 56px`), background `--primary-100`, `border-right: 1px solid #EEE6D7`, a centered column with 8px gaps, padding 14px 0, cursor pointer (the whole rail browses). Items top to bottom: the compass tile 28×28 (`#5E452C`, hover ink on `--primary-200`); a divider 24×1 `#EEE6D7` with 2px vertical margins; the expand chevron `⟩` in a 28×28 box, `#5E452C` 13px, hover `--primary-200`; a divider; the document tiles.
 
 CDOC-011 — Document tile: 32×32, heading face 800 11px, centered, `box-sizing: border-box`; inactive: white, `#5E452C`, `1px solid #EEE6D7`; active: background `#3F3020`, color `#FBF8F2`, no border except `border-left: 2px solid #F7D774`.
+
+CDOC-012 — Presentation tile ([PRES-021](../product/presentation.md)): after a divider below the document tiles, 32×32, white, `1px solid #EEE6D7`, `box-sizing: border-box`, the 16×16 presentation glyph ([COMP-079](components.md)) centered, stroke `#5E452C` 1.5, hover `--primary-200`. It has no active state.
 
 ### Document pane
 

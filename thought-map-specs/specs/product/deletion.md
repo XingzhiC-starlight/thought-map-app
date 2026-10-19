@@ -48,7 +48,7 @@ DEL-025 — A document never has zero sections. Every act that removes a documen
 
 DEL-026 — A document deleted this way is gone exactly as in DEL-051: its row leaves the library; if it was open it closes, the library expands and the member highlight freezes ([SPLIT-034](split-view.md)); anyone else with it open sees it close ([COLLAB-053](collaboration.md)). Nothing brings it back — `⌘Z` after the act restores only what the canvas's stack holds (DEL-063).
 
-DEL-027 — Which documents go is decided when the act lands, not when its dialog opened (DEL-061): a document that gained a section in the meantime survives, and one that lost its other sections in the meantime goes. The check runs where the change is saved, so two people who each remove one of a document's last two sections at the same moment still delete it.
+DEL-027 — Which documents go is decided when the act lands, not when its dialog opened (DEL-061): a document that gained a section in the meantime survives, and one that lost its other sections in the meantime goes. The devices also check what they receive: every owner or editor device in the canvas that receives a change leaving a document with no sections deletes that document. So two people who each remove one of a document's last two sections at the same moment still delete it, though neither device saw the document empty when it saved. When several devices delete the same document, the first deletion stands and the others are refused as writes to a deleted item ([ACCT-013](account-and-data.md)), silently and with no effect.
 
 DEL-028 — A document that already holds zero sections, saved before this rule existed, is left as it is: its row shows `0 SECTIONS`, and it is deleted from the library like any other (DEL-050).
 

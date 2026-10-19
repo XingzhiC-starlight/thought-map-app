@@ -54,7 +54,7 @@ DOC-012 — The document gets one section marker per question in that order and 
 
 DOC-013 — The name is the first ordered question's trimmed text, truncated to its first 52 characters (trimmed) plus `…` when longer; an empty first question yields `Untitled document`. Any document can be renamed at any time.
 
-DOC-014 — The document's `createdAt` is the compile time; its frame wraps its member nodes with 24 canvas units of padding ([FRAME-011](document-frames.md)); it takes the library's first slot (a position key before the first document's), opens in split layout with the map fitted to its frame (DOC-030), and toasts `Compiled N questions — saved to the library` (`Compiled 1 question — …`), or, when M of them came from other documents, `Compiled N questions — M taken from other documents` (`1 taken from another document`), with ` · 1 emptied document deleted` / ` · E emptied documents deleted` appended when documents were deleted. Compile is on no undo stack.
+DOC-014 — The document's `createdAt` is the compile time; its frame wraps its member nodes with 24 canvas units of padding ([FRAME-011](document-frames.md)); it takes the library's first slot (a position key before the first document's), opens in split layout with the map fitted to its frame (DOC-030), and toasts `Compiled N questions — saved to the library` (`Compiled 1 question — …`), or, when M of them came from other documents, `Compiled N questions — M taken from other documents` (`1 taken from another document`), with `, 1 emptied document deleted` / `, E emptied documents deleted` appended when documents were deleted. Compile is on no undo stack.
 
 ### Membership and the live link
 

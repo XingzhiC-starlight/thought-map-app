@@ -8,7 +8,7 @@ How text is written on the page: the insert and action menus on each row, the ex
 
 Under "Can a memory be edited after the fact?" Mei types "The reconsolidation literature says yes." and presses Enter: a new empty line opens below. She types `- Evidence` — the `- ` turns the line into a bullet. Enter, Tab: a nested bullet `◦`. Later, in the middle of the answer, she types `# What counts as an edit?`: that line becomes a new section header right after the current one, a yellow question "What counts as an edit?" appears on the map beside the document's other members with a teal flash, and everything she had written below that line now belongs to the new question. A badge `NEW QUESTION · ADDED TO THE MAP` sits under the header for a moment. She presses Backspace at the start of a non-empty paragraph: nothing happens — Backspace never merges paragraphs.
 
-Later she pastes an answer copied from her AI chat: its `## Mechanisms` line arrives as a bold paragraph, its `- ` lines as bullets nested as they were, and `**reconsolidation**` as one bold word. She presses in the margin left of the bullets and drags down over four of them: the four rows tint pale blue and the selection bar appears above them. Tab nests all four one level. In the bar she picks `Turn into → Numbered list`, changes her mind and presses `⌘Z`: the four items are bullets again, still nested. She drags across two sentences and clicks the highlighter: they sit on a soft yellow, here and in every other document this answer appears in.
+Later she pastes an answer copied from her AI chat: its `## Mechanisms` line arrives as a bold paragraph, its `- ` lines as bullets nested as they were, and `**reconsolidation**` as one bold word. She presses in the margin left of the bullets and drags down over four of them: the four rows tint pale blue and the selection bar appears above them. Tab nests all four one level. In the bar she picks `Turn into → Numbered list`, changes her mind and presses `⌘Z`: the four items are bullets again, still nested. She drags across two sentences and clicks the highlighter: they sit on a soft yellow.
 
 ## Behaviors
 
@@ -126,7 +126,7 @@ EDIT-064 — Bold and Highlight show as on when every selected body character al
 
 ### Bold and highlight
 
-EDIT-065 — Body text — paragraphs and list items, in answers and document-local blocks alike — can carry two marks on any run of characters: bold and highlight ([OM-044](object-model.md)). Headers and the title never carry marks: a header is the question's text, and only plain text crosses the live link ([DOC-020](documents.md)). Marks inside an answer belong to the answer and render in every document it appears in.
+EDIT-065 — Body text — paragraphs and list items, in answers and document-local blocks alike — can carry two marks on any run of characters: bold and highlight ([OM-044](object-model.md)). Headers and the title never carry marks: a header is the question's text, and only plain text crosses the live link ([DOC-020](documents.md)). Marks inside an answer belong to the answer and travel with it when its question moves to another document ([DOC-020](documents.md)).
 
 EDIT-066 — Bold renders the run in the thought face's bold weight; highlight lays the highlighter yellow behind the run's characters ([CDOC-075](../design/components-document.md)). One run may carry both. While highlighted text is selected, the selection's pale blue shows over the yellow.
 

@@ -62,7 +62,7 @@ KEY-027 — In the presentation view with no field focused, `↑` and `↓` step
 
 ### Workspace and dialogs
 
-KEY-023 — In an in-place rename, on the workspace page or in the library, Enter commits (never inserting a line break) and Esc cancels, restoring the name ([WS-021](workspace.md), [DOC-004](documents.md)). Esc in a rename does only that; it never climbs the ladder further.
+KEY-023 — In an in-place rename, on the workspace page, in the library or on a frame's tab, Enter commits (never inserting a line break) and Esc cancels, restoring the name ([WS-021](workspace.md), [DOC-004](documents.md), [FRAME-023](document-frames.md)). Esc in a rename does only that; it never climbs the ladder further.
 
 KEY-024 — In the sign-in screen's email field, Enter sends the link when the field holds an `@` ([ACCT-002](account-and-data.md)).
 

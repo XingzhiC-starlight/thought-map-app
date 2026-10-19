@@ -141,7 +141,7 @@ DOC-071 — A document whose first ordered question is empty is named `Untitled 
 
 DOC-072 — Compile with questions sharing a 140px band orders them left to right regardless of small y differences; two questions at the same rounded band and x keep their list order.
 
-DOC-073 — A header row for a question whose text is being edited on the canvas in full-map layout updates on every keystroke.
+DOC-073 — A header row for a question whose text is being edited on the canvas in split or full-map layout updates on every keystroke.
 
 DOC-074 — The initials tile for a one-word name shows one letter.
 

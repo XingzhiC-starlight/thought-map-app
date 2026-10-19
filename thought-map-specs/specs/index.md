@@ -38,7 +38,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [design/components-presentation.md](design/components-presentation.md) | Presentation view, sorter, stage, the slide page in slide units, presenting, downloads | `CPRS-` |
 | [design/components-dialogs.md](design/components-dialogs.md) | Modal shell, sign-in screen, status word, failure sentence, toast, account rows | `CDLG-` |
 | [design/motion-and-copy.md](design/motion-and-copy.md) | Every timing and easing; every user-facing string verbatim | `MOTION-`, `COPY-` |
-| [_extraction-notes.md](_extraction-notes.md) | Spec/code disagreements, NEW decisions for the owner, what was dropped, premise questions, fixes from prototype testing | `DIS-`, `NEW-`, `PREM-`, `FIX-` |
+| [_extraction-notes.md](_extraction-notes.md) | Spec/code disagreements, NEW decisions for the owner, what was dropped, premise questions, fixes from prototype testing | `DIS-`, `NEW-`, `DROP-`, `PREM-`, `DETAIL-`, `FIX-` |
 
 Suggested reading order for a builder: this file → object-model → account-and-data → collaboration → workspace → canvas → canvas-selection → canvas-arrows → documents → documents-editing → document-frames → split-view → presentation → deletion → keyboard → the design files alongside each product file → clipboard and snapping last.
 
@@ -108,11 +108,11 @@ INV-005 — A canvas is sealed: nothing crosses a canvas boundary and no surface
 
 INV-006 — Ending a question's question-ness — deletion from either side, or question → shape conversion — is one act family behind one dialog that names what it destroys; a question's sections and answer never outlive it, a document never outlives its last section, and no answer ever rides latently on a shape ([DEL-010](product/deletion.md), [DEL-030](product/deletion.md)).
 
-INV-007 — The map beside an open document is the same editable map as anywhere; its document-affecting actions are Add to document and Remove from this document, each with entry points that never diverge in effect. A viewer's map is the same renderer with editing disabled ([SPLIT-007](product/split-view.md), [SPLIT-014](product/split-view.md), [SPLIT-028](product/split-view.md)).
+INV-007 — The map beside an open document is the same editable map as anywhere; its actions on the open document are Add to document and Remove from this document, each with entry points that never diverge in effect, and dropping a question into any document's frame works there as everywhere on the map ([FRAME-030](product/document-frames.md)). A viewer's map is the same renderer with editing disabled ([SPLIT-007](product/split-view.md), [SPLIT-014](product/split-view.md), [SPLIT-028](product/split-view.md)).
 
 INV-008 — The member highlight dresses an open document's members in the selection outline and never coexists with a real selection ([SPLIT-030](product/split-view.md)).
 
-INV-009 — Undo is per person and in memory, on two kinds of stack: the canvas's, for canvas acts — a drop into a frame included, with the memberships it changes — and each document's own, for everything done on its page — answers, memberships and mints included; `⌘Z` picks one by layout and, in split layout, by the side you last worked on. Neither reverts a change someone else saved since, and the end-of-question dialog's acts are on neither ([CANVAS-038](product/canvas.md), [EDIT-080](product/documents-editing.md), [KEY-014](product/keyboard.md)).
+INV-009 — Undo is per person and in memory, on two kinds of stack: the canvas's, for canvas acts — a drop into a frame included, with the memberships it changes — and each document's own, for everything done on its page — answers, memberships and mints included; `⌘Z` picks one by layout and, in split layout, by the side you last worked on. Neither reverts a change someone else saved since; the end-of-question dialog's node deletion or type change is one step on the canvas's stack, and the document and answer changes it makes are on neither ([CANVAS-038](product/canvas.md), [EDIT-080](product/documents-editing.md), [KEY-014](product/keyboard.md)).
 
 INV-010 — An account is required; signed out, only the sign-in screen renders; the browser never holds a copy of the user's world, only the changes the account has not yet confirmed, each leaving the browser once confirmed ([ACCT-001](product/account-and-data.md), [ACCT-007](product/account-and-data.md), [ACCT-070](product/account-and-data.md)).
 

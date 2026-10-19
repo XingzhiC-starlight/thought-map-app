@@ -36,7 +36,7 @@ DEL-016 — Shapes and arrows delete without confirmation ([SEL-036](canvas-sele
 
 DEL-020 — "Remove from this document" on any section but the document's last is non-destructive by construction and therefore never confirmed: the section marker leaves this document only; the node, its canonical answer and its arrows are untouched, and the node stays where it stands, inside the document's frame or not, which keeps its size ([FRAME-015](document-frames.md), [FRAME-035](document-frames.md)); numbering closes the gap. It is one step on the page's undo stack ([EDIT-080](documents-editing.md)). Toast `Removed from "<name>"` (the document name through the 52-character truncation). Exactly two affordances, identical in effect: the section header's `⋮` entry ([EDIT-005](documents-editing.md)) and the section popover of the floating toolbar's `Section 0N ▾` chip ([SPLIT-017](split-view.md)). The outline rail is not one.
 
-DEL-021 — A question removed from its last document keeps its canonical answer latent ([OM-025](object-model.md)).
+DEL-021 — A question removed from its document keeps its canonical answer latent ([OM-025](object-model.md)).
 
 DEL-022 — "Remove from this document" on the document's last section, from either affordance of DEL-020, asks first, because it deletes the document (DEL-025). It opens the dialog `Delete "<name>"?` (the name through the 52-character truncation) with the body `This is its last section, so removing it deletes the document. The question and its written answer stay on the map, untouched.`, then ` Its own text is destroyed with it.` when the document's own blocks hold non-whitespace text, then ` There is no undo.`, and the actions `Cancel · Delete document` (dark). Confirm deletes the document as DEL-051, toast `Document deleted`; the question keeps its answer latent (DEL-021). Cancel leaves the section and the document as they were. The act is on no undo stack.
 
@@ -70,7 +70,7 @@ DEL-034 — Toasts: with memberships `Converted — sections removed from N docu
 
 DEL-050 — The library row's `⋮ → Delete…`, and `Delete` or `⌫` with the document's frame selected ([FRAME-025](document-frames.md)), open the dialog `Delete "<name>"?` (the name through the 52-character truncation) with the body `The document and its frame are destroyed. The questions and their written answers stay on the map, untouched.` and actions `Cancel · Delete document` (dark).
 
-DEL-051 — Confirm destroys the document and its frame; canonical answers survive (a question losing its last membership goes latent, silently). If the document was open it closes, the library expands and the member highlight freezes ([SPLIT-034](split-view.md)). Toast `Document deleted`. Not undoable.
+DEL-051 — Confirm destroys the document and its frame; canonical answers survive (a question losing its membership goes latent, silently). If the document was open it closes, the library expands and the member highlight freezes ([SPLIT-034](split-view.md)). Toast `Document deleted`. Not undoable.
 
 ### Deleting a canvas
 
@@ -94,7 +94,7 @@ DEL-047 — Confirm removes the user's membership and placement: the canvas leav
 
 ## Edge cases
 
-DEL-060 — Backspace on an emptied header opens the dialog even when the question is a member of only this document; Cancel leaves the empty header in place.
+DEL-060 — Backspace on an emptied header opens the dialog; Cancel leaves the empty header in place.
 
 DEL-061 — A dialog whose subject someone else changes while it is open keeps the counts and rows it opened with; its confirm acts on what exists at that moment, and a subject deleted entirely by someone else closes the dialog with no effect ([COLLAB-051](collaboration.md), [COLLAB-053](collaboration.md)). Dialogs are never persisted.
 

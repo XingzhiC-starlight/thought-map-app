@@ -86,9 +86,9 @@ CLIP-031 — A payload copied from a different canvas or account pastes like any
 
 CLIP-032 — A Thought Map payload is trusted to be the app's own: it carries no duplicate arrows, so the payload rung does not de-duplicate; only the Miro mapper does ([CLIP-023](canvas-clipboard.md)).
 
-CLIP-033 — A paste never changes its source. Copy an answered question that is a section of a document and paste it on the same canvas: the copy appears on the map only, unanswered, with no section in any document and no member highlight; the source keeps its text, its answer and every section. Then edit the copy's text, add the copy to the source's document (it gets its own new, empty section beside the source's) and write an answer under it, and finally delete the copy: through every step the source's header, answer and sections stay exactly as they were, and its document lists the same sections in the same order.
+CLIP-033 — A paste never changes its source. Copy an answered question that is a section of a document and paste it on the same canvas: the copy appears on the map only, unanswered, with no section in any document and no member highlight; the source keeps its text, its answer and its section. Then edit the copy's text, add the copy to the source's document (it gets its own new, empty section beside the source's) and write an answer under it, and finally delete the copy: through every step the source's header, answer and section stay exactly as they were, and its document lists the same sections in the same order.
 *Why:* the prototype pasted copies that shared the source's identity — the copy arrived pre-answered, and editing it emptied the source's section out of its document.
 
 ## Out of scope
 
-Cut (`⌘X`) and duplicate (`⌘D`) are not in the product. Mapping source-app colors is not in the product.
+Cut (`⌘X`) of canvas nodes and duplicate (`⌘D`) are not in the product; cutting text and blocks on the page is ([EDIT-070](documents-editing.md)). Mapping source-app colors is not in the product.

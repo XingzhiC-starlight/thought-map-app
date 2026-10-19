@@ -67,7 +67,7 @@ OM-023 — `p`/`li` blocks inside `doc.blocks` are document-local. Above the fir
 
 OM-024 — Ownership of a body block is explicit, never positional: a document-local block sitting directly below a section marker is never absorbed into that section's canonical answer.
 
-OM-025 — A question removed from its last document keeps its canonical answer as latent data with no rendering surface and no warning; adding the question to any document surfaces it again intact. Emptying an answer (removing its last block) leaves the question unanswered. The latent answer is destroyed only by the end-of-question dialog ([DEL-010](deletion.md)) or by deleting its canvas.
+OM-025 — A question removed from its document keeps its canonical answer as latent data with no rendering surface and no warning; adding the question to any document surfaces it again intact. Emptying an answer (removing its last block) leaves the question unanswered. The latent answer is destroyed only by the end-of-question dialog ([DEL-010](deletion.md)) or by deleting its canvas.
 
 OM-026 — A question's answer counts as "written" when any of its blocks holds non-whitespace text. Whitespace-only blocks never count.
 

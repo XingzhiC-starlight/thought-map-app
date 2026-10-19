@@ -1,26 +1,27 @@
 # pstack (Claude Code build): where it came from
 
 - Source: https://github.com/cursor/plugins/tree/main/harness/pstack/claude-code
-- Commit: f9be7aa00c2b2bf4b13562143a6918445e06b99d (2026-10-18), plugin version 0.15.27
+- Installed as a plugin at user scope (all projects) from the `cursor-plugins` marketplace (`cursor/plugins`):
+  `pstack@cursor-plugins` 0.15.27, commit 6b78e9f4e46c75d1697d837e51f07c2692e60b24 (2026-10-19).
 - Author: Lauren Tan (@poteto). License: MIT.
-- Copied unmodified into `./pstack/` (157 files, 55 skills, 2 agents).
+- An unmodified copy used to live in `./pstack/`. It was removed once the plugin was installed;
+  commit a04e6fe still has it.
 
 ## Added from cursor-team-kit
 
 pstack's playbooks call these skills, but they ship in Cursor's separate `cursor-team-kit` plugin
-(v1.2.0, MIT, Copyright 2026 Cursor), which has no Claude Code build. Copied unmodified from the same
-commit into `./pstack/skills/`, each with the team kit's LICENSE:
+(v1.2.0, MIT, Copyright 2026 Cursor), which has no Claude Code build. Copied unmodified from commit
+f9be7aa00c2b2bf4b13562143a6918445e06b99d into `~/.claude/skills/`, each with the team kit's LICENSE:
 
 - `deslop`: strips AI slop from the branch's code diff before commit.
 - `control-ui`: drives a local web, IDE or Electron UI through Playwright or CDP for verification.
 - `control-cli`: drives an interactive CLI or TUI through tmux or a PTY script for verification.
 
 All three are instructions only, with no scripts and no network calls.
+They sit outside the plugin, so plugin updates leave them alone.
 
 `/autopilot` is not here. It is a closed-source Cursor built-in that watches a PR.
 In pstack, `poteto-mode` sends PR-watching requests to `playbooks/babysit.md` instead.
-
-Re-copying `harness/pstack/claude-code` over `./pstack/` deletes these three folders, so copy them again afterwards.
 
 ## Audit notes (2026-10-18)
 
@@ -37,5 +38,10 @@ Re-copying `harness/pstack/claude-code` over `./pstack/` deletes these three fol
 
 ## Update
 
-Re-copy `harness/pstack/claude-code` from a newer commit and diff it against `./pstack/`.
-Or install the tracked version instead: `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`.
+1. Fetch the newest catalog: `claude plugin marketplace update cursor-plugins`.
+   This refreshes the clone in `~/.claude/plugins/marketplaces/cursor-plugins` but not the installed plugin.
+2. Review what changed since the installed commit (`gitCommitSha` for `pstack@cursor-plugins` in
+   `~/.claude/plugins/installed_plugins.json`):
+   `git -C ~/.claude/plugins/marketplaces/cursor-plugins diff <installed sha> HEAD -- harness/pstack/claude-code`
+3. Install it: `claude plugin update pstack@cursor-plugins`, then start a new session.
+4. Update the commit above. If pstack starts calling another `cursor-team-kit` skill, copy it into `~/.claude/skills/` too.

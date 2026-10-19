@@ -6,7 +6,7 @@ The three layout states while a document is open, the read-only map in split lay
 
 ## Worked example
 
-With "Retrieval notes" open beside the map, Mei sees a dark `VIEWING MAP` pill at the top of the canvas and the document's three member questions outlined on the map. She clicks a non-member question: a white popover under it offers `Add to document`; she clicks it, a fourth section appends, scrolls into view and flashes, and the question gains its outline. She presses on another question and drags toward the page: a white chip with an amber `03` follows her cursor, and a 2px amber line snaps between sections as she moves; the chip's ordinal reads `03` then `02`. She releases between sections 01 and 02 and the question lands there. Pressing `]` flips to the full map where she can edit; `[` twice brings the full document; Esc returns to split; Esc again closes the document.
+With "Retrieval notes" open beside the map, Mei sees a dark `VIEWING MAP` pill at the top of the canvas and the document's three member questions outlined on the map. She clicks a non-member question: a white popover under it offers `Add to document`; she clicks it, a fourth section appends, scrolls into view and flashes, and the question gains its outline. She presses on another question and drags toward the page: a white chip with an amber `03` follows her cursor, and a 2px amber line snaps between sections as she moves; the chip's ordinal reads `03` then `02`. She releases between sections 01 and 02 and the question lands there. Pressing `]` flips to the full map where she can edit; `[` twice brings the full document, with the library open beside it; Esc returns to split and the library folds back to its rail; Esc again closes the document.
 
 ## Behaviors
 
@@ -20,9 +20,9 @@ SPLIT-003 — Compile and document-open land in split; reopening restores the do
 
 SPLIT-004 — Layout transitions are in-plane pane resizes over 180ms; the page's scroll position and every state survive each transition.
 
-SPLIT-005 — Pane geometry: split = 46% of the shell width, min 420px, max 680px; full document = 100%; full map = 0 (the pane collapses, its border hidden). The pane's inner padding is 18px 22px 0.
+SPLIT-005 — Pane geometry: split = 46% of the shell width, min 420px, max 680px; full document = 100% of the space right of the library ([DOC-009](documents.md)); full map = 0 (the pane collapses, its border hidden). The pane's inner padding is 18px 22px 0.
 
-SPLIT-006 — Switching layout clears the node and arrow selections, resets the tool to Select, closes an in-place edit, menus, the toolbar popover, the flyout, the add popover and any pending drop target, and stores the new layout in the document's remembered state.
+SPLIT-006 — Switching layout clears the node and arrow selections, resets the tool to Select, closes an in-place edit, menus, the toolbar popover, the flyout, the add popover and any pending drop target, shows the library the new layout calls for ([DOC-009](documents.md)) — expanded on entering full document unless collapsed there, the rail on leaving it — and stores the new layout in the document's remembered state.
 
 SPLIT-007 — In full map the canvas is fully editable with the document still open: tools, selection, undo, arrows, paste all work; header edits and canvas text edits stay live-linked.
 

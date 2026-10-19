@@ -71,7 +71,7 @@ OM-026 — A question's answer counts as "written" when any of its blocks holds 
 
 ### Canvas, folder, world
 
-OM-027 — A canvas is shared content plus one placement per person in it. The shared part is `{id, name, ownerId, content}` where `content = {nodes, edges, docs, answers, slides}`; it is the same for everyone in the canvas. Each person's placement is `{role: 'owner' | 'editor' | 'viewer', ink, folderId: string | null, ord, lastOpened, view}` where `view = {pan: {x, y}, zoom, openDocId, layout: 'doc' | 'split' | 'map', libCollapsed, docStates: {[docId]: {layout?, outlineCollapsed?, scroll?}}}`; it is that person's alone ([COLLAB-016](collaboration.md), [ACCT-026](account-and-data.md)).
+OM-027 — A canvas is shared content plus one placement per person in it. The shared part is `{id, name, ownerId, content}` where `content = {nodes, edges, docs, answers, slides}`; it is the same for everyone in the canvas. Each person's placement is `{role: 'owner' | 'editor' | 'viewer', ink, folderId: string | null, ord, lastOpened, view}` where `view = {pan: {x, y}, zoom, openDocId, layout: 'doc' | 'split' | 'map', libCollapsed, docLibCollapsed, docStates: {[docId]: {layout?, outlineCollapsed?, scroll?}}}`; it is that person's alone ([COLLAB-016](collaboration.md), [ACCT-026](account-and-data.md)).
 
 OM-028 — Canvas sealing: a canvas is a closed world. Its nodes, arrows, documents and canonical answers exist only within it; no act on one canvas reads or writes another; no surface aggregates content across canvases. Membership, compile, the live link and the read-only split map are all canvas-local.
 *Why:* the compile gradient assumes a map whose questions belong together; one unbounded map would erode that as the tool is used for more than one thing.
@@ -90,7 +90,7 @@ OM-034 — The Shape tool's working setup is `shapeSetup = {textColor, textSize,
 
 OM-035 — Ids are opaque strings minted by the client from at least 122 random bits, so two people creating items at the same moment never collide; they must be unique within their scope (nodes, edges, docs, blocks and slides within a canvas; folders within the account). No create path — tool, paste, mint, insert shape, compile — reuses an id its scope already holds; the only path that brings an id back is undoing that same item's deletion ([CANVAS-040](canvas.md)). The server refuses a create that reuses an id ([ACCT-052](account-and-data.md)). Canvas ids are minted the same way and are unique across all accounts.
 
-OM-041 — Order is carried by position keys, not by array index: the blocks of a document, the blocks of each canonical answer, the nodes' stacking order and the slides of the presentation each sort by a position key chosen between the keys of the item's neighbors at the moment it is placed (ties broken by id). Inserting, moving or removing one item never rewrites another's key, so two people inserting at the same spot both keep their item. The arrays of OM-017, OM-022, OM-043 and CANVAS-023 are these sorted orders; Bring to front and Send to back ([SEL-045](canvas-selection.md)) give a node a key beyond either end.
+OM-041 — Order is carried by position keys, not by array index: the documents of the library ([DOC-002](documents.md)), the blocks of a document, the blocks of each canonical answer, the nodes' stacking order and the slides of the presentation each sort by a position key chosen between the keys of the item's neighbors at the moment it is placed (ties broken by id). Inserting, moving or removing one item never rewrites another's key, so two people inserting at the same spot both keep their item. The canvas's `docs` and the arrays of OM-017, OM-022, OM-043 and CANVAS-023 are these sorted orders; a compiled document takes a key before the first ([DOC-014](documents.md)); Bring to front and Send to back ([SEL-045](canvas-selection.md)) give a node a key beyond either end.
 
 OM-042 — Every canvas has exactly one owner, its creator, for its whole life; its other people are editors or viewers ([COLLAB-001](collaboration.md)). Roles govern who may change the shared part; nobody's placement can be changed by anyone else.
 
@@ -106,7 +106,7 @@ OM-037 — The minimum node size is 60×36 in canvas units; every path that sets
 
 ## Edge cases
 
-OM-038 — A fresh canvas is born empty: no nodes, edges, docs, answers or slides; `pan {60, 60}`, `zoom 0.8`, `openDocId null`, `layout 'split'`, `libCollapsed false`, `docStates {}`.
+OM-038 — A fresh canvas is born empty: no nodes, edges, docs, answers or slides; `pan {60, 60}`, `zoom 0.8`, `openDocId null`, `layout 'split'`, `libCollapsed false`, `docLibCollapsed false`, `docStates {}`.
 
 OM-039 — A document may have zero sections (every section removed) and still exist, holding only free blocks or nothing; it then shows `0 SECTIONS` in the library.
 

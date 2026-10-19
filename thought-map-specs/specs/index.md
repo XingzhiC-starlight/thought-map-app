@@ -20,7 +20,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/canvas-arrows.md](product/canvas-arrows.md) | Arrow creation, geometry, the arrow bar, insert shape, re-anchoring | `ARROW-` |
 | [product/canvas-clipboard.md](product/canvas-clipboard.md) | `⌘C`/`⌘V`: payload, Miro, external text | `CLIP-` |
 | [product/canvas-snapping.md](product/canvas-snapping.md) | Alignment guides, equal spacing, dimension matching | `SNAP-` |
-| [product/documents.md](product/documents.md) | Library and rail, compile, membership and live link, open/close, page chrome, outline, block rendering | `DOC-` |
+| [product/documents.md](product/documents.md) | Library and rail, library order and reorder, compile, membership and live link, open/close, page chrome, outline, block rendering | `DOC-` |
 | [product/documents-editing.md](product/documents-editing.md) | Row menus, exact keyboard behavior, markdown triggers, minting | `EDIT-` |
 | [product/split-view.md](product/split-view.md) | Layout states, the read-only map, add popover, section-chip drag, member highlight | `SPLIT-` |
 | [product/presentation.md](product/presentation.md) | The canvas's presentation: slides from a selection, default titles, the presentation view, presenting full screen, PNG and PDF download | `PRES-` |

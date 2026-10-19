@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Exact styles for the library sidebar and rail (with the presentation section and tile), the document pane and its title row, the outline rail, block rows with their hover controls and menus, the insertion line, and the layout control. Behavior is in [documents.md](../product/documents.md), [documents-editing.md](../product/documents-editing.md) and [split-view.md](../product/split-view.md). IDs: `CDOC-`.
+Exact styles for the library sidebar and rail (with the presentation section and tile), the in-place rename, the library reorder chip and line, the document pane and its title row, the outline rail, block rows with their hover controls and menus, the insertion line, and the layout control. Behavior is in [documents.md](../product/documents.md), [documents-editing.md](../product/documents-editing.md) and [split-view.md](../product/split-view.md). IDs: `CDOC-`.
 
 ## Worked example
 
@@ -12,7 +12,7 @@ The open document "Retrieval notes" sits in a white pane 46% of the shell wide, 
 
 ### Library sidebar
 
-CDOC-001 — Sidebar container: width 230 (`flex: 0 0 230px`), background `--primary-100 #F6F1E7`, `border-right: 1px solid #EEE6D7`, a column with 6px gaps, padding 20px 14px, `box-sizing: border-box`.
+CDOC-001 — Sidebar container: width 230 (`flex: 0 0 230px`), background `--primary-100 #F6F1E7`, `border-right: 1px solid #EEE6D7`, a column with 6px gaps, padding 20px 14px, `box-sizing: border-box`. It is the same container whether or not a document is open; in full-document layout it sits left of the document pane ([DOC-009](../product/documents.md)).
 
 CDOC-002 — Header row: flex, centered, 7px gap, padding 0 6px: the compass (sidebar variant, [COMP-060](components.md)); the title "Thought Map" in the heading face 800 19px `#3F3020`, letter-spacing −0.01em, `flex: 1`, cursor pointer; the collapse chevron `⟨` in a 20×20 box, `#9A7B4F`, 12px, hover ink `#3F3020`.
 
@@ -24,7 +24,7 @@ CDOC-005 — Row list: a column with 5px gaps, `overflow-y: auto`, `flex: 1`, pa
 
 CDOC-006 — Row menu: absolute right 8 / top 30, width 150, white, `1px solid #9A7B4F`, hover shadow, z 60. Rows padding 8px 12px, 11.5px, `#3F3020`, hover `--primary-50`; `Rename` followed by a span `or double-click` in `#9A7B4F` 9px; `Delete…` in `#F4845F` with `border-top: 1px solid #F6F1E7`.
 
-CDOC-007 — Rename input (library): width 100%, heading face 700 12.5px, `1px solid #D6C8AE`, padding 4px 6px, white, ink `#2D2D2D`.
+CDOC-007 — Rename field (library): the row's name made editable in place, styled exactly as the name at rest — heading face 700 12.5px `#3F3020`, line-height 1.35, wrapping, width 100% — with no border, no outline (the focus ring included), a transparent background and padding 0, so nothing in the row moves or resizes when the rename starts or ends. The caret is `caret-color: #3F3020` with the browser's native blink; selected text uses the selection blue ([GRAM-035](grammar.md)).
 
 CDOC-008 — Empty state text: 11px muted, line-height 1.6, padding 6.
 
@@ -32,15 +32,21 @@ CDOC-009 — Presentation section ([PRES-020](../product/presentation.md)): afte
 
 ### Library rail
 
-CDOC-010 — Rail: width 56 (`flex: 0 0 56px`), background `--primary-100`, `border-right: 1px solid #EEE6D7`, a centered column with 8px gaps, padding 14px 0, cursor pointer (the whole rail browses). Items top to bottom: the compass tile 28×28 (`#5E452C`, hover ink on `--primary-200`); a divider 24×1 `#EEE6D7` with 2px vertical margins; the expand chevron `⟩` in a 28×28 box, `#5E452C` 13px, hover `--primary-200`; a divider; the document tiles.
+CDOC-010 — Rail: width 56 (`flex: 0 0 56px`), background `--primary-100`, `border-right: 1px solid #EEE6D7`, a centered column with 8px gaps, padding 14px 0, cursor pointer (the whole rail browses, except as [DOC-007](../product/documents.md) says). Items top to bottom: the compass tile 28×28 (`#5E452C`, hover ink on `--primary-200`); a divider 24×1 `#EEE6D7` with 2px vertical margins; the expand chevron `⟩` in a 28×28 box, `#5E452C` 13px, hover `--primary-200`; a divider; the document tiles.
 
 CDOC-011 — Document tile: 32×32, heading face 800 11px, centered, `box-sizing: border-box`; inactive: white, `#5E452C`, `1px solid #EEE6D7`; active: background `#3F3020`, color `#FBF8F2`, no border except `border-left: 2px solid #F7D774`.
 
 CDOC-012 — Presentation tile ([PRES-021](../product/presentation.md)): after a divider below the document tiles, 32×32, white, `1px solid #EEE6D7`, `box-sizing: border-box`, the 16×16 presentation glyph ([COMP-079](components.md)) centered, stroke `#5E452C` 1.5, hover `--primary-200`. It has no active state.
 
+### Library reorder
+
+CDOC-013 — Library drag chip ([DOC-076](../product/documents.md)): styled exactly as the workspace chip ([CWS-040](components-workspace.md)) — fixed at `(pointerX + 14, pointerY + 12)`, width 232, white, `1px solid #9A7B4F`, hover shadow, padding 9px 11px, pointer-events none, z 95; the name in the heading face 700 12.5px, line-height 1.4, `#3F3020`, `max-height: 2.8em`, overflow hidden; the meta `N SECTIONS` in the label face 7.5px, 0.1em, `#A97415`, margin-top 7. The cursor is `grabbing` while the chip is up. Snap-back per [MOTION-008](motion-and-copy.md).
+
+CDOC-014 — Library insertion line ([DOC-077](../product/documents.md)): absolute in the row list, left 2, right 2, height 0, `border-top: 2px solid #A97415`, z 5, pointer-events none; its top is centered in the 5px gap above the row it precedes (the row's top minus 3.5px, floored at 0), or 2.5px below the last row's bottom.
+
 ### Document pane
 
-CDOC-020 — Pane: `flex: 0 0 auto`; width 46% (split), 100% (full document), 0 (full map); max-width 680 (100% in full document); min-width 420 (0 in full map); white; `border-right: 1px solid #EEE6D7` (none in full map); a column; relative; z 2; overflow hidden; padding-bottom 12; `transition: width 180ms cubic-bezier(0.2,0,0,1), min-width 180ms cubic-bezier(0.2,0,0,1)`. Inner column: height 100%, min-width 420, padding 18px 22px 0.
+CDOC-020 — Pane: `flex: 0 0 auto`; width 46% (split), 100% (full document: the main region, which is the shell minus the library or rail beside it), 0 (full map); max-width 680 (100% in full document); min-width 420 (0 in full map); white; `border-right: 1px solid #EEE6D7` (none in full map); a column; relative; z 2; overflow hidden; padding-bottom 12; `transition: width 180ms cubic-bezier(0.2,0,0,1), min-width 180ms cubic-bezier(0.2,0,0,1)`. Inner column: height 100%, min-width 420, padding 18px 22px 0.
 
 CDOC-021 — Title row: flex, centered, 10px gap: the title input `flex: 1`, no border, transparent, heading face 800 21px `#3F3020`, padding 0, min-width 0; then the status word ([CDLG-030](components-dialogs.md)).
 

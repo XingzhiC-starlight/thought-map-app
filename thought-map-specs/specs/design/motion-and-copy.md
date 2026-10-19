@@ -26,7 +26,7 @@ MOTION-006 — Mint arrival flash: the white and teal double outline holds 1400m
 
 MOTION-007 — Post-commit badge `NEW QUESTION · ADDED TO THE MAP`: 2600ms.
 
-MOTION-008 — Snap-back (section chip and workspace chip): `left`, `top` 190ms house easing; `opacity` 190ms `ease` to 0.2 (section chip) or 0.15 (workspace chip); removal at 210ms.
+MOTION-008 — Snap-back (section chip, workspace chip and library chip): `left`, `top` 190ms house easing; `opacity` 190ms `ease` to 0.2 (section chip) or 0.15 (workspace and library chips); removal at 210ms.
 
 MOTION-009 — Workspace page appearance: `opacity` 0 → 1 over 180ms `ease`.
 
@@ -96,7 +96,7 @@ COPY-062 — Arrow bar: `End A — where the drag started: <arrowhead|no head|mi
 
 COPY-063 — Canvas and overlays: `Question node — compiles into documents` (badge); `Zoom to fit`; `Map settings`; `Full document — [`; `Split — document beside the map`; `Full map — ]`.
 
-COPY-064 — Library and document: `Canvases — "<canvas name>" keeps its state` (compass and title); `Collapse library`; `Open the library (closes the document)`; `Document actions`; `Collapse outline`; `Open the outline — N sections`; `Drag to resize the outline`; `Insert block below`; `Block actions`; document tiles on the rail carry the document name; the presentation tile `Presentation — N slides` / `Presentation — 1 slide`.
+COPY-064 — Library and document: `Canvases — "<canvas name>" keeps its state` (compass and title); `Collapse library`; `Open the library (closes the document)`; `Show the library beside the document` (the rail's expand chevron in full-document layout); `Document actions`; `Collapse outline`; `Open the outline — N sections`; `Drag to resize the outline`; `Insert block below`; `Block actions`; document tiles on the rail carry the document name; the presentation tile `Presentation — N slides` / `Presentation — 1 slide`.
 
 COPY-065 — Workspace: `Canvases` (compass and title); `Rows`; `Tiles`; `Account`; `New canvas`; `Canvas actions`; `Folder actions`; `Double-click to rename`; `Back to Canvases`.
 

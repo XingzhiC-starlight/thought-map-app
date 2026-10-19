@@ -2,31 +2,47 @@
 
 ## Purpose
 
-The library sidebar and rail, compiling selected questions into a new document, the membership and live-link rules, opening and closing a document, the page's chrome, outline rail, block rendering and typography rules. Editing keystrokes, menus and minting are in [documents-editing.md](documents-editing.md); the read-only map and add-to-document gestures in [split-view.md](split-view.md). IDs: `DOC-`.
+The library sidebar and rail, library order and reorder, compiling selected questions into a new document, the membership and live-link rules, opening and closing a document, the page's chrome, outline rail, block rendering and typography rules. Editing keystrokes, menus and minting are in [documents-editing.md](documents-editing.md); the read-only map and add-to-document gestures in [split-view.md](split-view.md). IDs: `DOC-`.
 
 ## Worked example
 
-Mei marquees four questions and presses `Compile 4 questions`. A document named "Why do we remember emotional events more vividly?" (the first question in reading order) prepends to the library, the library collapses to a rail of initials tiles, the document opens beside the read-only map, the map zooms to fit the four members, and a toast says `Compiled 4 questions — saved to the library`. The page shows four numbered headers, the first followed by the italic hint "Write the answer — or paste one back from your AI chat." She clicks the hint and writes. In the outline rail she drags section 04 above 02; the whole section moves and the ordinals renumber. She double-clicks a header, edits a word, and watches the node on the map change too.
+Mei marquees four questions and presses `Compile 4 questions`. A document named "Why do we remember emotional events more vividly?" (the first question in reading order) prepends to the library, the library collapses to a rail of initials tiles, the document opens beside the read-only map, the map zooms to fit the four members, and a toast says `Compiled 4 questions — saved to the library`. The page shows four numbered headers, the first followed by the italic hint "Write the answer — or paste one back from your AI chat." She clicks the hint and writes. In the outline rail she drags section 04 above 02; the whole section moves and the ordinals renumber. She double-clicks a header, edits a word, and watches the node on the map change too. She presses `[` for the full document: the library opens beside the page with this document's row highlighted, and she drags it to the top of the list. She double-clicks another row to rename it: the name stays as it was, with a blinking caret after its last letter, and she types on from there.
 
 ## Behaviors
 
 ### Library sidebar and rail
 
-DOC-001 — The library sidebar is expanded (230px) or collapsed to a rail (56px); the state is part of the canvas's view and persists with it. The expanded sidebar shows: the compass mark and the title "Thought Map" (both leave for the workspace page, [WS-004](workspace.md)) with a collapse chevron (tooltip `Collapse library`); a line with the current canvas's name (ellipsized) and the save-status word right-aligned ([ACCT-040](account-and-data.md)); the eyebrow `LIBRARY`; the document rows, or the empty state; and, at the foot, the presentation section ([PRES-020](presentation.md)).
+DOC-001 — The library sidebar is expanded (230px) or collapsed to a rail (56px); which one shows is decided by DOC-009. The expanded sidebar shows: the compass mark and the title "Thought Map" (both leave for the workspace page, [WS-004](workspace.md)) with a collapse chevron (tooltip `Collapse library`); a line with the current canvas's name (ellipsized) and the save-status word right-aligned ([ACCT-040](account-and-data.md)); the eyebrow `LIBRARY`; the document rows, or the empty state; and, at the foot, the presentation section ([PRES-020](presentation.md)).
 
-DOC-002 — Rows list the canvas's documents most recent first (a new document prepends). A row shows the name ("Untitled" when empty) over the meta `N SECTIONS`, where N is the count of section markers (the string is `N SECTIONS` for every N; no singular form); no date. The open document's row renders as the active card. In a shared canvas, a row also carries the initials of the other people who have that document open ([COLLAB-045](collaboration.md)).
+DOC-002 — Rows list the canvas's documents in library order: one order for everyone in the canvas, carried by each document's position key ([OM-041](object-model.md)). A new document takes the first slot (DOC-014); dragging a row moves it (DOC-075). A row shows the name ("Untitled" when empty) over the meta `N SECTIONS`, where N is the count of section markers (the string is `N SECTIONS` for every N; no singular form); no date. The open document's row renders as the active card. In a shared canvas, a row also carries the initials of the other people who have that document open ([COLLAB-045](collaboration.md)).
 
-DOC-003 — Clicking a row opens the document ([DOC-030](documents.md)) unless that row is renaming. Each row has an always-visible `⋮` (tooltip `Document actions`) opening a 150px menu: `Rename` with the small hint "or double-click", and `Delete…` (destructive) which opens the document-delete dialog ([DEL-050](deletion.md)). Double-clicking the row starts a rename.
+DOC-003 — Clicking a row opens the document ([DOC-030](documents.md)) unless that row is renaming; clicking the open document's row changes nothing. With a document open in full-document layout, clicking another row switches to that document and stays in full-document layout (DOC-030). Each row has an always-visible `⋮` (tooltip `Document actions`) opening a 150px menu: `Rename` with the small hint "or double-click", and `Delete…` (destructive) which opens the document-delete dialog ([DEL-050](deletion.md)). Double-clicking the row starts a rename.
 
-DOC-004 — Renaming: the name swaps for a bordered inline input holding the name; Enter or blur commits; the committed name is trimmed and an empty commit becomes "Untitled". Opening the menu or another row closes any open menu.
+DOC-004 — Renaming edits the name in place. The name keeps its face, size, ink, wrapping and position in the row, with no box, border, fill or focus ring ([CDOC-007](../design/components-document.md)); the only sign of editing is a blinking text caret, placed after the name's last character. Nothing is selected when the rename starts, whether from the menu or by double-click (the double-click's usual word selection is suppressed), so typing continues from the end of the name; the caret can then be moved and text selected as in any field. While the name is empty only the caret shows. Enter (which never inserts a line break) or blur commits; the committed name is trimmed and an empty commit becomes "Untitled". Opening the menu or another row closes any open menu.
 
 DOC-005 — Empty state (no documents): `No documents yet — select questions on the map and press Compile.`
 
-DOC-006 — Opening a document collapses the library to the rail. The rail shows: the compass as the top tile (leaves for the workspace page), a divider, the expand chevron `⟩`, a divider, then one 32×32 tile per document carrying its initials — the uppercase first letters of the first two words of its name ("U" when the name is empty) — in library order, each with the document name as tooltip. The open document's tile is active. While the canvas has slides, a divider and the presentation tile follow ([PRES-021](presentation.md)).
+DOC-006 — Collapsed (DOC-009), the library is a rail showing: the compass as the top tile (leaves for the workspace page), a divider, the expand chevron `⟩`, a divider, then one 32×32 tile per document carrying its initials — the uppercase first letters of the first two words of its name ("U" when the name is empty) — in library order, each with the document name as tooltip. The open document's tile is active. While the canvas has slides, a divider and the presentation tile follow ([PRES-021](presentation.md)).
 
-DOC-007 — Clicking anywhere on the rail except the compass and the presentation tile ([PRES-021](presentation.md)) is **browse**: the library expands AND the open document closes ([DOC-031](documents.md)). Browse and read are mutually exclusive. Rail tooltip `Open the library (closes the document)`.
+DOC-007 — With a document open, clicking anywhere on the rail except the compass, the presentation tile ([PRES-021](presentation.md)) and, in full-document layout, the expand chevron is **browse**: the library expands AND the open document closes ([DOC-031](documents.md)). Rail tooltip `Open the library (closes the document)`. In full-document layout the expand chevron instead expands the library beside the document, which stays open (tooltip `Show the library beside the document`).
 
-DOC-008 — The collapse chevron collapses the library with no document open; the rail then shows the compass, chevron and tiles, and a click expands it.
+DOC-008 — The collapse chevron collapses the library to the rail. With no document open, the rail then shows the compass, chevron and tiles, and a click anywhere on it but the compass and the presentation tile expands it. In full-document layout the document stays open and the rail behaves as DOC-007.
+
+DOC-009 — Which library shows: with no document open, the expanded library or the rail, as the user last left it; with a document open in split or full-map layout, always the rail; with a document open in full-document layout, the expanded library beside the page, with the open document's row as the active card, unless the user collapsed it there with the chevron. The two choices — collapsed with no document open, collapsed in full-document layout (default: not collapsed) — are part of the person's view of the canvas and persist with it ([OM-027](object-model.md)).
+
+### Library reorder
+
+DOC-075 — Owners and editors reorder documents by dragging rows in the expanded library, with or without a document open; the rail's tiles follow the same order and never drag; a viewer's rows never lift ([COLLAB-003](collaboration.md)). A left press on a row — not on its `⋮`, and not inside a name being renamed — arms a drag. Below 5px of Euclidean travel nothing is shown and release is a click (DOC-003); a double-click still renames.
+
+DOC-076 — Crossing 5px lifts the drag: any open row menu closes and a chip appears offset +14px/+12px from the cursor ([CDOC-013](../design/components-document.md)), showing the document's name (2-line clamp; "Untitled" when empty) over its `N SECTIONS` meta in amber. The row itself stays in place, unchanged. The chip follows the cursor until release, over the document page and the map as well.
+
+DOC-077 — Targeting applies while the pointer is within the row list's rect expanded 12px left and right, 12px above and 48px below. The candidates are the rows in library order with the dragged row removed; the insertion index is the first row whose vertical midline is below the pointer, else after the last row. A 2px amber line marks the slot in the gap above the row it precedes, or below the last row ([CDOC-014](../design/components-document.md)). Outside that area there is no target and no line.
+
+DOC-078 — While the pointer is within 40px of the row list's top or bottom edge and the list can scroll that way, the list auto-scrolls, its speed ramping linearly from 0 at the 40px line to 10px per frame at the edge; the target recomputes every frame.
+
+DOC-079 — Release at a slot moves the document there: it gets a position key between its new neighbors' keys ([OM-041](object-model.md)), saved as the document's place in the library ([ACCT-012](account-and-data.md)); no other document's key changes, and everyone in the canvas sees the new order live ([COLLAB-050](collaboration.md)). The rail's tiles follow at once. No toast. Release at the document's own slot changes nothing. Reordering is not undoable.
+
+DOC-080 — Release with no target cancels: the chip slides back to the row's top-left (minus its +14/+12 offset) while fading and is removed ([MOTION-008](../design/motion-and-copy.md)); nothing changes. Esc does nothing to the drag; it ends only on release ([KEY-026](keyboard.md)).
 
 ### Compile
 
@@ -38,7 +54,7 @@ DOC-012 — The document gets one section marker per question in that order and 
 
 DOC-013 — The name is the first ordered question's trimmed text, truncated to its first 52 characters (trimmed) plus `…` when longer; an empty first question yields `Untitled document`. Any document can be renamed at any time.
 
-DOC-014 — The document's `createdAt` is the compile time; it prepends to the library, opens in split layout with the map fitted to its members (DOC-030), and toasts `Compiled N questions — saved to the library` (`Compiled 1 question — …`).
+DOC-014 — The document's `createdAt` is the compile time; it takes the library's first slot (a position key before the first document's), opens in split layout with the map fitted to its members (DOC-030), and toasts `Compiled N questions — saved to the library` (`Compiled 1 question — …`).
 
 ### Membership and the live link
 
@@ -56,9 +72,9 @@ DOC-025 — Defensive guard: if an add-to-document ever targets a shape node, no
 
 ### Opening and closing
 
-DOC-030 — Opening a document (library row, compile, or launch and canvas-entry restore) sets the layout to the document's remembered layout when that is full-document, else split (a remembered full-map snaps back to split); collapses the library; clears the node and arrow selections, the tool (to Select), any in-place edit, menus and popovers; arms the member highlight ([SPLIT-030](split-view.md)). 140ms later the pane's scroll position is restored from the document's remembered scroll, and — only when the layout is split and the document has members on the map — the map is fitted to the member nodes' bounding box (90px padding, zoom capped at 115%). A canvas re-entry restore skips the fit ([WS-005](workspace.md)).
+DOC-030 — Opening a document (library row, compile, or launch and canvas-entry restore) sets the layout to the document's remembered layout when that is full-document, else split (a remembered full-map snaps back to split) — except that a document opened from the library while another is open in full-document layout opens in full-document layout, whatever it remembers; shows the library the layout calls for (DOC-009); clears the node and arrow selections, the tool (to Select), any in-place edit, menus and popovers; arms the member highlight ([SPLIT-030](split-view.md)). 140ms later the pane's scroll position is restored from the document's remembered scroll, and — only when the layout is split and the document has members on the map — the map is fitted to the member nodes' bounding box (90px padding, zoom capped at 115%). A canvas re-entry restore skips the fit ([WS-005](workspace.md)).
 
-DOC-031 — Browse (closing) stores the current layout in the document's remembered state (a full-map layout is stored as split), closes the document, expands the library, cancels any section-chip drag, closes menus and the add popover, and freezes the member highlight ([SPLIT-034](split-view.md)).
+DOC-031 — Browse (closing) stores the current layout in the document's remembered state (a full-map layout is stored as split), closes the document, expands the library (DOC-009), cancels any section-chip drag, closes menus and the add popover, and freezes the member highlight ([SPLIT-034](split-view.md)).
 
 DOC-032 — One document is open at a time; opening another replaces it. Deleting the open document closes it ([DEL-050](deletion.md)).
 
@@ -115,6 +131,10 @@ DOC-072 — Compile with questions sharing a 140px band orders them left to righ
 DOC-073 — A header row for a question whose text is being edited on the canvas in full-map layout updates on every keystroke.
 
 DOC-074 — The initials tile for a one-word name shows one letter.
+
+DOC-081 — Another person's reorder during your library drag moves the rows beneath it, and the target recomputes against the new order on the next frame. A drag whose document is deleted meanwhile ends at once with no effect and no snap-back; a rename made elsewhere leaves the chip showing the name it lifted with. Being made a viewer mid-drag ends the drag with no effect ([COLLAB-019](collaboration.md)). A drag is never stored.
+
+DOC-082 — A remote rename of a document you are renaming is held until your field loses focus ([COLLAB-051](collaboration.md)); deleting the document you are renaming discards the rename ([COLLAB-053](collaboration.md)).
 
 ## Out of scope
 

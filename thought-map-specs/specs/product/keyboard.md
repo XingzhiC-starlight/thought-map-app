@@ -58,7 +58,7 @@ KEY-027 — In the presentation view with no field focused, `↑` and `↓` step
 
 ### Workspace and dialogs
 
-KEY-023 — In an in-place rename on the workspace page, Enter commits and Esc cancels ([WS-021](workspace.md)); in a library rename, Enter commits ([DOC-004](documents.md)).
+KEY-023 — In an in-place rename on the workspace page, Enter commits and Esc cancels ([WS-021](workspace.md)); in a library rename, Enter commits and never inserts a line break ([DOC-004](documents.md)).
 
 KEY-024 — In the sign-in screen's email field, Enter sends the link when the field holds an `@` ([ACCT-002](account-and-data.md)).
 
@@ -85,7 +85,7 @@ KEY-024 — In the sign-in screen's email field, Enter sends the link when the f
 
 KEY-025 — A letter key pressed with `⌘` held (other than Z, A, C, V) is ignored, never treated as a tool key.
 
-KEY-026 — Esc during a live drag (move, marquee, arrow, chip) does not cancel the drag; drags end on release only.
+KEY-026 — Esc during a live drag (move, marquee, arrow, section chip, library row) does not cancel the drag; drags end on release only.
 
 ## Out of scope
 

@@ -136,6 +136,18 @@ NEW-44 — Downloads are images: a PNG at 1920 × 1080, and a PDF whose pages ea
 
 NEW-45 — Presenting uses the browser's full screen with no on-screen chrome, arrow keys, Space, Enter or a click to advance, and Esc to stop ([PRES-050](product/presentation.md) to [PRES-053](product/presentation.md)).
 
+### NEW decisions (document requests after prototype testing, 2026-10-19)
+
+The owner asked for two document changes: renaming a document in the library without a visible input box, with the caret at the end of the name; and a full-document view that keeps the library beside the page, with drag to reorder the library. The owner approved the rewritten descriptions and took the recommendation on all three open choices: the library order is shared by everyone in the canvas; the document still closes by Esc (full document → split → closed) and the sidebar's collapse chevron folds the library to the rail without closing; only the expanded library drags, never the rail.
+
+NEW-46 — The library rename edits the name in place, styled exactly as at rest, with no box, border or focus ring; a caret after the last character is the only sign, and nothing is selected when it starts, even from a double-click ([DOC-004](product/documents.md), [CDOC-007](design/components-document.md)). The workspace page's rename (a dashed underline, [CWS-020](design/components-workspace.md)) was not part of the request and is unchanged.
+
+NEW-47 — Full-document layout shows the expanded library beside the page; split and full map keep the rail ([DOC-009](product/documents.md), [SPLIT-006](product/split-view.md)). This ends the rule that browsing the library and reading a document are mutually exclusive, but only in full-document layout: there, clicking another row switches documents and stays in full-document layout ([DOC-003](product/documents.md), [DOC-030](product/documents.md)). Collapsing the library there is remembered separately from the no-document choice, as `docLibCollapsed` in the person's view ([OM-027](product/object-model.md)); the rail's expand chevron then brings the library back without closing the document ([DOC-007](product/documents.md)).
+
+NEW-48 — The library is ordered by position keys like blocks and slides, saved as the document's own field group, so one person's reorder shows for everyone and two people reordering never lose a move ([DOC-002](product/documents.md), [OM-041](product/object-model.md), [ACCT-012](product/account-and-data.md)). A compiled document still takes the first slot. The previous "most recent first" order is replaced; nothing needs migrating because no build has shipped data.
+
+NEW-49 — The library drag uses the Canvases page's drag grammar — a chip after 5px, a 2px amber line between rows, snap-back on release elsewhere — rather than the outline's and slide sorter's drop-on-row grammar, because the owner described it that way ([DOC-075](product/documents.md) to [DOC-081](product/documents.md), [CDOC-013](design/components-document.md), [CDOC-014](design/components-document.md)). Not undoable and no toast, matching section and slide reorders.
+
 ### Dropped, and why
 
 DROP-01 — Local-first storage: IndexedDB primary, the localStorage mirror, the `seq` envelope, the load rule, the pagehide flush, `storage.persist()`. Replaced by the account as the only store. NEW-27 brings back a narrower piece: an IndexedDB holding area for unconfirmed changes only, never a copy of the world.

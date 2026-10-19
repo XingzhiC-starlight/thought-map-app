@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Exact styles for the Canvases page: the header with compass, title, status word, view toggle and account `⋮`; the folder drill-in header; the grid and list; the create tile and row; canvas and folder tiles and rows; the item menus; the in-place rename input; and the drag chip with its marks. Behavior is in [workspace.md](../product/workspace.md) and [workspace-organize.md](../product/workspace-organize.md). IDs: `CWS-`.
+Exact styles for the Canvases page: the header with compass, title, status word, view toggle and account `⋮`; the folder drill-in header; the grid and list; the create tile and row; canvas and folder tiles and rows; the item menus; the in-place rename field; and the drag chip with its marks. Behavior is in [workspace.md](../product/workspace.md) and [workspace-organize.md](../product/workspace-organize.md). IDs: `CWS-`.
 
 ## Worked example
 
@@ -22,7 +22,7 @@ CWS-004 — View toggle: flex, `1px solid #9A7B4F`, white, rest shadow, margin-t
 
 CWS-005 — Account `⋮`: a relative wrapper with margin-top 6 holding an 18×18 button, `#3F3020`, 12px glyph, cursor pointer, hover ink on `rgba(154,123,79,0.15)`, tooltip `Account`. Its menu: absolute right 0 / top 22, width 170, white, `1px solid #9A7B4F`, hover shadow, z 60: the email row (padding 8px 12px 2px, 10.5px muted, single line, ellipsis, `user-select: none`), `Sign out` (padding 8px 12px, 11.5px `#3F3020`, hover `--primary-50`), then `Delete account…` in `#F4845F` with `border-top: 1px solid #F6F1E7`.
 
-CWS-006 — Folder header: flex, baseline, 9px gap, padding 30px 46px 0 51px: the back chevron `⟨` in a 20×20 box (`#9A7B4F`, 12px, `align-self: center`, hover ink on `--primary-200`, tooltip `Back to Canvases`); the folder name in the heading face 800 15px `#3F3020` (tooltip `Double-click to rename`), or its rename input (CWS-020 at 800 15px, line-height normal, width 240); the meta `N CANVASES` in the label face 8px, 0.12em, muted.
+CWS-006 — Folder header: flex, baseline, 9px gap, padding 30px 46px 0 51px: the back chevron `⟨` in a 20×20 box (`#9A7B4F`, 12px, `align-self: center`, hover ink on `--primary-200`, tooltip `Back to Canvases`); the folder name in the heading face 800 15px `#3F3020` (tooltip `Double-click to rename`), or, while renaming, the same name made editable (CWS-020); the meta `N CANVASES` in the label face 8px, 0.12em, muted.
 
 ### Content area
 
@@ -42,9 +42,9 @@ CWS-013 — Folder tile: the same footprint; face background `--primary-100`, `1
 
 CWS-014 — List row: flex, centered, 11px gap, padding 9px 12px, cursor pointer, relative, `user-select: none`, hover `--primary-200`: an 18px icon column (`#9A7B4F`, `align-self: flex-start`, margin-top 2) with the folder or canvas icon ([COMP-078](components.md)); the text block (`flex: 1`, min-width 0) with the name in the heading face 700 12.5px `#3F3020`, line-height 1.35, single line, ellipsis, inline-block, max-width 100%, over the meta; the `⋮` 18×18 at the right.
 
-### Rename input
+### Rename field
 
-CWS-020 — In-place rename input (tiles, rows, folder title): `box-sizing: border-box`, heading face 700 12.5px, line-height 1.35, no border except `border-bottom: 1px dashed #9A7B4F`, padding 0 0 1px, transparent, color `#3F3020`, caret `#3F3020`, width 100% (margin-top 8 on a tile); the folder title variant is 800 15px, line-height normal, width 240.
+CWS-020 — In-place rename field (tiles, rows, folder title): the name made editable in place, styled exactly as the name at rest — the same face, weight, size, line-height, ink and box (700 12.5px, line-height 1.35, `#3F3020` on tiles and rows; 800 15px, line-height normal on the folder title) — with no border, underline or outline (the focus ring included), a transparent background and padding 0, so nothing on the tile, row or header moves or resizes when the rename starts or ends. The field allows text selection despite the item's `user-select: none`. The caret is `caret-color: #3F3020` with the browser's native blink; selected text uses the selection blue ([GRAM-035](grammar.md)). Same treatment as the library's rename ([CDOC-007](components-document.md)).
 
 ### Item menus
 

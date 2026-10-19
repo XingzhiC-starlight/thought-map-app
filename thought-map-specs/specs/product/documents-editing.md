@@ -162,7 +162,7 @@ EDIT-083 — After an undo or redo the caret or selection returns to where it wa
 
 EDIT-084 — The page stacks are yours alone and live in memory: a document's stack survives closing and reopening it during your visit to the canvas and resets on canvas switch and reload, like the canvas's ([CANVAS-041](canvas.md)). Other people's changes never enter or clear them ([COLLAB-052](collaboration.md)).
 
-EDIT-085 — On no page stack: compiling, deleting a document (removing its last section included, [DEL-022](deletion.md)), the library's order and renames made in the library, the end-of-question dialog and everything it decides ([DEL-010](deletion.md)), layout, scroll, the outline's width and collapse, the Full width switch, and slides.
+EDIT-085 — On no page stack: compiling, deleting a document (removing its last section included, [DEL-022](deletion.md)), the library's order and renames made in the library or on the frame's tab — each one committed act, unlike the page title's live typing, which is on the stack (EDIT-080) — the end-of-question dialog and everything it decides ([DEL-010](deletion.md)), layout, scroll, the outline's width and collapse, the Full width switch, and slides.
 
 ## Edge cases
 

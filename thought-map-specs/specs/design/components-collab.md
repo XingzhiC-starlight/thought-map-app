@@ -46,7 +46,7 @@ CCOL-023 — People list: margin-top 14, a column, `max-height: 240px`, `overflo
 
 CCOL-024 — Role, fixed: the label face 7.5px, letter-spacing 0.1em, `#9A7B4F`, uppercase (`OWNER`, `EDITOR`, `VIEWER`, `INVITED · EDITOR`). Role button (owner's view): the same text plus ` ▾`, height 22, padding 0 7px, `1px solid #EEE6D7`, white, cursor pointer, hover `--primary-50`, relative.
 
-CCOL-025 — Role menu: absolute right 0, `top: calc(100% + 4px)`, width 150, white, `1px solid #9A7B4F`, hover shadow, radius 0, z 110 (above the dialog box). Rows padding 8px 12px, 11.5px `#3F3020`, hover `--primary-50`; the current role's row in weight 700; `Remove` in `#F4845F` with `border-top: 1px solid #F6F1E7`.
+CCOL-025 — Role menu: absolute right 0, `top: calc(100% + 4px)`, width 150, white, `1px solid #9A7B4F`, hover shadow, radius 0, z 110 (above the dialog box). Rows padding 8px 12px, 11.5px `#3F3020`, hover `--primary-50`; the current role's row in weight 700; on a pending invite `Resend invite` as an ordinary row with `border-top: 1px solid #F6F1E7`; `Remove` in `#F4845F` with `border-top: 1px solid #F6F1E7`.
 
 ## Edge cases
 

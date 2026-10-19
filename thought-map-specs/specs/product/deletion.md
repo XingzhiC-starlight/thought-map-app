@@ -40,7 +40,7 @@ DEL-021 — A question removed from its document keeps its canonical answer late
 
 DEL-022 — "Remove from this document" on the document's last section, from either affordance of DEL-020, asks first, because it deletes the document (DEL-025). It opens the dialog `Delete "<name>"?` (the name through the 52-character truncation) with the body `This is its last section, so removing it deletes the document. The question and its written answer stay on the map, untouched.`, then ` Its own text is destroyed with it.` when the document's own blocks hold non-whitespace text, then ` There is no undo.`, and the actions `Cancel · Delete document` (dark). Confirm deletes the document as DEL-051, toast `Document deleted`; the question keeps its answer latent (DEL-021). Cancel leaves the section and the document as they were. The act is on no undo stack.
 
-DEL-023 — Undo and redo on the page never empty a document: a step whose write-back would remove the document's last section — undoing the add or the mint of the one section left, say — is dropped like a step with nothing left to apply, and the next step is undone in the same press ([EDIT-082](documents-editing.md)).
+DEL-023 — Undo and redo never empty a document, on the page's stack and the canvas's alike: a step whose write-back would remove a document's last section — undoing the add or the mint of the one section left, or a drop into a frame whose other sections have since been removed ([FRAME-032](document-frames.md)), say — is dropped like a step with nothing left to apply, and the next step is undone in the same press ([EDIT-082](documents-editing.md), [CANVAS-040](canvas.md)).
 
 ### Documents left with no sections
 

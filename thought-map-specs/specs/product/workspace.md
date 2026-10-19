@@ -59,7 +59,7 @@ WS-019 — The page fades in over 180ms when it appears ([MOTION-009](../design/
 
 WS-020 — Double-clicking the NAME TEXT of a tile, a row, or the folder-view title — never the tile face or the motif — starts an in-place rename, which works like the library's ([DOC-004](documents.md)): the name stays where it is, in its own face, size and ink, with no box, border, underline or focus ring ([CWS-020](../design/components-workspace.md)); the only sign of editing is a blinking caret placed after the name's last character. Nothing is selected when the rename starts — the double-click's usual word selection is suppressed — so typing continues from the end of the name; the caret can then be moved and text selected as in any field. A name shown on one line with an ellipsis is edited on that one line, scrolled so the caret is in view, and its ellipsis returns when the rename ends. `⋮ → Rename` starts the same rename.
 
-WS-021 — While renaming: Enter commits; Esc cancels; a single click anywhere else (blur) cancels, reverting the name. Cancel is a revert, never a commit.
+WS-021 — While renaming: Enter commits; a click anywhere else (blur) commits; Esc cancels, restoring the name as it was. The same three ways end a library rename ([DOC-004](documents.md)).
 
 WS-022 — An empty commit (whitespace only) falls back to "Untitled canvas" or "Untitled folder". Committed names are trimmed.
 

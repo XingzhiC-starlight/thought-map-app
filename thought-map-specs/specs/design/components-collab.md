@@ -12,7 +12,7 @@ Top right of the map, left of the layout control, two 24px squares overlap sligh
 
 ### Presence strip
 
-CCOL-001 — Strip: absolute in the shell's main region at top 14 and right 14, or — while the layout control shows ([CDOC-060](components-document.md)) — 8px left of that control; flex, centered, height 26, z 40, pointer-events only on its squares and button. Order left to right: the initials squares, the `+N` square, the `Share` button with 8px before it.
+CCOL-001 — Strip: absolute in the shell's main region at top 14 and right 14, or — while the layout control shows ([CDOC-060](components-document.md)) — 8px left of the leftmost of that control and the Full width switch ([CDOC-076](components-document.md)); flex, centered, height 26, z 40, pointer-events only on its squares and button. Order left to right: the initials squares, the `+N` square, the `Share` button with 8px before it.
 
 CCOL-002 — Initials square: 24×24, background the person's ink, text `#FFFFFF` in the label face 8.5px, weight 700, letter-spacing 0.06em, centered, radius 0, `box-shadow: 0 0 0 1.5px #FFFFFF, 0 1px 3px rgba(58,42,20,0.18)`, cursor pointer when the click can act, default otherwise. Squares overlap by 4px (`margin-left: −4px` after the first); the leftmost sits on top.
 

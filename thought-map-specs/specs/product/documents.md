@@ -62,7 +62,7 @@ DOC-020 — A section header IS the node's text: editing the header edits the no
 
 DOC-021 — A question has at most one section in its canvas ([OM-021](object-model.md)). Adding a question that is already a member reveals its section (scroll + flash) instead of adding; adding one that belongs to another document moves its section here ([FRAME-002](document-frames.md)).
 
-DOC-022 — Adding a question appends a new section marker at the document's end (or inserts it at the drop slot of [SPLIT-023](split-view.md)), grows the document's frame to reach the question where it stands ([FRAME-014](document-frames.md)), reveals it (scroll + flash, 60ms after the change lands), and toasts `Added to "<name>"` where name is the document name passed through the 52-character truncation — `Moved to "<name>"` when the question came from another document ([FRAME-033](document-frames.md)).
+DOC-022 — Adding a question appends a new section marker at the document's end (or inserts it at the drop slot of [SPLIT-023](split-view.md)), grows the document's frame to reach the question where it stands ([FRAME-014](document-frames.md)), reveals it (scroll + flash, 60ms after the change lands), and toasts `Added to "<name>"` where name is the document name passed through the 52-character truncation — `Moved to "<name>"` when the question came from another document, followed by ` — 1 emptied document deleted` / ` — E emptied documents deleted` when the move deleted documents ([DEL-029](deletion.md), [FRAME-033](document-frames.md)).
 
 DOC-023 — Section numbering is uniform: every section carries its ordinal `01`, `02`, … in block order, and numbering closes gaps on add, remove and reorder.
 

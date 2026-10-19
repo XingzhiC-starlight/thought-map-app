@@ -30,7 +30,7 @@ DEL-014 — Delete everywhere: the nodes, every arrow touching them, their secti
 
 DEL-015 — Retired with "Keep in documents" ([NEW-59](../_extraction-notes.md)). No act leaves a question's section behind as document-local text any more.
 
-DEL-016 — Shapes and arrows delete without confirmation ([SEL-036](canvas-selection.md), [ARROW-021](canvas-arrows.md)). Deleting any node also takes it off the slides that show it, which is never named in a dialog: a slide holds nothing written but its title ([PRES-070](presentation.md)). A slide itself deletes without confirmation ([PRES-031](presentation.md)).
+DEL-016 — Shapes and arrows delete without confirmation ([SEL-036](canvas-selection.md), [ARROW-021](canvas-arrows.md)). Deleting any node also stops it showing on the slides that name it, which is never named in a dialog: a slide holds nothing written but its title ([PRES-070](presentation.md)). A slide itself deletes without confirmation ([PRES-031](presentation.md)).
 
 ### Removing a section from one document
 

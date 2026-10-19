@@ -128,7 +128,7 @@ COMP-082 — Document glyphs, viewBox `0 0 18 18` at 16×16, stroked `#5E452C` (
 
 ## Edge cases
 
-COMP-080 — When a bar has only the arrow controls, its estimated width for clamping is 330px (single arrow) or 290px (several); a node bar's estimate sums its items (30px per icon button, Bring to front and Send to back included, 80 Copy style, 56 Paste, 88 `→ Shape`, 100 `→ Question`, 92 `Convert ▾`, `6.6 × label length + 26` for Compile, 76 `Add slide`, 5 per divider).
+COMP-080 — When a bar has only the arrow controls, its estimated width for clamping is 330px (single arrow) or 290px (several); a node bar's estimate sums its items (30px per icon button, Bring to front and Send to back included, 80 Copy style, 56 Paste, 88 `→ Shape`, 100 `→ Question`, 92 `Convert ▾`, `6.6 × label length + 26` for Compile and for the document chip — `Add to document`, `Add N to document` or `Section 0N ▾` — 76 `Add slide`, 5 per divider); the frame bar's estimate is `6.6 × label length + 26` for its one chip, `Open document`.
 
 COMP-081 — A node narrower than 14 screen px has zero-length edge strips; its corner handles still render.
 

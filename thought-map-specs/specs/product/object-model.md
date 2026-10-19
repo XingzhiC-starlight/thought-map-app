@@ -31,7 +31,7 @@ OM-008 — `style.opacity` is an integer percent 0–100 (default 100) applied t
 
 OM-009 — Empty `text` is a legal state for any node, questions included. The node renders without text; document surfaces show the placeholder "Untitled question" for a question with empty text (presentation only, never stored).
 
-OM-010 — A question owns at most one canonical answer, keyed by the node's id and stored beside the canvas's documents, never on the node object. Canvas operations, the canvas's undo included, never touch it; the page's undo can ([EDIT-082](documents-editing.md)).
+OM-010 — A question owns at most one canonical answer, keyed by the node's id and stored beside the canvas's documents, never on the node object. No canvas operation reads or writes it — the canvas's undo included — except the end-of-question dialog, which destroys it (OM-025, [DEL-014](deletion.md), [DEL-033](deletion.md)); the page's undo can ([EDIT-082](documents-editing.md)).
 
 ### Edge (arrow)
 

@@ -84,7 +84,7 @@ DEL-043 — Confirm destroys the canvas record and everything inside it — map,
 
 ### Deleting a folder
 
-DEL-045 — A folder's `⋮ → Delete…`: when the folder holds canvases, the dialog `Delete "<name>"?` with body `Its 1 canvas moves back to Canvases. No maps or documents are touched.` / `Its N canvases move back to Canvases. No maps or documents are touched.` and actions `Cancel · Delete folder` (dark). Confirm releases the canvases to the root ([WSO-021](workspace-organize.md)) and toasts `Folder deleted — N canvases back at Canvases` (`1 canvas`). An EMPTY folder deletes with no dialog and, as the one deletion without one, still leaves a trace: toast `Folder deleted`.
+DEL-045 — A folder's `⋮ → Delete…`: when the folder holds canvases, the dialog `Delete "<name>"?` with body `Its 1 canvas moves back to Canvases. No maps or documents are touched.` / `Its N canvases move back to Canvases. No maps or documents are touched.` and actions `Cancel · Delete folder` (dark). Confirm releases the canvases to the root ([WSO-021](workspace-organize.md)) and toasts `Folder deleted — N canvases back at Canvases` (`1 canvas`). An EMPTY folder deletes with no dialog, like shapes, arrows, blocks and slides (DEL-016), and still leaves a trace: toast `Folder deleted`.
 
 ### Leaving a shared canvas
 

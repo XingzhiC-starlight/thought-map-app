@@ -36,7 +36,7 @@ PRES-013 — Adding a slide is never undoable ([CANVAS-039](canvas.md)); a slide
 
 PRES-020 — The expanded library ends with the presentation section ([CDOC-009](../design/components-document.md)), below the document rows and always in view: the eyebrow `PRESENTATION`, then one row `Presentation` over the meta `N SLIDES` (`1 SLIDE`). With no slides the row is replaced by the line `No slides yet — select nodes on the map and press Add slide.` Clicking the row opens the presentation view (PRES-022) on its first slide.
 
-PRES-021 — The collapsed rail shows, while the presentation has at least one slide, a divider and one presentation tile below the document tiles ([CDOC-012](../design/components-document.md)), tooltip `Presentation — N slides` (`1 slide`). Clicking the tile opens the presentation view; it is the one place on the rail that does not browse ([DOC-007](documents.md)): the open document stays open behind the view.
+PRES-021 — The collapsed rail shows, while the presentation has at least one slide, a divider and one presentation tile below the document tiles ([CDOC-012](../design/components-document.md)), tooltip `Presentation — N slides` (`1 slide`). Clicking the tile opens the presentation view; it is one of the rail's non-browsing places, with the compass and, in full-document layout, the expand chevron ([DOC-007](documents.md)): the open document stays open behind the view.
 
 ### The presentation view
 

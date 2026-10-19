@@ -18,7 +18,7 @@ EDIT-001 — Hovering a row shows two 16px controls in its gutter in place of th
 
 EDIT-002 — The insert menu (270px, [CDOC-040](../design/components-document.md)) offers, in order: **Question** (rendered as a 16px heading with the yellow badge `NEW QUESTION · ADDS TO MAP`), **Bullet list**, **Numbered list**, **Text** — each row rendered true to form — and the footer hint `Type #, -, 1. + space · Tab indents lists`.
 
-EDIT-003 — Insert Text, Bullet list or Numbered list below a row routes by the row's owner: below an answer block → the new empty block is inserted right after it in that answer; below a header → the new block becomes the FIRST block of that header's answer; below a document-local block → inserted right after it in the document's own blocks. The new block is focused. A new list item is depth 0.
+EDIT-003 — Insert Text, Bullet list or Numbered list below a row routes by the row's owner: below an answer block → the new empty block is inserted right after it in that answer; below a header → the new block becomes the FIRST block of that header's answer; below a free block → inserted right after it among the document's free blocks; below a document-local block that follows a section (one saved before [NEW-59](../_extraction-notes.md)) → appended to the end of the preceding section's canonical answer, since no act creates such blocks any more ([OM-023](object-model.md)). The new block is focused. A new list item is depth 0.
 
 EDIT-004 — Insert Question below a row mints a question ([EDIT-040](documents-editing.md)) with empty text and places its section: below an answer block → the answer is split after that block, the blocks after it move to the new question's answer, and the new marker goes directly after the current section's marker; below a header → the new question takes over that header's ENTIRE answer (a split at position 0) and its marker goes directly after; below a document-local block → the following contiguous run of document-local blocks (up to the next marker) becomes the new question's answer and the new marker replaces that run's position, directly after the clicked row. The new empty header is focused.
 
@@ -42,7 +42,7 @@ EDIT-011 — After a `# ` mint the post-commit badge `NEW QUESTION · ADDED TO T
 
 ### Keyboard in a header
 
-EDIT-012 — Enter (with or without Shift) in a header with the caret at the very start (position 0, no selection) of a NON-EMPTY header opens an unfocused empty text line above the section: appended to the previous section's answer when the block directly above the marker is another marker; otherwise inserted into the document's own blocks directly before the marker (a free block above the first section, or a document-local block between sections).
+EDIT-012 — Enter (with or without Shift) in a header with the caret at the very start (position 0, no selection) of a NON-EMPTY header opens an unfocused empty text line above the section: appended to the end of the previous section's canonical answer whenever a section precedes this one; on the first section, inserted into the document's own blocks directly before the marker as a free block. No act creates a document-local block below the first section ([OM-023](object-model.md)).
 
 EDIT-013 — Enter anywhere else in a header (including on an empty header) inserts an empty paragraph as the FIRST block of this question's answer and focuses it with the caret at the start.
 

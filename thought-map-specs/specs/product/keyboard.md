@@ -12,7 +12,7 @@ Mei has "Retrieval notes" open in full-map layout with a Fill popover open. She 
 
 ### Where shortcuts apply
 
-KEY-001 — Every shortcut below is inert while a text field or textarea has focus (node editor, header, body block, title, rename inputs, the email field); the field handles its own keys. The exceptions are KEY-002 and, in the page's headers, body blocks and title, the page keys of KEY-014, KEY-015, KEY-016, KEY-029 and KEY-030.
+KEY-001 — Every shortcut below is inert while a text field or textarea has focus (node editor, header, body block, title, rename inputs, the email field); the field handles its own keys. The exceptions are KEY-002 and the page keys: KEY-014 and KEY-016 in the page's headers, body blocks and title; KEY-015 and KEY-030 in its headers and body blocks; KEY-029 in its body blocks.
 
 KEY-002 — While a dialog is open, Esc dismisses it (with the dialog's cancel semantics, [DEL-001](deletion.md)) even from a focused field, and every other shortcut is inert. With a menu open inside the dialog (the Share dialog's role menu), Esc closes that menu first ([COLLAB-066](collaboration.md)).
 
@@ -24,7 +24,7 @@ KEY-010 — Inside a canvas, one Esc press does exactly the first applicable run
 
 KEY-011 — On the workspace page, Esc: (1) closes the account menu; else (2) closes an open tile menu; else (3) cancels an in-place rename (reverting); else (4) steps a folder view back to the root; at the root it is unbound. Every other shortcut is inert on the workspace page.
 
-KEY-012 — Esc while a creation tool is armed and nothing else is open returns the tool to Select and closes the flyout (rung 4 in split or full-map layout, rung 7 with no document open).
+KEY-012 — Esc while a creation tool is armed: with its flyout open, the flyout closes and the tool stays armed (rung 2); otherwise the tool returns to Select (rung 4 in split or full-map layout, rung 7 with no document open).
 
 ### Tools and canvas
 

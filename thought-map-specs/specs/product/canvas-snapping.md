@@ -16,7 +16,7 @@ SNAP-001 — Snapping runs during move drags that have crossed the dead zone ([S
 
 SNAP-002 — Snapping works at every zoom; its tolerance is screen-fixed and its marks are non-interactive. It is unreachable on the read-only map because node drags cannot start there.
 
-SNAP-003 — Snapping never changes undo: a snapped move or resize is one step like any other; a sub-dead-zone drag snaps nothing and adds no entry. Snap state is never stored.
+SNAP-003 — Snapping never changes undo: a snapped move or resize is one step like any other; a move that stays inside its dead zone ([SEL-008](canvas-selection.md)) snaps nothing and adds no entry; a resize has no dead zone ([SEL-014](canvas-selection.md)). Snap state is never stored.
 
 SNAP-004 — Candidates are the nodes that are not part of the dragged selection (or not the resized node) and whose box intersects the viewport expanded by the tolerance on every side. The tolerance is 8 screen px, i.e. `8 / zoom` canvas units, inclusive.
 

@@ -38,11 +38,11 @@ CANVAS-009 — Each creation tool carries a working setup ([OM-033](object-model
 CANVAS-010 — Every style change applied through the floating toolbar (Paste style included) merges its applicable fields into the working setup of each node type present in the styled selection: for questions the keys textColor, textSize, bold, align, and a palette fill sets the working question color; for shapes the keys textColor, textSize, bold, align, borderColor, borderStyle, opacity, a fill sets the working shape color, and a kind change sets the working shape kind. Between a flyout pick and a toolbar edit, the last write wins.
 *Why:* creation defaults follow your styling — set one note small and the next note is small.
 
-CANVAS-011 — Every committed resize (one that crossed the move threshold, [SEL-014](canvas-selection.md)), snapped or not, merges the resized node's width and height into its type's working setup. Moves never do. Once any shape has been resized the remembered size overrides every kind's factory size and survives kind switches, since a kind change only changes geometry.
+CANVAS-011 — Every committed resize (one in which the pointer moved at all, [SEL-014](canvas-selection.md)), snapped or not, merges the resized node's width and height into its type's working setup. Moves never do. Once any shape has been resized the remembered size overrides every kind's factory size for tool-created shapes and survives kind switches, since a kind change only changes geometry; an inserted shape keeps its own size rule ([ARROW-020](canvas-arrows.md)).
 
 CANVAS-012 — The Text tool always creates the factory text node — a shape-type node of 180×44 with `shape: 'square'`, `fill: 'none'`, `borderColor: 'none'`, `borderStyle: 'none'`, text `#2D2D2D` at size 16, centered, opacity 100 — regardless of the setups; later style edits to such a node fold into the Shape tool's setup like any shape.
 
-CANVAS-013 — Document-minted questions ([EDIT-040](documents-editing.md)) and arrow-inserted shapes ([ARROW-020](canvas-arrows.md)) are born from the setups but never update them; pasted nodes ([CLIP-010](canvas-clipboard.md)) neither read nor update them.
+CANVAS-013 — Document-minted questions ([EDIT-040](documents-editing.md)) and arrow-inserted shapes ([ARROW-020](canvas-arrows.md)) are born from the setups — an inserted shape takes the setup's style and the working color but its own size, `round(0.8 × factory default)` ([ARROW-020](canvas-arrows.md)) — but never update them; pasted nodes ([CLIP-010](canvas-clipboard.md)) neither read nor update them.
 
 CANVAS-014 — Undoing a style edit or a resize reverts the node, never the working setup.
 

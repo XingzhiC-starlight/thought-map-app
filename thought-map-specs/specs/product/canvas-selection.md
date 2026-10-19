@@ -20,7 +20,7 @@ SEL-003 — A left press on empty canvas with Select armed clears both selection
 
 SEL-004 — `⌘A` selects every node, clears the edge selection and dismisses the member highlight ([SPLIT-032](split-view.md)).
 
-SEL-005 — Esc on the plain canvas clears the tool to Select, clears both selections, closes any toolbar popover and flyout ([KEY-012](keyboard.md)).
+SEL-005 — Esc on the plain canvas climbs the ladder of [KEY-010](keyboard.md) one rung per press: an open toolbar popover or flyout closes first; the next press returns the tool to Select and clears both selections ([KEY-012](keyboard.md)).
 
 SEL-006 — Any pointer-down on the map (ground, node, edge, handle) dismisses the member highlight first ([SPLIT-032](split-view.md)); every route to a selection dismisses it, so a highlight and a selection never coexist.
 

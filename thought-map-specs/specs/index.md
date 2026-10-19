@@ -118,7 +118,7 @@ INV-010 — An account is required; signed out, only the sign-in screen renders;
 
 INV-011 — Every change saves automatically, item by item and field group by field group; within a group the later save wins, but never over a version its device had not received; the account is the only store, and browser storage only holds changes on their way to it; every saved change reaches everyone in the canvas live ([ACCT-010](product/account-and-data.md), [ACCT-014](product/account-and-data.md), [ACCT-018](product/account-and-data.md)).
 
-INV-012 — Row-level security, by canvas membership and role, is the privacy boundary; the server never interprets text or posture and enforces only roles, the version guard, one section per question per canvas, and one arrow per anchor pair; there is no telemetry anywhere ([ACCT-051](product/account-and-data.md), [ACCT-054](product/account-and-data.md)).
+INV-012 — Row-level security, by canvas membership and role, is the privacy boundary; the server never interprets text or posture and enforces only roles, the version guard with its create key, one section per question per canvas, and one arrow per anchor pair; there is no telemetry anywhere ([ACCT-051](product/account-and-data.md), [ACCT-054](product/account-and-data.md)).
 
 INV-013 — No instructional chrome, ever; the quiet hints are an exhaustive list; nothing persistent is amber; nothing is rounded outside the inventory ([GRAM-002](design/grammar.md), [GRAM-008](design/grammar.md), [GRAM-013](design/grammar.md)).
 

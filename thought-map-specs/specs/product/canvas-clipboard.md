@@ -26,7 +26,7 @@ CLIP-006 — A copy resets the paste cascade (CLIP-009).
 
 ### Paste: guards and routing
 
-CLIP-007 — `⌘V` is inert on the workspace page, while a text field or textarea is focused, while a modal is open, while a node's in-place editor is open, whenever the map is read-only ([SPLIT-001](split-view.md)), and while a block selection stands on the page, which takes the paste ([EDIT-071](documents-editing.md)). Inert means the native paste proceeds and the canvas does nothing.
+CLIP-007 — `⌘V` is inert on the workspace page, while a text field or textarea is focused, while a modal is open, while a node's in-place editor is open, whenever the map is read-only ([SPLIT-001](split-view.md)), in split layout whenever the page is the active side ([SPLIT-012](split-view.md)), and while a block selection stands on the page, which takes the paste ([EDIT-071](documents-editing.md)). Inert means the native paste proceeds and the canvas does nothing.
 
 CLIP-008 — Flavors are tried in order and the first that yields content wins: the custom-type payload; the payload in the `text/html` attribute; the Miro carrier in `text/html`; external HTML block runs; `text/plain` lines. Clipboard content that yields nothing is a silent no-op with no undo entry and no toast.
 

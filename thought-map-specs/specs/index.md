@@ -22,7 +22,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/canvas-snapping.md](product/canvas-snapping.md) | Alignment guides, equal spacing, dimension matching | `SNAP-` |
 | [product/documents.md](product/documents.md) | Library and rail, library order and reorder, compile, membership and live link, open/close, page chrome, outline, block rendering, page width and the room below | `DOC-` |
 | [product/documents-editing.md](product/documents-editing.md) | Row menus, exact keyboard behavior, markdown triggers, minting, selecting across blocks, the selection bar, bold and highlight, page copy and paste, the page's undo | `EDIT-` |
-| [product/split-view.md](product/split-view.md) | Layout states, the read-only map, add popover, section-chip drag, member highlight | `SPLIT-` |
+| [product/split-view.md](product/split-view.md) | Layout states, the editable map beside the document and the active side, add-to-document (toolbar chip, drag onto the page), the viewer's read-only map, member highlight | `SPLIT-` |
 | [product/presentation.md](product/presentation.md) | The canvas's presentation: slides from a selection, default titles, the presentation view, presenting full screen, PNG and PDF download | `PRES-` |
 | [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, document/canvas/folder deletion | `DEL-` |
 | [product/keyboard.md](product/keyboard.md) | Every key, the complete Esc ladder, where shortcuts are inert | `KEY-` |
@@ -66,7 +66,9 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Room below** — the half-pane of empty space the page always keeps under its last row.
 - **Full width** — a person's per-document switch that widens the full-document column to the pane.
 - **Member highlight** — the selection-outline treatment on an open document's member questions; a highlight, not a selection.
-- **Read-only map / split layout** — the canvas beside an open document, pan and zoom only, marked by the `VIEWING MAP` pill.
+- **Split layout** — an open document beside the map, both editable.
+- **Active side** — in split layout, the map or the page, whichever you last worked on; undo and the other keys reach it.
+- **Read-only map** — the map a viewer sees in every layout: pan and zoom only, marked by the `VIEWING MAP` pill.
 - **Presentation** — a canvas's one ordered list of slides, for showing its thinking step by step.
 - **Slide** — one page of the presentation: a title over a chosen set of nodes and the arrows between them, always drawn as the map has them now.
 - **Default title** — a slide's title while none is typed: its first question in reading order.
@@ -102,11 +104,11 @@ INV-005 — A canvas is sealed: nothing crosses a canvas boundary and no surface
 
 INV-006 — Ending a question's question-ness — deletion from either side, or question → shape conversion — is one act family behind one dialog that owns the keep/destroy choice over the written material; no answer ever rides latently on a shape ([DEL-010](product/deletion.md), [DEL-030](product/deletion.md)).
 
-INV-007 — The read-only map is the same renderer with editing disabled; its document-affecting actions are Add to document and Remove from this document, each with gestures that never diverge in effect ([SPLIT-010](product/split-view.md)).
+INV-007 — The map beside an open document is the same editable map as anywhere; its document-affecting actions are Add to document and Remove from this document, each with entry points that never diverge in effect. A viewer's map is the same renderer with editing disabled ([SPLIT-007](product/split-view.md), [SPLIT-014](product/split-view.md), [SPLIT-028](product/split-view.md)).
 
 INV-008 — The member highlight dresses an open document's members in the selection outline and never coexists with a real selection ([SPLIT-030](product/split-view.md)).
 
-INV-009 — Undo is per person and in memory, on two kinds of stack: the canvas's, for canvas acts, and each document's own, for everything done on its page — answers, memberships and mints included; `⌘Z` picks one by layout. Neither reverts a change someone else saved since, and the end-of-question dialog's acts are on neither ([CANVAS-038](product/canvas.md), [EDIT-080](product/documents-editing.md), [KEY-014](product/keyboard.md)).
+INV-009 — Undo is per person and in memory, on two kinds of stack: the canvas's, for canvas acts, and each document's own, for everything done on its page — answers, memberships and mints included; `⌘Z` picks one by layout and, in split layout, by the side you last worked on. Neither reverts a change someone else saved since, and the end-of-question dialog's acts are on neither ([CANVAS-038](product/canvas.md), [EDIT-080](product/documents-editing.md), [KEY-014](product/keyboard.md)).
 
 INV-010 — An account is required; signed out, only the sign-in screen renders; the browser never holds a copy of the user's world, only the changes the account has not yet confirmed, each leaving the browser once confirmed ([ACCT-001](product/account-and-data.md), [ACCT-007](product/account-and-data.md), [ACCT-070](product/account-and-data.md)).
 

@@ -16,7 +16,7 @@ GRAM-001 — Structural surfaces — panes, panels, nodes, pages, menus, modals,
 
 GRAM-002 — The radius inventory is exhaustive: the `VIEWING MAP` pill (999px); the dock flyouts, the floating toolbar and the page's selection bar containers (6px); icon buttons inside icon strips — dock buttons, toolbar and selection-bar buttons, zoom and gear buttons, flyout cells (4px). The dock's own container is square. Shape kinds "rounded square" (10px), circle and oval (50%) are user content. Connection dots, endpoint handles and anchor previews are circles (50%) — system marks, not chrome. Nothing else is rounded; the opacity slider's track, stops and thumb are all square.
 
-GRAM-003 — Two chrome families. Icon strips (dock, flyouts, floating toolbar, the page's selection bar): 1px border in `--primary-100` (dock) or `--primary-200` (flyouts, toolbar, selection bar), the rest shadow (dock) or hover shadow, and the radii GRAM-002 grants them. Floating panels (popovers, menus, modals, the add popover, the drag chips): radius 0, a 1px `#9A7B4F` hairline, the hover shadow. No cards, sheets or bubble metaphors; floating chrome floats by hairline and elevation only.
+GRAM-003 — Two chrome families. Icon strips (dock, flyouts, floating toolbar, the page's selection bar): 1px border in `--primary-100` (dock) or `--primary-200` (flyouts, toolbar, selection bar), the rest shadow (dock) or hover shadow, and the radii GRAM-002 grants them. Floating panels (popovers, menus, modals, the section popover, the drag chips): radius 0, a 1px `#9A7B4F` hairline, the hover shadow. No cards, sheets or bubble metaphors; floating chrome floats by hairline and elevation only.
 
 GRAM-004 — No scrim anywhere except behind a modal dialog (`rgba(63,48,32,0.38)`).
 

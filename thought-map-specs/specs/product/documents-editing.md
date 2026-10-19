@@ -86,7 +86,7 @@ EDIT-042 — Arrival: the node flashes teal — a white and teal double outline 
 
 EDIT-043 — The minted question belongs to the open document immediately as its new section; the member highlight includes it after its flash. Compiling or minting never merges documents.
 
-EDIT-044 — Minting while the map is read-only (split layout) is allowed and behaves identically; the canvas remains read-only.
+EDIT-044 — Minting behaves identically in split layout, where the minted node arrives on the map beside the page; the mint is the page's step, so `⌘Z` right after it undoes the mint ([KEY-014](keyboard.md)).
 
 ### Selecting across blocks
 
@@ -152,7 +152,7 @@ EDIT-075 — A paste and a cut are each one act and one undo step (EDIT-060). A 
 
 ### Undo on the page
 
-EDIT-080 — Each document has its own undo stack for everything you do on its page: typing in headers, body blocks and the title; Enter and Backspace splits, removals and joins; markdown conversions; list type and depth; Turn into; bold and highlight; insert-menu inserts; `⋮` deletions; cuts, pastes and selection deletes; section reorders in the outline ([DOC-052](documents.md)); adding a section by the add popover or the section-chip drag ([SPLIT-016](split-view.md), [SPLIT-023](split-view.md)); Remove from this document ([DEL-020](deletion.md)); and minting (EDIT-040). `⌘Z` undoes and `⇧⌘Z` redoes, routed by [KEY-014](keyboard.md). Each stack holds 80 steps; a new step clears its redo.
+EDIT-080 — Each document has its own undo stack for everything you do on its page: typing in headers, body blocks and the title; Enter and Backspace splits, removals and joins; markdown conversions; list type and depth; Turn into; bold and highlight; insert-menu inserts; `⋮` deletions; cuts, pastes and selection deletes; section reorders in the outline ([DOC-052](documents.md)); adding sections by the floating toolbar's document chip or the section-chip drag ([SPLIT-016](split-view.md), [SPLIT-023](split-view.md)); Remove from this document ([DEL-020](deletion.md)); and minting (EDIT-040). `⌘Z` undoes and `⇧⌘Z` redoes, routed by [KEY-014](keyboard.md). Each stack holds 80 steps; a new step clears its redo.
 
 EDIT-081 — Each act above is one step. Typing coalesces: a run of typed characters and character deletions in one field is one step, ended by a pause of 1s, a caret move by click or arrow key, leaving the field, or any other act. A mint is one step covering the node's creation, the new section and any answer it takes over ([EDIT-004](documents-editing.md), [EDIT-009](documents-editing.md), [EDIT-010](documents-editing.md)); undoing it removes the section, returns the answer blocks it took to where they were, and deletes the node.
 

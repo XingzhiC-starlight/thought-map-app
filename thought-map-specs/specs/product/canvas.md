@@ -12,7 +12,7 @@ Mei presses `Q`. The Question tool arms with its working color, yellow. She clic
 
 ### Tool dock
 
-CANVAS-001 — The tool dock renders only while the canvas is editable: no document open, or the document in full-map layout ([SPLIT-001](split-view.md)), and never for a viewer ([COLLAB-003](collaboration.md)). In split layout and full-document layout it is absent.
+CANVAS-001 — The tool dock renders whenever the canvas is editable: no document open, or the document in split or full-map layout ([SPLIT-001](split-view.md)), and never for a viewer ([COLLAB-003](collaboration.md)). In full-document layout the canvas, dock included, is not shown.
 
 CANVAS-002 — The dock holds, top to bottom: Select (`V`), Question (`Q`), Shape (`S`), Text (`T`), a divider, Undo (`⌘Z`), Redo (`⇧⌘Z`). The armed tool's button renders in the active state; Undo and Redo render at 0.3 opacity when their stack is empty and do nothing when clicked then.
 
@@ -81,7 +81,7 @@ CANVAS-027 — Editing a node while a document is open in full-map layout update
 
 ### Pan and zoom
 
-CANVAS-028 — A plain wheel pans by the wheel delta (both axes). `⌘`/`Ctrl` + wheel zooms about the cursor: the wheel deltas of one animation frame are summed and applied as one zoom step with factor `exp(−Σdy × 0.005)`. Middle-button drag pans. On the read-only map, a left drag on the ground pans ([SPLIT-010](split-view.md)).
+CANVAS-028 — A plain wheel pans by the wheel delta (both axes). `⌘`/`Ctrl` + wheel zooms about the cursor: the wheel deltas of one animation frame are summed and applied as one zoom step with factor `exp(−Σdy × 0.005)`. Middle-button drag pans. On the read-only map, a left drag anywhere pans ([SPLIT-028](split-view.md)).
 
 CANVAS-029 — Zoom is clamped to 5%–250%. A fresh canvas opens at 80% with pan (60, 60).
 

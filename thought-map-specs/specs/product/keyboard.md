@@ -6,7 +6,7 @@ Every keyboard behavior in one place: which keys do what, where they are inert, 
 
 ## Worked example
 
-Mei has "Retrieval notes" open in split layout with a Fill popover open on the full-map side. She presses Esc: the popover closes. Esc again: the layout steps to split. Esc again: the document closes and the library expands. Esc once more on the plain canvas: the selection clears. On the workspace page, inside a folder with a tile menu open, Esc closes the menu, then Esc steps back to the root, then Esc does nothing at all.
+Mei has "Retrieval notes" open in full-map layout with a Fill popover open. She presses Esc: the popover closes. Esc again: the layout steps to split. She clicks a question on the map beside the page and presses Esc: the selection clears. Esc again: the document closes and the library expands. She selects two nodes on the plain canvas; Esc clears them. On the workspace page, inside a folder with a tile menu open, Esc closes the menu, then Esc steps back to the root, then Esc does nothing at all.
 
 ## Behaviors
 
@@ -16,21 +16,21 @@ KEY-001 — Every shortcut below is inert while a text field or textarea has foc
 
 KEY-002 — While a dialog is open, Esc dismisses it (with the dialog's cancel semantics, [DEL-001](deletion.md)) even from a focused field, and every other shortcut is inert. With a menu open inside the dialog (the Share dialog's role menu), Esc closes that menu first ([COLLAB-066](collaboration.md)).
 
-KEY-003 — Mutating shortcuts (tools, undo, redo, select all, delete, paste, restack) act only while the canvas is editable ([SPLIT-001](split-view.md)); they are consumed without effect while the map is read-only, except that the tool keys and `⌘A` are simply ignored there and undo and redo reach the open document's page instead (KEY-014). For a viewer ([COLLAB-003](collaboration.md)) the canvas is never editable, so the same holds in every layout; `[`, `]`, Esc and the wheel still work.
+KEY-003 — Mutating shortcuts (tools, undo, redo, select all, delete, paste, restack) act on the map only while the canvas is editable ([SPLIT-001](split-view.md)) and, in split layout, the map is the active side ([SPLIT-011](split-view.md)); with the page active they do what the page does with them or nothing, and never touch the map ([SPLIT-012](split-view.md)). For a viewer ([COLLAB-003](collaboration.md)) the canvas is never editable: on the read-only map they are consumed without effect in every layout, the tool keys and `⌘A` simply ignored; `[`, `]`, Esc and the wheel still work.
 
 ### The Esc ladder
 
-KEY-010 — Inside a canvas, one Esc press does exactly the first applicable rung and nothing more: (1) an open dialog closes (KEY-002); (2) an open add popover closes ([SPLIT-018](split-view.md)); (3) an open floating-toolbar popover, block insert or action menu, the selection bar's Turn into menu, library menu, MAP SETTINGS popover, or dock flyout closes; (4) a block selection on the page clears, and the selection bar with it ([EDIT-052](documents-editing.md)); (5) with a document open in full-document or full-map layout, the layout returns to split; (6) with a document open in split layout, the document closes and the library expands (browse); (7) with no document open, the tool returns to Select and the node and arrow selections clear. The ladder never exits the canvas. With the presentation view open ([PRES-022](presentation.md)) the ladder is its own: (1) an open slide menu closes; (2) the view closes, back to the shell exactly as it was. While presenting, Esc ends presenting and nothing more ([PRES-053](presentation.md)).
+KEY-010 — Inside a canvas, one Esc press does exactly the first applicable rung and nothing more: (1) an open dialog closes (KEY-002); (2) an open floating-toolbar popover (the section popover included, [SPLIT-018](split-view.md)), block insert or action menu, the selection bar's Turn into menu, library menu, MAP SETTINGS popover, or dock flyout closes; (3) a block selection on the page clears, and the selection bar with it ([EDIT-052](documents-editing.md)); (4) with a document open in split layout and a node or arrow selection on the map or a creation tool armed, the tool returns to Select and the node and arrow selections clear; (5) with a document open in full-document or full-map layout, the layout returns to split; (6) with a document open in split layout, the document closes and the library expands (browse); (7) with no document open, the tool returns to Select and the node and arrow selections clear. The ladder never exits the canvas. With the presentation view open ([PRES-022](presentation.md)) the ladder is its own: (1) an open slide menu closes; (2) the view closes, back to the shell exactly as it was. While presenting, Esc ends presenting and nothing more ([PRES-053](presentation.md)).
 
 KEY-011 — On the workspace page, Esc: (1) closes the account menu; else (2) closes an open tile menu; else (3) cancels an in-place rename (reverting); else (4) steps a folder view back to the root; at the root it is unbound. Every other shortcut is inert on the workspace page.
 
-KEY-012 — Esc while a creation tool is armed and nothing else is open returns the tool to Select and closes the flyout (rung 7).
+KEY-012 — Esc while a creation tool is armed and nothing else is open returns the tool to Select and closes the flyout (rung 4 in split layout, rung 7 with no document open).
 
 ### Tools and canvas
 
 KEY-013 — `V`, `Q`, `S`, `T` (no modifier) arm Select, Question, Shape, Text with their current working choices and close any flyout, never opening one ([CANVAS-004](canvas.md)); `Q`, `S` and `T` also clear the selection, `V` keeps it ([CANVAS-048](canvas.md)).
 
-KEY-014 — `⌘Z` undoes and `⇧⌘Z` redoes (`Ctrl` on non-Mac keyboards is accepted wherever `⌘` is written). With a document open in full-document or split layout they act on that document's page stack ([EDIT-080](documents-editing.md)) wherever focus is — in the page's fields, on the map or nowhere — except in the library's rename field, which keeps its native undo. With no document open, or in full-map layout, they act on the canvas's stack ([CANVAS-038](canvas.md)) and are consumed and inert while the map is read-only. For a viewer both are inert everywhere.
+KEY-014 — `⌘Z` undoes and `⇧⌘Z` redoes (`Ctrl` on non-Mac keyboards is accepted wherever `⌘` is written). They act on the active side's stack wherever focus is — in the page's fields, on the map or nowhere — except in the library's rename field, which keeps its native undo: in full-document layout, the open document's page stack ([EDIT-080](documents-editing.md)); in split layout, the page's stack while the page is the active side and the canvas's ([CANVAS-038](canvas.md)) while the map is ([SPLIT-011](split-view.md)); in full map and with no document open, the canvas's. For a viewer both are inert everywhere.
 
 KEY-015 — `⌘A` selects all nodes ([SEL-004](canvas-selection.md)); with the caret in the page's headers or body blocks it selects the row's text, then every row ([EDIT-059](documents-editing.md)).
 
@@ -54,7 +54,7 @@ KEY-022 — On the page: Enter, Shift+Enter, Backspace, Tab and Shift+Tab follow
 
 KEY-029 — On the page, `⌘B` toggles bold and `⇧⌘H` toggles highlight on the selection or at the caret ([EDIT-067](documents-editing.md)); in headers, the title and everywhere else both are ignored.
 
-KEY-030 — Esc with the caret or a text selection in the page's headers or body blocks: closes the selection bar's Turn into menu if it is open; otherwise it turns the caret or text selection into a block selection of the rows it touches ([EDIT-051](documents-editing.md)). The next Esc climbs the ladder from rung 4 (KEY-010).
+KEY-030 — Esc with the caret or a text selection in the page's headers or body blocks: closes the selection bar's Turn into menu if it is open; otherwise it turns the caret or text selection into a block selection of the rows it touches ([EDIT-051](documents-editing.md)). The next Esc climbs the ladder from rung 3 (KEY-010).
 
 ### Presentation
 
@@ -71,7 +71,7 @@ KEY-024 — In the sign-in screen's email field, Enter sends the link when the f
 | Keys | Action |
 |---|---|
 | `V` / `Q` / `S` / `T` | Arm tool with its working choice; no flyout |
-| `⌘Z` / `⇧⌘Z` | Undo / redo: the open document's page in full-document or split layout, else the canvas (inert read-only) |
+| `⌘Z` / `⇧⌘Z` | Undo / redo on the active side: the open document's page in full-document layout or with the page active in split, else the canvas (inert for a viewer) |
 | `⌘A` | Select all nodes |
 | `⌘C` / `⌘V` | Copy selected nodes (+ arrows between them) / paste; on the page, copy / paste text and blocks |
 | `⌘X` | Cut text and blocks on the page |

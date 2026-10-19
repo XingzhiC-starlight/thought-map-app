@@ -57,7 +57,7 @@ WS-019 — The page fades in over 180ms when it appears ([MOTION-009](../design/
 
 ### In-place rename
 
-WS-020 — Double-clicking the NAME TEXT of a tile, a row, or the folder-view title — never the tile face or the motif — starts an in-place rename, which works like the library's ([DOC-004](documents.md)): the name stays where it is, in its own face, size and ink, with no box, border, underline or focus ring ([CWS-020](../design/components-workspace.md)); the only sign of editing is a blinking caret placed after the name's last character. Nothing is selected when the rename starts — the double-click's usual word selection is suppressed — so typing continues from the end of the name; the caret can then be moved and text selected as in any field. A name shown on one line with an ellipsis is edited on that one line, scrolled so the caret is in view, and its ellipsis returns when the rename ends. `⋮ → Rename` starts the same rename.
+WS-020 — Double-clicking the NAME TEXT of a tile, a row, or the folder-view title — never the tile face or the motif — starts an in-place rename, which works like the library's ([DOC-004](documents.md)): the name stays where it is, in its own face, size and ink, with no box, border, underline or focus ring ([CWS-020](../design/components-workspace.md)); the rename starts with the whole name selected — the double-click selects the whole name, not the word under the pointer — so typing replaces it, and → puts the caret after the last character ([GRAM-006](../design/grammar.md)). A name shown on one line with an ellipsis is edited on that one line, scrolled to its start while all of it is selected and then so the caret stays in view; its ellipsis returns when the rename ends. `⋮ → Rename` starts the same rename.
 
 WS-021 — While renaming: Enter commits; a click anywhere else (blur) commits; Esc cancels, restoring the name as it was. The same three ways end a library rename ([DOC-004](documents.md)).
 
@@ -71,7 +71,7 @@ WS-024 — Every tile and row has a `⋮` button opening its menu ([CWS-030](../
 
 WS-025 — `Move to folder ▸` opens a submenu to the right listing `Canvases` (only when the canvas is inside a folder), then every OTHER folder by name in the folders' current order, then a hairline and `New folder`. Picking an entry moves the canvas to the FIRST slot of the target ([WSO-020](workspace-organize.md)) and toasts `Moved to "X"` (X the folder's name) or `Moved to Canvases`. Picking the canvas's current container is a no-op that closes the menu.
 
-WS-026 — `New folder` creates a folder named "Untitled folder" in the root's first slot containing only this canvas (the canvas gets `ord 0` inside it), toasts `Moved to "Untitled folder"`, and — only when the page is at the root — arms the new folder's in-place rename with the caret after its name (WS-020).
+WS-026 — `New folder` creates a folder named "Untitled folder" in the root's first slot containing only this canvas (the canvas gets `ord 0` inside it), toasts `Moved to "Untitled folder"`, and — only when the page is at the root — arms the new folder's in-place rename with its name selected (WS-020).
 *Why:* inside a folder the new tile is out of view, so a rename there would have nothing to show.
 
 WS-027 — One menu is open at a time: opening a tile menu closes the account menu and any other tile menu, and vice versa. Menus dismiss on any outside mousedown or Esc.

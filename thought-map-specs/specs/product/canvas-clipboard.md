@@ -34,7 +34,7 @@ CLIP-009 — The paste point is the pointer's canvas position when the pointer i
 
 ### Paste: Thought Map payload
 
-CLIP-010 — A payload materializes as NEW nodes with new ids; arrows are remapped onto the new ids; relative layout is preserved; the batch's bounding box is centered on the paste point (plus the cascade offset); positions are rounded to whole canvas units.
+CLIP-010 — A payload materializes as NEW nodes: every pasted node and arrow gets a freshly minted id ([OM-035](object-model.md)) and never reuses its source's id — even when the source is still on this canvas, which is the common case; arrows are remapped onto the new ids; relative layout is preserved; the batch's bounding box is centered on the paste point (plus the cascade offset); positions are rounded to whole canvas units.
 
 CLIP-011 — Payload validation: a node needs a string id, a `type` of question or shape, and numeric `x, y, w, h`; anything else is dropped. Text defaults to empty; width and height are floored to 60×36; missing style fields default (`shape: 'square'`, `bold: false`, `align: 'center'`, `opacity: 100`). An arrow needs both its ends among the surviving nodes; an arrow lacking anchors, routing or style gets nearest-side anchors (by center offset direction), `direction 'none'`, `headEnd 'b'`, `routing 'straight'`, and the default style. A payload with no surviving node is not a payload (fall through).
 
@@ -42,7 +42,7 @@ CLIP-012 — A pasted question whose fill is outside the palette takes the worki
 
 CLIP-013 — The pasted nodes become the selection (the arrow selection clears), the tool is Select, no text editor opens, the member highlight is dismissed, the paste is one undo step, and no toast is shown.
 
-CLIP-014 — A pasted copy of a question is a new node with no document membership and no canonical answer; its text is a new string, not a live-linked alias. The canvas clipboard never carries written material.
+CLIP-014 — A pasted copy of a question is a new, unanswered question that belongs to no document: only its text and style are copied, and its text is a new string, not a live-linked alias. Nothing keyed by the source's id — its canonical answer, its section markers, its memberships — is copied, moved or re-pointed to the copy. The canvas clipboard never carries written material.
 
 CLIP-015 — Pasted nodes never read or update the working setups.
 
@@ -85,6 +85,9 @@ CLIP-030 — Copying with the Shift key or other modifiers has no special meanin
 CLIP-031 — A payload copied from a different canvas or account pastes like any payload: ids are reminted, memberships and answers never travel.
 
 CLIP-032 — A Thought Map payload is trusted to be the app's own: it carries no duplicate arrows, so the payload rung does not de-duplicate; only the Miro mapper does ([CLIP-023](canvas-clipboard.md)).
+
+CLIP-033 — A paste never changes its source. Copy an answered question that is a section of a document and paste it on the same canvas: the copy appears on the map only, unanswered, with no section in any document and no member highlight; the source keeps its text, its answer and every section. Then edit the copy's text, add the copy to the source's document (it gets its own new, empty section beside the source's) and write an answer under it, and finally delete the copy: through every step the source's header, answer and sections stay exactly as they were, and its document lists the same sections in the same order.
+*Why:* the prototype pasted copies that shared the source's identity — the copy arrived pre-answered, and editing it emptied the source's section out of its document.
 
 ## Out of scope
 

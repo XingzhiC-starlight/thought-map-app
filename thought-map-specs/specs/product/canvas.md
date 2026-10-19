@@ -20,6 +20,9 @@ CANVAS-003 — The Question button shows an 8×8 swatch of the working question 
 
 CANVAS-004 — Clicking Question or Shape arms that tool and toggles its flyout open or closed. Clicking Select or Text arms it and closes any open flyout. Pressing a tool's shortcut key arms it instantly with its current working choice and closes any flyout, never opening one.
 
+CANVAS-048 — Arming Question, Shape or Text — by its dock button or its key ([KEY-013](keyboard.md)) — and every pick in a dock flyout (a color or a shape kind) first commits any open in-place text edit ([CANVAS-026](canvas.md)), then clears the node selection and the edge selection, closes any floating-toolbar popover and so hides the floating toolbar ([SEL-019](canvas-selection.md)). Arming Select keeps the selection as it is; Undo and Redo clear it by their own rule ([CANVAS-040](canvas.md)).
+*Why:* the dock and its flyouts only choose what the next node is born as (CANVAS-007); a selection left standing beside them reads as if a pick would restyle the selected node.
+
 CANVAS-005 — The Question flyout shows the four palette swatches in order Yellow `#F7D774`, Peach `#FCE7DA`, Lilac `#EBE3F0`, Sage `#DDEFE7`; the working color's swatch wears the active border. Picking a swatch sets the working color, arms the Question tool and closes the flyout.
 
 CANVAS-006 — The Shape flyout shows the 12 shape kinds in a 4-column × 3-row grid in this order: square, rounded square, circle, triangle / diamond, hexagon, speech bubble, block arrow / oval, parallelogram, left brace, right brace. Below a divider sits a color row: `none` (the diagonal-slash swatch, the default) followed by the four palette colors. Picking a shape sets the working kind, arms the Shape tool and closes the flyout; picking a color sets the working shape color, arms the tool and keeps the flyout open.
@@ -45,11 +48,12 @@ CANVAS-014 — Undoing a style edit or a resize reverts the node, never the work
 
 ### Creating nodes
 
-CANVAS-015 — Question, Shape and Text are one-shot: a left-button press on empty canvas with one armed creates exactly one node centered on the press point, selects it alone, opens in-place text editing with empty text, closes any flyout, returns the tool to Select, and pushes one undo step. There is no sticky mode; a run of questions is `Q`, type, `Q`, type.
+CANVAS-015 — Question, Shape and Text are one-shot: a left-button press anywhere on the canvas with one armed — empty ground, an existing node or an arrow (CANVAS-017) — creates exactly one node centered on the press point, selects it alone, opens in-place text editing with empty text, closes any flyout, returns the tool to Select, and pushes one undo step. There is no sticky mode; a run of questions is `Q`, type, `Q`, type.
 
 CANVAS-016 — Esc while a creation tool is armed (before placing) returns to Select ([KEY-012](keyboard.md)).
 
-CANVAS-017 — A press on an existing node while a creation tool is armed does not create; it returns the tool to Select and acts as a Select-tool press on that node ([SEL-002](canvas-selection.md)).
+CANVAS-017 — A press on an existing node or arrow while a creation tool is armed creates the new node there exactly as on empty ground (CANVAS-015). The new node is appended on top of the stacking order (CANVAS-023), so it renders above the node under the press. The node or arrow underneath is not selected, moved or changed in any way ([SEL-002](canvas-selection.md)). To select or move it, return to Select first (`V`, Esc or the Select button).
+*Why:* a large shape is often drawn as a border around smaller ones; it must not swallow the press that places them.
 
 ### Nodes
 
@@ -111,7 +115,7 @@ CANVAS-041 — The stacks live in memory only: they reset on canvas switch ([WS-
 
 ### Cursors
 
-CANVAS-042 — Canvas ground cursor: `default` with Select armed; `crosshair` with a creation tool armed or during an arrow drag; `grabbing` during an endpoint re-anchor drag; the resize cursor of the handle during a resize; on the read-only map `grab`, `grabbing` while panning. Node cursor: `move` when editable, `grab` on the read-only map.
+CANVAS-042 — Canvas ground cursor: `default` with Select armed; `crosshair` with a creation tool armed or during an arrow drag; `grabbing` during an endpoint re-anchor drag; the resize cursor of the handle during a resize; on the read-only map `grab`, `grabbing` while panning. Node cursor: `move` when editable with Select armed, `crosshair` when a creation tool is armed (CANVAS-017), `grab` on the read-only map.
 
 ## Edge cases
 
@@ -125,6 +129,10 @@ CANVAS-046 — Undo past a node's creation while its text editor is open: the ed
 
 CANVAS-047 — Undoing your move of a node that someone else has since retyped reverts the move and keeps their text: the box and the text are different groups ([ACCT-012](account-and-data.md)).
 
+CANVAS-049 — Placing nodes inside a large shape: with a 1200×800 shape on the canvas, `Q` then a click inside the shape creates a question centered on the click, drawn above the shape, selected alone with its editor open; the shape is not selected and has not moved. Moving the shape later moves only the shape — a node drawn on top of a shape is not inside it.
+
+CANVAS-050 — With a yellow question selected and the floating toolbar showing, opening the Question flyout and picking Sage clears the selection and hides the toolbar; the selected question stays yellow, and the next question placed is sage.
+
 ## Out of scope
 
-Styles and exact dimensions of the dock, flyouts, badge, grid and widgets ([components.md](../design/components.md)); selection, marks and the floating toolbar ([canvas-selection.md](canvas-selection.md)); arrows ([canvas-arrows.md](canvas-arrows.md)); clipboard ([canvas-clipboard.md](canvas-clipboard.md)); snapping ([canvas-snapping.md](canvas-snapping.md)); the read-only map ([split-view.md](split-view.md)).
+Frames or containment: no node is ever inside another, and moving a shape never moves the nodes drawn on top of it. Styles and exact dimensions of the dock, flyouts, badge, grid and widgets ([components.md](../design/components.md)); selection, marks and the floating toolbar ([canvas-selection.md](canvas-selection.md)); arrows ([canvas-arrows.md](canvas-arrows.md)); clipboard ([canvas-clipboard.md](canvas-clipboard.md)); snapping ([canvas-snapping.md](canvas-snapping.md)); the read-only map ([split-view.md](split-view.md)).

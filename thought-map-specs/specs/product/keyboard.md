@@ -28,7 +28,7 @@ KEY-012 — Esc while a creation tool is armed and nothing else is open returns 
 
 ### Tools and canvas
 
-KEY-013 — `V`, `Q`, `S`, `T` (no modifier) arm Select, Question, Shape, Text with their current working choices and close any flyout, never opening one ([CANVAS-004](canvas.md)).
+KEY-013 — `V`, `Q`, `S`, `T` (no modifier) arm Select, Question, Shape, Text with their current working choices and close any flyout, never opening one ([CANVAS-004](canvas.md)); `Q`, `S` and `T` also clear the selection, `V` keeps it ([CANVAS-048](canvas.md)).
 
 KEY-014 — `⌘Z` undoes and `⇧⌘Z` redoes (`Ctrl` on non-Mac keyboards is accepted wherever `⌘` is written); both are consumed and inert while read-only ([CANVAS-038](canvas.md)).
 

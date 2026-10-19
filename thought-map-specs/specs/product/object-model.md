@@ -88,7 +88,7 @@ OM-033 — The Question tool's working setup is `qSetup = {textColor, textSize, 
 
 OM-034 — The Shape tool's working setup is `shapeSetup = {textColor, textSize, bold, align, borderColor, borderStyle, opacity, w: number | null, h: number | null}` (factory `#2D2D2D`, 14, false, center, `#2D2D2D`, solid, 100, null, null); its working choice is `shapeKind` (factory `square`) and `shapeColor` (factory `none`).
 
-OM-035 — Ids are opaque strings minted by the client from at least 122 random bits, so two people creating items at the same moment never collide; they must be unique within their scope (nodes, edges, docs and blocks within a canvas; folders within the account). Canvas ids are minted the same way and are unique across all accounts.
+OM-035 — Ids are opaque strings minted by the client from at least 122 random bits, so two people creating items at the same moment never collide; they must be unique within their scope (nodes, edges, docs and blocks within a canvas; folders within the account). No create path — tool, paste, mint, insert shape, compile — reuses an id its scope already holds; the only path that brings an id back is undoing that same item's deletion ([CANVAS-040](canvas.md)). Canvas ids are minted the same way and are unique across all accounts.
 
 OM-041 — Order is carried by position keys, not by array index: the blocks of a document, the blocks of each canonical answer, and the nodes' stacking order each sort by a position key chosen between the keys of the item's neighbors at the moment it is placed (ties broken by id). Inserting, moving or removing one item never rewrites another's key, so two people inserting at the same spot both keep their item. The arrays of OM-017, OM-022 and CANVAS-023 are these sorted orders.
 

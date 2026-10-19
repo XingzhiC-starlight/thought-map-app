@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What the owner must triage before or while the new build starts: where the prototype's ratified documentation and its code disagreed (the specs state the documentation's behavior); every decision the online-only, account-required architecture forced that the prototype never made (NEW, for approval or change); what was dropped and why; and places where the brief itself looked mis-framed. Nothing here is a rule the build follows; the specs are. IDs: `DIS-`, `NEW-`, `PREM-`, `DROP-`, `DETAIL-`.
+What the owner must triage before or while the new build starts: where the prototype's ratified documentation and its code disagreed (the specs state the documentation's behavior); every decision the online-only, account-required architecture forced that the prototype never made (NEW, for approval or change); what was dropped and why; and places where the brief itself looked mis-framed. Nothing here is a rule the build follows; the specs are. The FIX section records rules changed after prototype testing; those are decided, not open. IDs: `DIS-`, `NEW-`, `PREM-`, `DROP-`, `DETAIL-`, `FIX-`.
 
 ## Worked example
 
@@ -177,6 +177,18 @@ DETAIL-04 — The floating toolbar's horizontal clamp uses an estimated bar widt
 DETAIL-05 — The compile reading order uses `round(y/140)`, so questions straddling a band boundary can order unexpectedly; this is the ratified rule, recorded for awareness ([DOC-011](product/documents.md)).
 
 DETAIL-06 — The outline's free-block rows label an empty free block `Free block`; nothing in the documentation names this string ([DOC-053](product/documents.md)).
+
+### Fixes from prototype testing (2026-10-18)
+
+FIX-01 — Copy style with several nodes selected silently copied the first-selected node's style. Now Copy style needs exactly one selected node and is disabled otherwise; Paste still works on any selection ([SEL-032](product/canvas-selection.md), [SEL-044](product/canvas-selection.md)).
+
+FIX-02 — Below 40% zoom every selection mark hid, so a very large shape could not be resized or connected when zoomed out. Marks now follow the item's on-screen size: a node at least 32×32 screen px, and an arrow whose ends are at least 28 screen px apart, keep their marks at any zoom ([SEL-012](product/canvas-selection.md), [SEL-018](product/canvas-selection.md), [ARROW-023](product/canvas-arrows.md)).
+
+FIX-03 — Arming a creation tool or picking in a dock flyout left the selection standing, which read as if the dock would restyle the selected node. Those acts now clear the selection ([CANVAS-048](product/canvas.md)).
+
+FIX-04 — With a creation tool armed, a press on an existing node selected it instead of creating, so no node could be placed inside a large shape used as a border. The press now creates on top; the node underneath is untouched. Frames and containment stay out of the product ([CANVAS-017](product/canvas.md), [CANVAS-049](product/canvas.md)).
+
+FIX-05 — A pasted copy of an answered question arrived with the source's answer, and editing the copy removed the source's section from its document: the build let the copy share the source's identity. The specs already forbade this; the rules now say so explicitly and carry a step-by-step check ([CLIP-010](product/canvas-clipboard.md), [CLIP-014](product/canvas-clipboard.md), [CLIP-033](product/canvas-clipboard.md), [OM-035](product/object-model.md)). Owner to consider a server-side backstop: `save_items` ([ACCT-052](product/account-and-data.md)) refuses a stale group only when its writer differs, so a create that reused an existing id from the same person would overwrite the original row instead of being refused. Refusing a create for an id that already exists — whoever sends it — would catch the bug on the server too, but has to be squared with replaying unconfirmed creates ([ACCT-073](product/account-and-data.md)).
 
 ## Edge cases
 

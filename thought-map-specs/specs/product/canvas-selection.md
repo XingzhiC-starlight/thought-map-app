@@ -6,7 +6,7 @@ How nodes and arrows are selected, moved and resized; the marks a selection show
 
 ## Worked example
 
-Mei drags a marquee across three yellow questions. Each gets a thin dark outline and a white toolbar floats 48px above the group: Fill, Text, Bold, Align, Copy style, Paste, `→ 3 shapes`, and a dark `Compile 3 questions` chip. She clicks Fill: the popover titled `QUESTION FILL — THE FOUR PALETTE COLORS` shows four swatches; she picks Sage and all three turn sage, and the Question tool's dock swatch turns sage too. She clicks one question alone: corner handles, invisible edge strips and four teal connection dots appear. She drags its right edge strip; the width snaps to a neighbor's width and a thin amber tick run appears above both; on release the Question tool remembers the new size.
+Mei drags a marquee across three yellow questions. Each gets a thin dark outline and a white toolbar floats 48px above the group: Fill, Text, Bold, Align, Copy style (dimmed, since three are selected), Paste, `→ 3 shapes`, and a dark `Compile 3 questions` chip. She clicks Fill: the popover titled `QUESTION FILL — THE FOUR PALETTE COLORS` shows four swatches; she picks Sage and all three turn sage, and the Question tool's dock swatch turns sage too. She clicks one question alone: corner handles, invisible edge strips and four teal connection dots appear. She drags its right edge strip; the width snaps to a neighbor's width and a thin amber tick run appears above both; on release the Question tool remembers the new size.
 
 ## Behaviors
 
@@ -14,7 +14,7 @@ Mei drags a marquee across three yellow questions. Each gets a thin dark outline
 
 SEL-001 — Selection acts only while the canvas is editable ([SPLIT-001](split-view.md)). A left press on a node selects it alone (replacing the selection) unless it is already selected, in which case the selection is kept. Shift-press toggles the node in or out of the selection without starting a move. Any node selection clears the edge selection and vice versa.
 
-SEL-002 — A press on a node while a creation tool is armed returns the tool to Select and then behaves as a Select press.
+SEL-002 — A press on a node while a creation tool is armed never selects or moves that node: it creates a new node on top of it ([CANVAS-017](canvas.md)).
 
 SEL-003 — A left press on empty canvas with Select armed clears both selections, closes any toolbar popover, and starts a marquee from the press point. The marquee rect spans press point to pointer. On release, if the rect exceeds 4 canvas units in width or height, every node whose box intersects the rect becomes the selection; otherwise the selection stays empty.
 
@@ -24,7 +24,7 @@ SEL-005 — Esc on the plain canvas clears the tool to Select, clears both selec
 
 SEL-006 — Any pointer-down on the map (ground, node, edge, handle) dismisses the member highlight first ([SPLIT-032](split-view.md)); every route to a selection dismisses it, so a highlight and a selection never coexist.
 
-SEL-007 — Opening a document, changing layout, switching canvas, and undo/redo all clear the selection.
+SEL-007 — Opening a document, changing layout, switching canvas, undo/redo, and arming a creation tool or picking in a dock flyout ([CANVAS-048](canvas.md)) all clear the selection.
 
 ### Moving
 
@@ -38,7 +38,7 @@ SEL-010 — A resting node shows nothing: no handles, no dots, no hover response
 
 SEL-011 — A selected node shows the selection outline, `0 0 0 2px #5E452C`, screen-fixed (2 / zoom canvas units). A multi-node selection shows outlines only.
 
-SEL-012 — The further marks appear only for exactly ONE selected node, with the Select tool armed, no drag in progress, the canvas editable, and zoom ≥ 40%. Every mark dimension is screen-fixed (divided by zoom). The marks: four corner handles ([COMP-030](../design/components.md)), four edge resize strips, four connection dots.
+SEL-012 — The further marks appear only for exactly ONE selected node, with the Select tool armed, no drag in progress, the canvas editable, and the node's on-screen box at least 32 × 32 screen px (`w × zoom ≥ 32` and `h × zoom ≥ 32`), at any zoom (SEL-018). Every mark dimension is screen-fixed (divided by zoom). The marks: four corner handles ([COMP-030](../design/components.md)), four edge resize strips, four connection dots.
 
 SEL-013 — Corner handles sit centered on the bounding-box corners with 14×14 screen-px hit areas stacked above the edge strips; cursors `nwse-resize` for nw/se and `nesw-resize` for ne/sw. Dragging one resizes both axes with the opposite corner fixed.
 
@@ -50,7 +50,8 @@ SEL-016 — Connection dots sit centered 14 screen px outside each edge's midpoi
 
 SEL-017 — Non-rectangular kinds measure every mark from the node's bounding box, not its silhouette; anchors are box constructs, so dots mark the true landing points even where they float off the drawn shape.
 
-SEL-018 — Below 40% zoom every mark hides — handles, strips, dots, and the arrow endpoint handles ([ARROW-023](canvas-arrows.md)); a selected node keeps only its outline, a selected arrow only its halo. Mark state changes are same-frame cuts; nothing animates.
+SEL-018 — Marks follow the item's on-screen size, never the zoom level alone. A single selected node whose on-screen box is under 32 screen px on either axis hides every mark — handles, strips, dots — and keeps only its outline; a single selected arrow whose two bound anchor points are under 28 screen px apart hides its endpoint handles and keeps only its halo ([ARROW-023](canvas-arrows.md)). A node large enough on screen keeps all its marks at every zoom down to the 5% floor, so a large shape can be resized and connected while zoomed far out. The test is re-run whenever the zoom or the item's geometry changes; mark state changes are same-frame cuts; nothing animates.
+*Why:* a 3000-unit shape at 8% is 240 screen px wide — ample room for handles — and a fixed zoom cut-off left no way to resize or connect it without zooming in first.
 
 ### The floating toolbar
 
@@ -80,7 +81,8 @@ SEL-030 — Shape popover (pure shapes): title `SHAPE`, the 12-glyph grid; picki
 
 SEL-031 — Every style application from the bar or a popover is one undo step (the slider follows SEL-025) and folds into the working setups ([CANVAS-010](canvas.md)).
 
-SEL-032 — Copy style copies the reference node's full style into a session-only style clipboard (never persisted, lost on reload) and toasts `Style copied`. Paste renders at 0.4 opacity and does nothing until a style has been copied; afterwards it applies the copied style to every selected shape in full, and to every selected question only `textColor`, `textSize`, `bold`, `align` plus the fill only when the copied fill is one of the four palette colors. One undo step. The style chips never touch the node clipboard of [canvas-clipboard.md](canvas-clipboard.md).
+SEL-032 — Copy style is enabled only when exactly one node is selected: it copies that node's full style into a session-only style clipboard (never persisted, lost on reload) and toasts `Style copied`. With two or more nodes selected it renders disabled (0.4 opacity, [COMP-045](../design/components.md)), does nothing when clicked, shows no toast and leaves the style clipboard as it was. Paste renders at 0.4 opacity and does nothing until a style has been copied; afterwards it works on a selection of any size, applying the copied style to every selected shape in full, and to every selected question only `textColor`, `textSize`, `bold`, `align` plus the fill only when the copied fill is one of the four palette colors. One undo step. The style chips never touch the node clipboard of [canvas-clipboard.md](canvas-clipboard.md).
+*Why:* the nodes of a multi-selection may differ in style, and copying from whichever was selected first is a guess the user cannot see; pasting one known style onto many is the useful direction.
 
 ### Convert and compile
 
@@ -96,7 +98,7 @@ SEL-036 — `Delete` or `⌫` with a node selection: if the selection holds any 
 
 ### Tooltips
 
-SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold — the whole node`; Align `Align text: <left|center|right> — click to cycle`; Shape `Shape`; Copy style `Copy this node’s style`; Paste `Paste the copied style`; `→ Shape` chips `Convert to shape — keeps its look, loses the badge, stops compiling`; `→ Question` chips `Convert to question — snaps to the working color, badge on, compiles`; `Convert ▾` `Convert — mixed selection`; Compile `Compile the selected questions into a document`. Opacity slider `Fill opacity`.
+SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold — the whole node`; Align `Align text: <left|center|right> — click to cycle`; Shape `Shape`; Copy style `Copy this node’s style` (disabled with several selected: `Copy style — select one node`); Paste `Paste the copied style`; `→ Shape` chips `Convert to shape — keeps its look, loses the badge, stops compiling`; `→ Question` chips `Convert to question — snaps to the working color, badge on, compiles`; `Convert ▾` `Convert — mixed selection`; Compile `Compile the selected questions into a document`. Opacity slider `Fill opacity`.
 
 ## Edge cases
 
@@ -107,6 +109,12 @@ SEL-039 — When the selected node is deleted or converted, the bar re-derives f
 SEL-040 — A press on a connection dot or handle never changes the selection.
 
 SEL-041 — If the viewport is narrower than the bar, the bar clamps to the viewport center and may overflow equally on both sides.
+
+SEL-042 — At 8% zoom a selected 3000×2000 shape is 240×160 screen px: it shows four corner handles, four edge strips and four connection dots at their normal screen sizes; dragging an edge strip resizes it, and a press on a dot starts an arrow ([ARROW-001](canvas-arrows.md)). At the same zoom a default 210×88 question is about 17×7 screen px and shows its outline only.
+
+SEL-043 — A node exactly 32 screen px on an axis passes the size test. A long thin node, e.g. 400×20 screen px, fails it and shows its outline only until zoomed in.
+
+SEL-044 — Copy style with several nodes selected: select two questions, one yellow and one sage, and click Copy style — nothing is copied and no toast shows; a style copied earlier from a single node stays on the style clipboard and Paste still applies it to both.
 
 ## Out of scope
 

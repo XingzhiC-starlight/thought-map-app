@@ -66,7 +66,7 @@ ARROW-022 — Deleting a node removes every arrow with that node at either end.
 
 ### Endpoint handles and re-anchoring
 
-ARROW-023 — A single selected arrow with no nodes selected, at zoom ≥ 40%, shows two endpoint handles ([COMP-035](../design/components.md)) on the node borders at its two bound anchors; cursor `grab`, `grabbing` during a drag. Only these two anchors are marked; multi-arrow selections show halos only.
+ARROW-023 — A single selected arrow with no nodes selected, whose two bound anchor points are at least 28 screen px apart (distance × zoom ≥ 28) at any zoom ([SEL-018](canvas-selection.md)), shows two endpoint handles ([COMP-035](../design/components.md)) on the node borders at its two bound anchors; cursor `grab`, `grabbing` during a drag. Only these two anchors are marked; multi-arrow selections show halos only.
 
 ARROW-024 — Dragging a handle rebinds that end. During the drag the arrow's path and head dim to 35% opacity and the halo hides; the stationary end shows a dark handle at its anchor; the preview reuses the creation grammar from the stationary anchor (ARROW-002, ARROW-003).
 

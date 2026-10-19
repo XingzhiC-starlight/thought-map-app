@@ -35,7 +35,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [design/components-collab.md](design/components-collab.md) | Presence strip, initials, remote pointers and outlines, caret bars, the Share dialog's parts | `CCOL-` |
 | [design/components-dialogs.md](design/components-dialogs.md) | Modal shell, sign-in screen, status word, failure sentence, toast, account rows | `CDLG-` |
 | [design/motion-and-copy.md](design/motion-and-copy.md) | Every timing and easing; every user-facing string verbatim | `MOTION-`, `COPY-` |
-| [_extraction-notes.md](_extraction-notes.md) | Spec/code disagreements, NEW decisions for the owner, what was dropped, premise questions | `DIS-`, `NEW-`, `PREM-` |
+| [_extraction-notes.md](_extraction-notes.md) | Spec/code disagreements, NEW decisions for the owner, what was dropped, premise questions, fixes from prototype testing | `DIS-`, `NEW-`, `PREM-`, `FIX-` |
 
 Suggested reading order for a builder: this file → object-model → account-and-data → collaboration → workspace → canvas → canvas-selection → canvas-arrows → documents → documents-editing → split-view → deletion → keyboard → the design files alongside each product file → clipboard and snapping last.
 

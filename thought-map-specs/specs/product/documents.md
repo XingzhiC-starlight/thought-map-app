@@ -66,7 +66,7 @@ DOC-022 — Adding a question appends a new section marker at the document's end
 
 DOC-023 — Section numbering is uniform: every section carries its ordinal `01`, `02`, … in block order, and numbering closes gaps on add, remove and reorder.
 
-DOC-024 — A document that loses its last section still exists, with `0 SECTIONS`; removing a section never deletes a document.
+DOC-024 — A document never has zero sections. The act that removes its last section deletes the document with it — deleting or converting its last questions on the map, or removing its last section on the page, which asks first ([DEL-025](deletion.md), [DEL-022](deletion.md)). Removing any other section never deletes a document.
 
 DOC-025 — Defensive guard: if an add-to-document ever targets a shape node, nothing is added and the toast `Shapes never compile — only question nodes become sections` shows.
 

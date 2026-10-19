@@ -87,7 +87,7 @@ GRAM-027 — Counts follow the N-grammar: `1 question` / `N questions`, `1 canva
 
 GRAM-028 — Names are truncated for display in dialogs, toasts and auto-naming at 52 characters plus `…`; empty names fall back to `Untitled`, `Untitled canvas`, `Untitled folder`, `Untitled document` or `Untitled question` as the context dictates.
 
-GRAM-029 — Dialog bodies are plain sentences in the body face, muted, naming exactly what the act destroys; the em dash ` — ` joins clauses; straight double quotes wrap names (`Delete "Name"?`) and typographic quotes wrap button names inside bodies (`“Keep in documents”`).
+GRAM-029 — Dialog bodies are plain sentences in the body face, muted, naming exactly what the act destroys; the em dash ` — ` joins clauses; straight double quotes wrap names (`Delete "Name"?`) and typographic quotes wrap button names inside bodies (`“Delete everywhere”`).
 
 GRAM-030 — Toasts are one sentence or fragment, no period, often with an em-dash clause; see the catalogue in [motion-and-copy.md](motion-and-copy.md).
 

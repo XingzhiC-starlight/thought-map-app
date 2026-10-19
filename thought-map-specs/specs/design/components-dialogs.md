@@ -6,7 +6,7 @@ Exact styles for the one modal shell every dialog uses, its title, body, note, e
 
 ## Worked example
 
-Over a dimmed canvas a 430px white box with a 1px `#9A7B4F` hairline asks `Delete this question?` in Manrope 800 17px. The body is Lexend Deca 12.5px muted. Two sand-tinted rows list the affected documents with `1 SECTION · WRITTEN` in tiny letterspaced caps. Three buttons sit at the right: `Cancel` and `Keep in documents` white with hairline borders, `Delete everywhere` dark. At the bottom of the screen a dark toast slides up: `Deleted everywhere`.
+Over a dimmed canvas a 430px white box with a 1px `#9A7B4F` hairline asks `Delete this question?` in Manrope 800 17px. The body is Lexend Deca 12.5px muted. Two sand-tinted rows list the affected documents with `1 SECTION · WRITTEN` in tiny letterspaced caps. Two buttons sit at the right: `Cancel` white with a hairline border, `Delete everywhere` dark. At the bottom of the screen a dark toast slides up: `Deleted everywhere`.
 
 ## Behaviors
 

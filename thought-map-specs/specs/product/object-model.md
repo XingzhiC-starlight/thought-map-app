@@ -63,7 +63,7 @@ OM-021 — Membership rule: a document contains at most ONE `h1` block per `node
 
 OM-022 — The canonical answer store is `answers: {[nodeId]: Block[]}` holding `p`/`li` blocks only. An absent key, and an empty array, both mean "unanswered".
 
-OM-023 — `p`/`li` blocks inside `doc.blocks` are document-local. Above the first `h1` they are the document's free blocks (rendered muted). Below the first `h1` they are frozen materializations left by "Keep in documents" ([DEL-015](deletion.md)): ordinary text owned by this document alone, rendered in normal ink, immune to every other question's operations.
+OM-023 — `p`/`li` blocks inside `doc.blocks` are document-local. Above the first `h1` they are the document's free blocks (rendered muted). Below the first `h1` they are frozen materializations left by the retired "Keep in documents" ([DEL-015](deletion.md)), found only in documents saved before it was removed: ordinary text owned by this document alone, rendered in normal ink, immune to every other question's operations. No act creates them any more.
 
 OM-024 — Ownership of a body block is explicit, never positional: a document-local block sitting directly below a section marker is never absorbed into that section's canonical answer.
 
@@ -110,7 +110,7 @@ OM-037 — The minimum node size is 60×36 in canvas units; every path that sets
 
 OM-038 — A fresh canvas is born empty: no nodes, edges, docs, answers or slides; `pan {60, 60}`, `zoom 0.8`, `openDocId null`, `layout 'split'`, `libCollapsed false`, `docLibCollapsed false`, `fitPending false`, `docStates {}`.
 
-OM-039 — A document may have zero sections (every section removed) and still exist, holding only free blocks or nothing; it then shows `0 SECTIONS` in the library.
+OM-039 — A document always has at least one section: the act that removes its last section deletes the document with it ([DEL-025](deletion.md)). Only a document saved before that rule may still hold zero sections ([DEL-028](deletion.md)).
 
 OM-040 — Two documents may hold sections for the same question; they render the same header and the same answer, and either edit updates both.
 

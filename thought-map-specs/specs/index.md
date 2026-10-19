@@ -24,7 +24,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/documents-editing.md](product/documents-editing.md) | Row menus, exact keyboard behavior, markdown triggers, minting, selecting across blocks, the selection bar, bold and highlight, page copy and paste, the page's undo | `EDIT-` |
 | [product/split-view.md](product/split-view.md) | Layout states, the editable map beside the document and the active side, add-to-document (toolbar chip, drag onto the page), the viewer's read-only map, member highlight | `SPLIT-` |
 | [product/presentation.md](product/presentation.md) | The canvas's presentation: slides from a selection, default titles, the presentation view, presenting full screen, PNG and PDF download | `PRES-` |
-| [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, document/canvas/folder deletion | `DEL-` |
+| [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, emptied documents deleted with their last section, document/canvas/folder deletion | `DEL-` |
 | [product/keyboard.md](product/keyboard.md) | Every key, the complete Esc ladder, where shortcuts are inert | `KEY-` |
 | [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, schema proposal | `ACCT-` |
 | [product/collaboration.md](product/collaboration.md) | Roles, the Share dialog, invites and joining, leaving and losing access, presence (strip, pointers, selections, caret bars), how remote changes land | `COLLAB-` |
@@ -54,7 +54,7 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Document** — a compiled page: free blocks and section markers in order.
 - **Section** — a question's presence in a document: its **marker** (an `h1` block holding only the question's id) rendered as the question's text (the **header**) followed by its canonical answer.
 - **Canonical answer** — the single body of paragraphs and list items a question owns, rendered in every document it is in.
-- **Document-local block** — a paragraph or list item owned by a document itself: a **free block** above the first section, or a frozen copy left by "Keep in documents" below it.
+- **Document-local block** — a paragraph or list item owned by a document itself: a **free block** above the first section, or, in documents saved before NEW-59, a frozen copy left by the retired "Keep in documents" below it.
 - **Membership** — a question's presence in a document; at most one section per question per document.
 - **Compile** — turn the selected questions into a new document in reading order.
 - **Mint** — create a question node from inside a document (`+ → Question` or `# `).
@@ -74,8 +74,8 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Default title** — a slide's title while none is typed: its first question in reading order.
 - **Presentation view** — the surface that replaces the canvas shell to sort, retitle, present and download slides.
 - **Stacking order** — which node draws on top of which; changed by creation, paste, Bring to front and Send to back.
-- **End-of-question dialog** — the one dialog for deleting a question or converting it to a shape, with the "Keep in documents" choice.
-- **Keep in documents** — leave each section behind as plain, independent text when a question ends.
+- **End-of-question dialog** — the one dialog for deleting a question or converting it to a shape; it names every section, answer and emptied document the act destroys.
+- **Emptied document** — a document whose last section an act removes; it is deleted with that section ([DEL-025](product/deletion.md)).
 - **Transient amber** — `#A97415`, used only for marks that live inside a gesture.
 - **Screen-fixed** — a mark whose size is specified in screen pixels and divided by the zoom when drawn in the canvas.
 - **Hairline** — the 1px `#9A7B4F` border of floating panels.
@@ -102,7 +102,7 @@ INV-004 — Badge = type, fill = the user's: the system draws the badge and atta
 
 INV-005 — A canvas is sealed: nothing crosses a canvas boundary and no surface aggregates across canvases ([OM-028](product/object-model.md)).
 
-INV-006 — Ending a question's question-ness — deletion from either side, or question → shape conversion — is one act family behind one dialog that owns the keep/destroy choice over the written material; no answer ever rides latently on a shape ([DEL-010](product/deletion.md), [DEL-030](product/deletion.md)).
+INV-006 — Ending a question's question-ness — deletion from either side, or question → shape conversion — is one act family behind one dialog that names what it destroys; a question's sections and answer never outlive it, a document never outlives its last section, and no answer ever rides latently on a shape ([DEL-010](product/deletion.md), [DEL-030](product/deletion.md)).
 
 INV-007 — The map beside an open document is the same editable map as anywhere; its document-affecting actions are Add to document and Remove from this document, each with entry points that never diverge in effect. A viewer's map is the same renderer with editing disabled ([SPLIT-007](product/split-view.md), [SPLIT-014](product/split-view.md), [SPLIT-028](product/split-view.md)).
 

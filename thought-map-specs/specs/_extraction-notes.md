@@ -1,0 +1,187 @@
+# Extraction notes
+
+## Purpose
+
+What the owner must triage before or while the new build starts: where the prototype's ratified documentation and its code disagreed (the specs state the documentation's behavior); every decision the online-only, account-required architecture forced that the prototype never made (NEW, for approval or change); what was dropped and why; and places where the brief itself looked mis-framed. Nothing here is a rule the build follows; the specs are. IDs: `DIS-`, `NEW-`, `PREM-`, `DROP-`, `DETAIL-`.
+
+## Worked example
+
+The documentation says one Esc press with a block menu open and a document in full-map layout closes the menu and nothing else; the code closes the menu AND steps the layout back to split in the same press. The spec ([KEY-010](product/keyboard.md)) states the documentation's rung-by-rung ladder, and DIS-01 below records that the code did otherwise so the owner can decide whether the documentation or the code was right.
+
+## Behaviors
+
+### Documentation / code disagreements
+
+DIS-01 — Esc ladder. Documentation: an open popover or menu is dismissed by its own Esc press before any layout step. Code: with a document open only the add popover gets its own rung; a floating-toolbar popover, block menu, library menu, MAP SETTINGS or flyout closes together with the layout step or browse in one press, and MAP SETTINGS is never closed by Esc at all (only by an outside mousedown). Spec: the documentation ([KEY-010](product/keyboard.md), [CANVAS-036](product/canvas.md)).
+
+DIS-02 — Shape → question conversion. Documentation lists the fields that snap to question form (kind, fill, border, opacity) and says the node keeps its text, position, arrows and size. Code additionally resets the text color to `#2D2D2D`. Spec: the documentation — text color kept ([SEL-034](product/canvas-selection.md)).
+
+DIS-03 — Backspace on an empty document-local paragraph. Documentation: "the document's own local layer never empties itself to zero". Code: removes it whenever the document has any other block, section markers included, so the last free block above sections can be removed. Spec: the documentation — the last document-local paragraph or list item is never removed ([EDIT-022](product/documents-editing.md)).
+
+DIS-04 — Fitting the map on open. Documentation: "Opening fits the map view to the document's member nodes." Code: fits only when the document opens into split layout (not when it reopens into full-document layout, where the map is hidden), and never on canvas re-entry. Spec: the code's reading, because fitting a hidden map has no observable effect and re-entry is governed by the "restore exactly" rule ([DOC-030](product/documents.md)). Owner to confirm.
+
+DIS-05 — Marquee threshold. Documentation: a marquee selects every node intersecting the rect. Code: a rect of 4 canvas units or less on both axes selects nothing (the press is a click that deselects). Spec: the code ([SEL-003](product/canvas-selection.md)) — a documented ambiguity rather than a conflict.
+
+DIS-06 — Deferred open. Documentation describes the 230ms delay for folders only. Code applies it to canvases as well (the double-click rename needs it on both). Spec: the code ([WS-015](product/workspace.md)).
+
+DIS-07 — Paste cascade. Documentation: repeated pastes "at the same point" cascade. Code: within 8 canvas units on both axes of the previous paste point. Spec: the code ([CLIP-009](product/canvas-clipboard.md)).
+
+DIS-08 — Convert chip for several shapes. Documentation names `→ Question`; code pluralizes to `→ N questions`. Spec: the code ([SEL-033](product/canvas-selection.md)), since the question-side chip is documented as pluralizing.
+
+DIS-09 — Header Enter with Shift. Documentation is silent; code treats Shift+Enter in a header as Enter (headers hold one string). Spec: the code ([EDIT-012](product/documents-editing.md)).
+
+DIS-10 — Mark scaling. Documentation specifies the arrow-target outline and mint flash as 2px/4px without saying screen-fixed; the code draws them in canvas units (they scale with zoom) while the selection and member outlines are screen-fixed. Spec: as built ([COMP-038](design/components.md)), flagged because the marks doctrine elsewhere says screen-fixed.
+
+### NEW decisions (online-only, account-required)
+
+NEW-01 — Signed-out state is a sign-in SCREEN: the bare sand frame, a brand header (compass, title, tagline) and the dialog shell without a scrim; nothing of the app renders ([ACCT-001](product/account-and-data.md), [CDLG-020](design/components-dialogs.md)). The prototype's sign-in was a dialog over a working signed-out app.
+
+NEW-02 — Sign-in body copy rewritten: `Your canvases live in your account and open on every device signed into it.` The prototype's second sentence promised signed-out use and is gone ([ACCT-002](product/account-and-data.md)).
+
+NEW-03 — The sign-in screen has no `Cancel`; the sent state's `Done` becomes `Back` (there is nothing to close into) ([ACCT-003](product/account-and-data.md)).
+
+NEW-04 — Loading state: the bare sand frame with nothing on it, no spinner, no copy, for as long as the load takes ([ACCT-020](product/account-and-data.md)). Alternative the owner may prefer: a muted sentence after ~1.5s.
+
+NEW-05 — Load failure: one sentence, `Thought Map couldn't reach your canvases. Reload to try again.`, in the prototype's boot-failure grammar; nothing written; cause on the console ([ACCT-021](product/account-and-data.md)).
+
+NEW-06 — Save model: 350ms debounce (the prototype's local-save debounce), per-record unconditional upsert, writes serialized per record with one follow-up, two independently written column groups per canvas (content, view) ([ACCT-010](product/account-and-data.md) to [ACCT-013](product/account-and-data.md)). Superseded by NEW-28: the save unit is now the item's field group, not the canvas record.
+
+NEW-07 — The status word is repurposed from sync status to SAVE status with three states `● SAVED` / `○ SAVING` / `○ OFFLINE`, in the same three places; the document header's previously static `● SAVED` label becomes this live word, so the title row carries one word, not two ([ACCT-040](product/account-and-data.md)).
+
+NEW-08 — A failed save shows `○ OFFLINE`, retries silently with backoff 2→60s, lets editing continue, never toasts, and retries at once on the browser's `online` event ([ACCT-041](product/account-and-data.md)).
+
+NEW-09 — On page hide the app moves the debounce window into the pending store and attempts a best-effort final save. The browser's native leave-page confirmation is armed only while a change is not yet in the pending store: in practice the 350ms debounce window, or every pending change when the store is unavailable ([ACCT-042](product/account-and-data.md)). This is the one place a native browser prompt appears. Revised after NEW-27: before it, the prompt was armed whenever any save was pending or failed.
+
+NEW-10 — Session expiry or refusal returns the app to the sign-in screen and keeps the pending store; signing in again as the same user replays the unsaved changes. The note is one of three: `Your session expired. Sign in again to save your recent changes.` (changes held), `Your session expired — anything not yet saved was lost.` (the store was unavailable), `Your session expired.` (nothing pending) ([ACCT-043](product/account-and-data.md), [ACCT-073](product/account-and-data.md)). Revised after NEW-27: before it, unsaved edits were always lost because both sign-in methods navigate away.
+
+NEW-11 — View posture and preferences live in the account and follow the user across devices: pan, zoom, open document, layout, library collapse, per-document states, last-opened canvas, workspace location, view mode, outline width, settings, working choices and setups ([ACCT-026](product/account-and-data.md), [OM-027](product/object-model.md), [OM-032](product/object-model.md)). The prototype kept all of these device-local; with no browser storage allowed they had to move or be lost on every reload. The owner has since allowed browser storage for uses other than the main store (NEW-27), which reopens PREM-04.
+
+NEW-12 — Account rows: the email over `Sign out`, then a hairline and `Delete account…`; the workspace header `⋮` tooltip becomes `Account` (was `Export or import`) ([ACCT-030](product/account-and-data.md)).
+
+NEW-13 — Sign out with unsaved or failed saves asks first: `Sign out?` / `Some changes haven't been saved yet. Signing out now loses them.` / `Cancel · Sign out anyway` ([ACCT-031](product/account-and-data.md)). Confirming also empties the pending store (NEW-27), so the warning stays true.
+
+NEW-14 — Account deletion: `Delete account…` → dialog with world-wide counts → the server deletes every record and the account → sign-in screen with toast `Account deleted`; failure keeps the dialog with a note ([ACCT-032](product/account-and-data.md)). Assumption: "data deletion" means deleting the account with all its data; a data-only variant (keep the account, destroy the canvases) is the same dialog without removing the user, if wanted.
+
+NEW-15 — Storage schema proposal: three tables (folders, canvases with `content` and `view` jsonb, preferences) with composite `(user_id, id)` keys, owner-only RLS, anon revoked, and one privileged `delete_account()` function ([ACCT-050](product/account-and-data.md) to [ACCT-055](product/account-and-data.md)). Marked PROPOSAL. Superseded by NEW-36: seven tables with membership-based RLS.
+
+NEW-16 — No background fetching: another device sees a change on reload only; two devices editing the same canvas overwrite each other per save ([ACCT-014](product/account-and-data.md)). **Superseded** by the collaboration redesign (NEW-28 to NEW-31): saved changes reach everyone in the canvas live, and nothing is overwritten per canvas.
+
+NEW-17 — Lenient load: a canvas naming a missing folder shows at the root (the FK uses `on delete set null`); missing fields default; a record whose content is not an object fails the load with the sentence ([ACCT-024](product/account-and-data.md), [ACCT-025](product/account-and-data.md), [ACCT-063](product/account-and-data.md)). The prototype's strictness rule (refuse on wrong-typed content) is dropped with its migrations.
+
+NEW-18 — Browser storage keeps the authentication library's session token and the pending store of unconfirmed changes (NEW-27), and nothing else; the browser never holds a copy of the world ([ACCT-007](product/account-and-data.md)). Revised after NEW-27: before it, the token was the only thing kept.
+
+NEW-19 — First sign-in to an empty account lands on the empty workspace page; there is no adoption question because there is no local world to adopt ([ACCT-022](product/account-and-data.md)).
+
+NEW-20 — Auth redirects return to the app's own URL. The prototype's URL topology (`/app/`, `/` for a marketing page, `/s/:slug`) is a deployment concern and is not specified.
+
+NEW-21 — Multi-tab in one browser: both tabs save, latest wins, no coordination ([ACCT-044](product/account-and-data.md)). **Superseded**: two tabs are two writers, each live and version-guarded against the other ([ACCT-044](product/account-and-data.md)).
+
+NEW-22 — Deleting a record that was never saved is a no-op; deletes are retried like saves ([ACCT-013](product/account-and-data.md), [ACCT-062](product/account-and-data.md)).
+
+NEW-23 — Sign out is this browser only (the prototype's local-scope sign-out), now stated as a rule ([ACCT-031](product/account-and-data.md)).
+
+NEW-24 — Pasted payloads keep only the missing-field defaults of the prototype's sanitizer; the legacy palette (`#FDF3A8` → `#F7D774`, …) and shape-name (`rect`, `ellipse`, `pill`) maps are dropped with the migrations ([CLIP-011](product/canvas-clipboard.md)).
+
+NEW-25 — A folder created through `New folder` gets a real `createdAt`; the prototype wrote 0 because only its legacy ordering read it ([WSO-019](product/workspace-organize.md)).
+
+NEW-26 — Undo stacks stay in memory and are lost on reload, exactly as in the prototype; stated because nothing else survives a reload either ([CANVAS-041](product/canvas.md)).
+
+NEW-27 — The pending store, added at the owner's direction: browser storage may hold the changes the account has not yet confirmed, but never serves as the main store. An IndexedDB holding area keeps, per record and column group, the latest state the account has not confirmed. It is written at each save's debounce tick and cleared when the account confirms the write. After every successful load it is laid over the loaded world and saved, so changes survive offline reloads, closed tabs and session expiry ([ACCT-070](product/account-and-data.md) to [ACCT-076](product/account-and-data.md)). Decisions inside it the owner should confirm: **(a) answered** by the version guard (NEW-29): a replayed change no longer beats a newer save from elsewhere; it is refused and counted in the discarded-edits toast ([ACCT-073](product/account-and-data.md)). (b)–(d) still stand for the owner.
+- (a) A replayed change beats a newer save made on another device meanwhile, since the replay is the latest save (ACCT-073). The alternative is PREM-03's `updated_at` check applied to the replay: drop or ask when the account's copy is newer. This matters most for a laptop that sat offline for days.
+- (b) Sign out, account deletion and a different account signing in all empty the store (ACCT-074), so `Sign out anyway` still loses changes and a shared computer keeps nothing of the previous user's. The alternative is to keep each user's entries until that user signs in again, which loses nothing but leaves content behind on shared machines.
+- (c) A change to a canvas that another device deleted is dropped; the deletion stands (ACCT-073).
+- (d) The app still cannot open offline: a reload without a network shows the load failure and keeps the store for later (ACCT-064).
+
+### NEW decisions (multi-person collaboration)
+
+The owner asked for the canvas to be redesigned for multi-person collaboration and editing, and chose: live (no reload), per-block last-save-wins for concurrent typing (no character-level merge), email invites with Editor and Viewer roles, and full presence including live pointers. Everything below follows from that; each is open to change.
+
+NEW-28 — The save unit is the item's field group ([ACCT-010](product/account-and-data.md) to [ACCT-012](product/account-and-data.md)): nodes, arrows, documents and blocks are one row each, and e.g. a node's text, box, style, type and stacking order save independently. Different groups of one item never overwrite each other.
+
+NEW-29 — The version guard ([ACCT-014](product/account-and-data.md), [ACCT-016](product/account-and-data.md), [ACCT-017](product/account-and-data.md)): PREM-03's cheap guard, generalized per field group. A write names the version it was based on; the server refuses it when another writer has saved that group since. Online it bites only in sub-second races; offline edits to groups someone else changed are discarded, with one toast `N offline edits discarded — someone changed those first`. A refused group whose field is still focused is re-sent and wins.
+
+NEW-30 — Order by position keys, not array index ([OM-041](product/object-model.md)), so concurrent inserts into one document or answer both survive. Ids from ≥122 random bits ([OM-035](product/object-model.md)).
+
+NEW-31 — Live delivery ([ACCT-018](product/account-and-data.md), [ACCT-055](product/account-and-data.md)) and the remote-change rules ([COLLAB-050](product/collaboration.md) to [COLLAB-056](product/collaboration.md)): never interrupt a gesture or the focused field (held until release or blur), dialogs freeze their counts, scroll anchored, deletion of what you are using ends it with a toast naming who. These reprise parts of the prototype's dropped remote-apply rules (DROP-05).
+
+NEW-32 — Undo becomes per-person and per-group ([CANVAS-038](product/canvas.md), [CANVAS-040](product/canvas.md)): it reverts only your own steps, skips groups someone else has saved since, and keeps an item someone else edited when you undo its creation. Remote changes neither enter nor clear the stacks. The prototype's snapshot undo would have erased collaborators' work.
+
+NEW-33 — Roles ([COLLAB-001](product/collaboration.md) to [COLLAB-005](product/collaboration.md)): one owner (creator, for life), editors who may do everything but share and delete the canvas, viewers who get the read-only map in every layout and text-only documents, with `○ VIEW ONLY` in place of the status word. Editors can destroy content for everyone through the ordinary dialogs, which do not name the other people (COLLAB-064).
+
+NEW-34 — Sharing ([COLLAB-010](product/collaboration.md) to [COLLAB-020](product/collaboration.md)): one Share dialog from the presence strip and the owner's tile menu; invites by email with no acceptance step (an existing account joins at once, others on first sign-in with that verified email); the joined canvas lands in the root's first slot with a toast; role changes and removals apply live, unconfirmed. Members leave through a dialog; the owner cannot leave. Placement, folders, posture and preferences stay per person ([OM-027](product/object-model.md)), so each member files a shared canvas in their own folders.
+
+NEW-35 — Presence ([COLLAB-030](product/collaboration.md) to [COLLAB-045](product/collaboration.md), [components-collab.md](design/components-collab.md)): the strip of initials plus `Share` at the top right; live pointers with name tags (≤20 updates a second, 80ms ease); remote selection outlines 3px outside the node; editing tags; live move/resize previews; caret bars in the document gutter and initials on library rows. Names come from Google's full name or the email's local part. Six reserved collaborator inks ([GRAM-033](design/grammar.md)) amend the grammar's "one persistent emphasis" rule ([GRAM-017](design/grammar.md)).
+
+NEW-36 — Schema proposal ([ACCT-050](product/account-and-data.md) to [ACCT-056](product/account-and-data.md)): `canvases`, `members` (role, ink and the member's placement and posture), `invites`, one `items` table with per-group versions and writers, plus `folders` and `preferences`; two partial unique indexes enforce one section per question per document and one arrow per pair across people; one `save_items` function applies the guard in one transaction per act; five privileged functions handle invites, roles, removal, claiming and account deletion. Marked PROPOSAL.
+
+NEW-37 — Loading becomes two-level ([ACCT-020](product/account-and-data.md), [ACCT-027](product/account-and-data.md), [ACCT-028](product/account-and-data.md)): boot loads the workspace layer; a canvas's content loads on entry, with its own failure sentence `Thought Map couldn't reach this canvas. Reload to try again.`. Question counts refresh when the Canvases page shows.
+
+NEW-38 — Account deletion destroys the canvases the user owns for everyone in them and leaves the ones shared with them; the dialog says so with two extra sentences ([ACCT-032](product/account-and-data.md)). Deleting a shared canvas adds ` It is also destroyed for the N people it is shared with.` ([DEL-041](product/deletion.md)).
+
+### Dropped, and why
+
+DROP-01 — Local-first storage: IndexedDB primary, the localStorage mirror, the `seq` envelope, the load rule, the pagehide flush, `storage.persist()`. Replaced by the account as the only store. NEW-27 brings back a narrower piece: an IndexedDB holding area for unconfirmed changes only, never a copy of the world.
+
+DROP-02 — The PWA: manifest, service worker, precache, offline shell, install surfaces, icons. Online only.
+
+DROP-03 — Export and import: the file format, the `Import "file"?` dialog, both affordances, the `Imported — N canvases` and `Couldn't import — not a Thought Map file` toasts. Owner's instruction; see PREM-01.
+
+DROP-04 — Legacy migrations: v7 adoption into "Untitled canvas", v8 recency `ord` seeding, the canonical-answer lift, palette and shape-name maps, the strictness rule and its `CorruptWorldError` paths, the boot-failure sentence `Thought Map couldn't use its storage…`, "first run writes nothing". No old data exists in the new store.
+
+DROP-05 — The sync engine: hybrid logical clocks, device ids, outbox and shadow, per-item last-writer-wins, tombstones, the merge table, pull paging, the adoption choice `Keep which canvases?` with `Keep the account's` / `Keep this device's`, the `Synced — N canvases from/to your account` toasts, the `○ SYNCING` / `○ SYNC PAUSED` states, the remote-apply rules (never interrupt a gesture, reset undo on remote change), the `thought-map-sync` record. Replaced by latest-save-wins. Partly reversed by the collaboration redesign: per-item saving, live delivery and remote-apply rules return in a smaller form (server versions instead of hybrid clocks, no outbox or shadow beyond the pending store, no merge table, no adoption choice).
+
+DROP-06 — The "build with no backend" mode: every account surface always renders.
+
+DROP-07 — The design-system package and its Claude Design sync; the design files here are the only design artifact.
+
+DROP-08 — Every process, test and tooling rule: change specs, blind tests, push gates, integration runs, the `data-screen-label` coverage test, env files. The new team picks its own.
+
+DROP-09 — The `fresh` flag on section markers (set by minting, read by nothing).
+
+### Premise questions
+
+PREM-01 — Dropping export/import while adopting latest-save-wins leaves the user with no recovery from an overwrite, a lost save, or a mistaken account deletion. The prototype's adoption copy even said "Export first if you want both". A one-click JSON export is cheap and would be the only backup path; consider keeping export alone.
+
+PREM-02 — "Latest save wins" per canvas record makes the prototype's per-item guarantees impossible: two devices editing DIFFERENT answers in one canvas no longer both survive; the later saver replaces the whole canvas. The specs state this honestly ([ACCT-014](product/account-and-data.md)); the owner should confirm it is the intended contract, since the per-canvas record is what keeps the schema simple. **Resolved**: the owner chose multi-person collaboration; per-canvas latest-save-wins is replaced by per-group saves (NEW-28).
+
+PREM-03 — "Another device sees it on reload" means a device left open overwrites newer edits on its next save without knowing. A cheap mitigation outside this brief: send the record's `updated_at` with each write and refuse the write when the server's is newer, then offer a reload. Not specified; raised for the owner. **Resolved**: specified as the version guard (NEW-29), and the open-device case is also covered by live delivery (NEW-31).
+
+PREM-04 — "No localStorage for user data" forced the view posture into the account (NEW-11). If the owner considers pan/zoom/open-document "device posture, not user data", a sessionStorage/localStorage posture cache would restore the prototype's per-device behavior and halve the save traffic.
+
+PREM-05 — Account deletion needs one privileged server function (NEW-15); "Supabase is the only store" is compatible with this, but it is server code and must be written and deployed.
+
+PREM-06 — Dropping the boot-failure rules created gaps the brief asked to fill (NEW-04, NEW-05, NEW-10); none is a mis-framing, but they are judgment calls in copy and shape.
+
+PREM-07 — The Miro clipboard import ([CLIP-016](product/canvas-clipboard.md) to [CLIP-024](product/canvas-clipboard.md)) is a large surface bound to an undocumented third-party format. It was kept because the brief did not drop it; it is the most fragile feature in the set.
+
+PREM-08 — The requested file split puts dimensions and behavior for the same control in two files (product vs design). Each rule still lives once; the pair cite each other by ID. If the owner would rather read a control in one place, the design files could be folded in — but the files would pass the ~300-line limit.
+
+PREM-09 — Collaboration needs server code beyond `delete_account()`: `save_items` (the guard), four sharing functions, and an email sender for invitations, which Supabase's built-in auth emails cannot customize. "Supabase is the only store" still holds; "almost no server code" no longer does.
+
+PREM-10 — Ownership is for life and cannot be transferred (COLLAB-060), so an owner deleting their account destroys shared canvases for everyone in them (NEW-38). A transfer step, or handing ownership to the longest-standing editor on deletion, would avoid that.
+
+PREM-11 — Editors can delete questions, documents and answers for everyone with no extra warning (NEW-33), and there is no version history to recover from. Consider restricting destructive acts to the owner, naming the affected people in the dialogs, or reopening PREM-01's export as the backup path.
+
+PREM-12 — Per-block last-save-wins loses a block's text when two people type in the same block at the same moment (COLLAB-063). The caret bars make this visible but do not prevent it. If it bites in practice, a character-level merge for block and node text alone (ACCT-056) is the upgrade path, and leaves everything else unchanged.
+
+### Details from the code worth a look
+
+DETAIL-01 — The library row meta reads `N SECTIONS` for every N, so a one-section document shows `1 SECTIONS`. Neither the documentation nor the code singularizes; specified as is ([DOC-002](product/documents.md)); likely a copy bug to fix.
+
+DETAIL-02 — The `Paste` style chip renders disabled but remains clickable as a no-op until a style is copied ([SEL-032](product/canvas-selection.md)).
+
+DETAIL-03 — Inserting a shape on an arrow anchors the two new arrows at the shape's sides nearest the ORIGINAL endpoints, not nearest the other nodes ([ARROW-020](product/canvas-arrows.md)).
+
+DETAIL-04 — The floating toolbar's horizontal clamp uses an estimated bar width ([COMP-080](design/components.md)); a different estimate changes only the clamp, never the 48px clearance.
+
+DETAIL-05 — The compile reading order uses `round(y/140)`, so questions straddling a band boundary can order unexpectedly; this is the ratified rule, recorded for awareness ([DOC-011](product/documents.md)).
+
+DETAIL-06 — The outline's free-block rows label an empty free block `Free block`; nothing in the documentation names this string ([DOC-053](product/documents.md)).
+
+## Edge cases
+
+Counts in the final report were computed by scanning the ID pattern `^[A-Z]+-[0-9]{3} —` across the files.
+
+## Out of scope
+
+Fixing any of the above: the owner triages, the specs change only after that.

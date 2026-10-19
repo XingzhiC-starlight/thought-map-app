@@ -1,0 +1,83 @@
+# Keyboard
+
+## Purpose
+
+Every keyboard behavior in one place: which keys do what, where they are inert, and the complete Esc ladder across the workspace page, the canvas, the document and dialogs. Other files refer to these IDs rather than restating keys. IDs: `KEY-`.
+
+## Worked example
+
+Mei has "Retrieval notes" open in split layout with a Fill popover open on the full-map side. She presses Esc: the popover closes. Esc again: the layout steps to split. Esc again: the document closes and the library expands. Esc once more on the plain canvas: the selection clears. On the workspace page, inside a folder with a tile menu open, Esc closes the menu, then Esc steps back to the root, then Esc does nothing at all.
+
+## Behaviors
+
+### Where shortcuts apply
+
+KEY-001 — Every shortcut below is inert while a text field or textarea has focus (node editor, header, body block, title, rename inputs, the email field); the field handles its own keys. The one exception is KEY-002.
+
+KEY-002 — While a dialog is open, Esc dismisses it (with the dialog's cancel semantics, [DEL-001](deletion.md)) even from a focused field, and every other shortcut is inert. With a menu open inside the dialog (the Share dialog's role menu), Esc closes that menu first ([COLLAB-066](collaboration.md)).
+
+KEY-003 — Mutating shortcuts (tools, undo, redo, select all, delete, paste) act only while the canvas is editable ([SPLIT-001](split-view.md)); they are consumed without effect while the map is read-only, except that the tool keys and `⌘A` are simply ignored there. For a viewer ([COLLAB-003](collaboration.md)) the canvas is never editable, so the same holds in every layout; `[`, `]`, Esc and the wheel still work.
+
+### The Esc ladder
+
+KEY-010 — Inside a canvas, one Esc press does exactly the first applicable rung and nothing more: (1) an open dialog closes (KEY-002); (2) an open add popover closes ([SPLIT-018](split-view.md)); (3) an open floating-toolbar popover, block insert or action menu, library menu, MAP SETTINGS popover, or dock flyout closes; (4) with a document open in full-document or full-map layout, the layout returns to split; (5) with a document open in split layout, the document closes and the library expands (browse); (6) with no document open, the tool returns to Select and the node and arrow selections clear. The ladder never exits the canvas.
+
+KEY-011 — On the workspace page, Esc: (1) closes the account menu; else (2) closes an open tile menu; else (3) cancels an in-place rename (reverting); else (4) steps a folder view back to the root; at the root it is unbound. Every other shortcut is inert on the workspace page.
+
+KEY-012 — Esc while a creation tool is armed and nothing else is open returns the tool to Select and closes the flyout (rung 6).
+
+### Tools and canvas
+
+KEY-013 — `V`, `Q`, `S`, `T` (no modifier) arm Select, Question, Shape, Text with their current working choices and close any flyout, never opening one ([CANVAS-004](canvas.md)).
+
+KEY-014 — `⌘Z` undoes and `⇧⌘Z` redoes (`Ctrl` on non-Mac keyboards is accepted wherever `⌘` is written); both are consumed and inert while read-only ([CANVAS-038](canvas.md)).
+
+KEY-015 — `⌘A` selects all nodes ([SEL-004](canvas-selection.md)).
+
+KEY-016 — `⌘C` copies the selected nodes and the arrows between them; `⌘V` pastes ([canvas-clipboard.md](canvas-clipboard.md)).
+
+KEY-017 — `Delete` and `⌫`: with arrows selected, delete them silently; with nodes selected, request deletion ([SEL-036](canvas-selection.md)); with nothing selected, a consumed no-op.
+
+KEY-018 — Holding `⌘` or `Ctrl` during a move or resize drag bypasses snapping while held ([SNAP-001](canvas-snapping.md)).
+
+KEY-019 — Shift-click toggles a node or arrow in its selection ([SEL-001](canvas-selection.md), [ARROW-011](canvas-arrows.md)). Middle-button drag pans; `⌘`/`Ctrl` + wheel zooms ([CANVAS-028](canvas.md)).
+
+### Document
+
+KEY-020 — With a document open and no field focused, `[` steps the layout one state toward full document and `]` one state toward full map (doc ↔ split ↔ map); at either end the key is consumed with no effect ([SPLIT-002](split-view.md)).
+
+KEY-021 — In the node editor: Enter commits, Shift+Enter inserts a newline, Esc commits ([CANVAS-025](canvas.md)).
+
+KEY-022 — On the page: Enter, Shift+Enter, Backspace, Tab and Shift+Tab follow [EDIT-012](documents-editing.md) through [EDIT-024](documents-editing.md); `# `, `- `, `1. ` at the start of a paragraph convert it ([EDIT-008](documents-editing.md)).
+
+### Workspace and dialogs
+
+KEY-023 — In an in-place rename on the workspace page, Enter commits and Esc cancels ([WS-021](workspace.md)); in a library rename, Enter commits ([DOC-004](documents.md)).
+
+KEY-024 — In the sign-in screen's email field, Enter sends the link when the field holds an `@` ([ACCT-002](account-and-data.md)).
+
+### Summary table
+
+| Keys | Action |
+|---|---|
+| `V` / `Q` / `S` / `T` | Arm tool with its working choice; no flyout |
+| `⌘Z` / `⇧⌘Z` | Undo / redo (canvas only; inert read-only) |
+| `⌘A` | Select all nodes |
+| `⌘C` / `⌘V` | Copy selected nodes (+ arrows between them) / paste |
+| `Delete` / `⌫` | Delete selected arrows silently, or request node deletion |
+| `⌘` / `Ctrl` held mid-drag | Bypass snapping |
+| `[` / `]` | Step layout: full document ← split → full map |
+| `Esc` | The ladder of KEY-010 / KEY-011 |
+| `Enter` / `⇧Enter` | Commit / newline in the node editor; split or continue blocks on the page; commit a rename; send the sign-in link |
+| `Tab` / `⇧Tab` | List depth in / out (0–3) |
+| `# ` `- ` `1. ` | Markdown conversion at the start of a paragraph |
+
+## Edge cases
+
+KEY-025 — A letter key pressed with `⌘` held (other than Z, A, C, V) is ignored, never treated as a tool key.
+
+KEY-026 — Esc during a live drag (move, marquee, arrow, chip) does not cancel the drag; drags end on release only.
+
+## Out of scope
+
+Platform text-editing shortcuts inside fields (the browser's own).

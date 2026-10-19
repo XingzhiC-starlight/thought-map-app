@@ -1,0 +1,93 @@
+# Components: library and document pane
+
+## Purpose
+
+Exact styles for the library sidebar and rail, the document pane and its title row, the outline rail, block rows with their hover controls and menus, the insertion line, and the layout control. Behavior is in [documents.md](../product/documents.md), [documents-editing.md](../product/documents-editing.md) and [split-view.md](../product/split-view.md). IDs: `CDOC-`.
+
+## Worked example
+
+The open document "Retrieval notes" sits in a white pane 46% of the shell wide, bordered right by a 1px `#EEE6D7` line. Its title is a borderless Manrope 800 21px input; beside it the green `● SAVED`. The outline rail at the left is 172px wide, each row `01  Can a memory be edited…` in Lexend Deca 10.5px. In the page, the header "Can a memory be edited after the fact?" renders in Manrope 800 19px with `01` in Lexend Exa 9px `#BFA37A` in a 40px gutter; the paragraph below it is Libre Baskerville 13.5px/1.75 `#3F3020`, and a bullet `•` sits right-aligned in a 16px marker column before the next line.
+
+## Behaviors
+
+### Library sidebar
+
+CDOC-001 — Sidebar container: width 230 (`flex: 0 0 230px`), background `--primary-100 #F6F1E7`, `border-right: 1px solid #EEE6D7`, a column with 6px gaps, padding 20px 14px, `box-sizing: border-box`.
+
+CDOC-002 — Header row: flex, centered, 7px gap, padding 0 6px: the compass (sidebar variant, [COMP-060](components.md)); the title "Thought Map" in the heading face 800 19px `#3F3020`, letter-spacing −0.01em, `flex: 1`, cursor pointer; the collapse chevron `⟨` in a 20×20 box, `#9A7B4F`, 12px, hover ink `#3F3020`.
+
+CDOC-003 — Canvas-name line: flex, baseline-aligned, 8px gap, padding 0 6px, margin-bottom 14: the canvas name in the body face 11px muted, line-height 1.5, `flex: 1`, single line, ellipsis; then the status word ([CDLG-030](components-dialogs.md)) `flex: 0 0 auto`, when it renders.
+
+CDOC-004 — Eyebrow `LIBRARY`: label face 9px, letter-spacing 0.14em, `#9A7B4F`, padding 0 6px, margin-bottom 2.
+
+CDOC-005 — Row list: a column with 5px gaps, `overflow-y: auto`, `flex: 1`, padding 2. A row: padding 10px 12px, cursor pointer, relative; active: background `#FFFFFF`, `border: 1px solid #EEE6D7`; inactive: transparent with a 1px transparent border. Inside: a flex row (align start, 8px gap) with the name (heading face 700 12.5px `#3F3020`, line-height 1.35) over the meta (label face 8px, 0.12em, muted, margin-top 5), and the `⋮` button 18×18, muted, 12px, hover ink `#3F3020` on `--primary-100`.
+
+CDOC-006 — Row menu: absolute right 8 / top 30, width 150, white, `1px solid #9A7B4F`, hover shadow, z 60. Rows padding 8px 12px, 11.5px, `#3F3020`, hover `--primary-50`; `Rename` followed by a span `or double-click` in `#9A7B4F` 9px; `Delete…` in `#F4845F` with `border-top: 1px solid #F6F1E7`.
+
+CDOC-007 — Rename input (library): width 100%, heading face 700 12.5px, `1px solid #D6C8AE`, padding 4px 6px, white, ink `#2D2D2D`.
+
+CDOC-008 — Empty state text: 11px muted, line-height 1.6, padding 6.
+
+### Library rail
+
+CDOC-010 — Rail: width 56 (`flex: 0 0 56px`), background `--primary-100`, `border-right: 1px solid #EEE6D7`, a centered column with 8px gaps, padding 14px 0, cursor pointer (the whole rail browses). Items top to bottom: the compass tile 28×28 (`#5E452C`, hover ink on `--primary-200`); a divider 24×1 `#EEE6D7` with 2px vertical margins; the expand chevron `⟩` in a 28×28 box, `#5E452C` 13px, hover `--primary-200`; a divider; the document tiles.
+
+CDOC-011 — Document tile: 32×32, heading face 800 11px, centered, `box-sizing: border-box`; inactive: white, `#5E452C`, `1px solid #EEE6D7`; active: background `#3F3020`, color `#FBF8F2`, no border except `border-left: 2px solid #F7D774`.
+
+### Document pane
+
+CDOC-020 — Pane: `flex: 0 0 auto`; width 46% (split), 100% (full document), 0 (full map); max-width 680 (100% in full document); min-width 420 (0 in full map); white; `border-right: 1px solid #EEE6D7` (none in full map); a column; relative; z 2; overflow hidden; padding-bottom 12; `transition: width 180ms cubic-bezier(0.2,0,0,1), min-width 180ms cubic-bezier(0.2,0,0,1)`. Inner column: height 100%, min-width 420, padding 18px 22px 0.
+
+CDOC-021 — Title row: flex, centered, 10px gap: the title input `flex: 1`, no border, transparent, heading face 800 21px `#3F3020`, padding 0, min-width 0; then the status word ([CDLG-030](components-dialogs.md)).
+
+CDOC-022 — Meta line: 10.5px muted, margin 4px 0 14px.
+
+CDOC-023 — Body row: flex, `flex: 1`, min-height 0, holding the outline rail (or its collapsed tab), the resize rail, and the scroll area.
+
+### Outline rail
+
+CDOC-030 — Outline container: width = outline width (`flex: 0 0 <w>px`), a column with 1px gaps, padding-right 4, `overflow-y: auto`. Header: flex, centered, margin-bottom 6: the eyebrow `OUTLINE` (label face 8.5px, 0.14em, `#9A7B4F`, `flex: 1`) and the collapse chevron `⟨` 16×16, `#9A7B4F`, 10px, hover ink.
+
+CDOC-031 — Section row: flex, 6px gap, baseline-aligned, padding 5px 7px, body face 10.5px `#3F3020`, cursor grab, hover `--primary-50`, `border-top: 2px solid transparent` (amber `#A97415` while it is the drop target). The ordinal span: metric face 9px, `#BFA37A`, weight 600. The label: `flex: 1`, overflow hidden, ellipsis, `white-space: nowrap` at width ≤ 230 else normal, line-height 1.4; untitled: italic `#BFA37A`. Free-block row: padding 4px 7px, 10px muted, cursor pointer, the `¶` span in the same metric style, label single-line ellipsis. End drop zone: height 26, the same transparent/amber top border.
+
+CDOC-032 — Resize rail: width 7 (`flex: 0 0 7px`), cursor `col-resize`, margin-right 6, `border-right: 1px solid #F6F1E7`; hover `border-right: 2px solid #9A7B4F`.
+
+CDOC-033 — Collapsed tab: width 26, a centered column with 8px gaps, padding-top 4, cursor pointer, `border-right: 1px solid #F6F1E7`, margin-right 8, hover `--primary-50`: the outline glyph ([COMP-075](components.md)) then the vertical text (`writing-mode: vertical-rl`) `OUTLINE · N` in the label face 7.5px, 0.14em, `#9A7B4F`.
+
+### Menus on rows
+
+CDOC-040 — Insert menu: absolute left 0, `top: 100%`, margin-top 4, white, `1px solid #9A7B4F`, hover shadow, z 50, width 270. Question row: flex, centered, 8px gap, padding 9px 12px, background `--primary-25 #FEFCF8`, hover `--primary-50`: the word `Question` in the heading face 800 16px `#3F3020` and the badge `NEW QUESTION · ADDS TO MAP` (background `#F7D774`, `#3F3020`, label face 7.5px, 0.08em, 700, padding 3px 6px). Bullet list row: flex, 9px gap, baseline, padding 8px 12px 8px 14px, thought face 12.5px `#3F3020`, led by `•` in `#5E452C`. Numbered list row: the same, led by `1.` in the metric face 11px `#5E452C`. Text row: padding 8px 12px, thought face 12.5px `#5E452C`. Footer: `border-top: 1px solid #F6F1E7`, padding 6px 12px, metric face 9.5px `#9A7B4F`: `Type #, -, 1. + space · Tab indents lists`.
+
+CDOC-041 — Action (`⋮`) menu: the same shell at width 170; rows padding 8px 12px, 11.5px, `#3F3020` (danger rows `#F4845F`), hover `--primary-50`; every row after the first has `border-top: 1px solid #F6F1E7`.
+
+CDOC-042 — Insertion line (drag path): absolute in the scroll area, left 58, width 520, `max-width: calc(100% − 72px)`, top = the slot's y, height 0, `border-top: 2px solid #A97415`, z 8, pointer-events none; its cap: absolute left −1 / top −4, 6×6, `#A97415`.
+
+### The page
+
+CDOC-050 — Scroll area: `flex: 1`, `overflow-y: auto`, relative, padding 2px 6px 120px 8px, cursor text.
+
+CDOC-051 — Block row: flex, 10px gap, relative, max-width 570. A header row has margin-top 26 (0 when it is the first rendered row); every other row margin-top 6. A header row's background is `rgba(247,215,116,0.45)` while flashing (`transition: background 600ms ease`), `rgba(169,116,21,0.08)` while it is a member-drag target (with `outline: 2px solid #A97415; outline-offset: 4px`), else transparent.
+
+CDOC-052 — Gutter: width 40 (`flex: 0 0 40px`), right-aligned, padding-right 2, padding-top 8 for headers and 2 for body rows. Ordinal: label face 9px, `#BFA37A`, 0.08em. Free-block mark `¶`: label face 11px, `#BFA37A`. Hover controls replace the ordinal: a right-aligned flex with 3px gap — `+` 16×16, `1px solid #9A7B4F`, `#5E452C`, 11px, line-height 14px, centered, 700, white, hover `--primary-50`; `⋮` 16×16, `1px solid #EEE6D7`, `#9A7B4F`, 10px, line-height 14px, centered, white, hover ink.
+
+CDOC-053 — Header field: a textarea with no border, transparent, heading face 800 19px `#3F3020`, width 100%, padding 0, line-height 1.35, `resize: none`, overflow hidden, one row, auto-grown to its content with a 26px minimum; placeholder `Untitled question` italic `#BFA37A`.
+
+CDOC-054 — Body row content: `flex: 1`, min-width 0, relative, padding-left `depth × 22` for list items; inside, a flex row (8px gap, align start) of the marker span and the field. Marker span: `flex: 0 0 auto`, min-width 16, right-aligned, `#5E452C`, `user-select: none`; bullets in the thought face 13.5px line-height 1.75; numbers in the metric face 11px, padding-top 1. The field: thought face 13.5px, line-height 1.75, `#3F3020` (free blocks `#8A8A8A`), no border, transparent, width 100%, `resize: none`, overflow hidden, padding 0, auto-grown with a 24px minimum.
+
+CDOC-055 — Placeholder row: margin-top 6, the hint in the thought face italic 13px `#BFA37A`, cursor text, padding 2px 0.
+
+CDOC-056 — Post-commit badge under a header: inline-block, background `#F7D774`, `#3F3020`, label face 7.5px, 0.08em, 700, padding 3px 7px, margin-top 4: `NEW QUESTION · ADDED TO THE MAP`.
+
+### Layout control
+
+CDOC-060 — Absolute top 14 / right 14 of the shell's main region, flex, `1px solid #9A7B4F`, white, rest shadow, z 40. Three segments 32×26, centered, cursor pointer; active: background `#3F3020`, glyph `#FBF8F2`; inactive: white, glyph `#5E452C`; the middle (Split) segment carries `border-left` and `border-right` `1px solid #9A7B4F`. Glyphs per [COMP-076](components.md).
+
+## Edge cases
+
+CDOC-061 — The sidebar's canvas-name line keeps the status word visible by ellipsizing the name first.
+
+CDOC-062 — A body field grows with its content; the scroll area keeps its scroll position while a field re-measures.
+
+## Out of scope
+
+Behavior ([documents.md](../product/documents.md), [documents-editing.md](../product/documents-editing.md)); canvas chrome ([components.md](components.md)).

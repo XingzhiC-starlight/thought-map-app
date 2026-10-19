@@ -1,0 +1,113 @@
+# Object model
+
+## Purpose
+
+The data every other spec file talks about: the account's world of canvases and folders, the nodes and arrows inside a canvas, the documents compiled from its questions, and the one canonical answer each question owns. Every rule here is a structural invariant; the files that follow describe how the user changes these objects. IDs: `OM-`.
+
+## Worked example
+
+Mei signs in and opens her canvas "Human memory". On it sit a large circle shape labelled "HUMAN MEMORY", a yellow question "Why do we remember emotional events more vividly?", a sage question "Can a memory be edited after the fact?", and an arrow from the circle to the first question. She selects the two questions and presses Compile: a document "Why do we remember emotional events more vividly?" appears with two sections. Under the second section she writes "The reconsolidation literature says yes, within limits." That paragraph is now the canonical answer of the node "Can a memory be edited after the fact?": if she compiles a second document containing that question, the same paragraph appears there too, and editing it in either document edits it in both. The circle shape never appears in any document.
+
+## Behaviors
+
+### Node
+
+OM-001 — A node is `{id, type: 'question' | 'shape', text, x, y, w, h, style}` with `style = {shape, fill, textColor, borderColor, borderStyle, textSize, bold, align, opacity}`. `x, y` is the top-left corner in canvas units (unscaled pixels), `w, h` the size in canvas units.
+
+OM-002 — `type` is set by the creating tool and changes only through the explicit Convert action ([SEL-033](canvas-selection.md), [DEL-030](deletion.md)); no styling operation ever changes a node's type.
+*Why:* badge = type, fill = the user's; the system attaches no meaning to colors.
+
+OM-003 — Only question nodes compile into document sections; shape nodes never produce anything in a document.
+
+OM-004 — `style.shape` is one of 12 kinds: `square`, `rounded`, `circle`, `triangle`, `diamond`, `hexagon`, `speech`, `arrow` (block arrow), `brace` (left brace), `braceR` (right brace), `oval`, `para` (parallelogram). A question always has `shape: 'square'`.
+
+OM-005 — `style.fill` is a hex color or the literal `none` (transparent). A question's fill is always one of the four palette colors `#F7D774`, `#FCE7DA`, `#EBE3F0`, `#DDEFE7` — palette-constrained for life; no operation may give a question any other fill.
+
+OM-006 — `style.borderColor` is a hex color or `none`; `style.borderStyle` is `solid | dashed | none`. A question always has `borderColor: 'none'` (questions are borderless for life).
+
+OM-007 — `style.textSize` is one of 12, 14, 18, 24 for tool-created nodes (the factory text node uses 16); `style.bold` is a boolean; `style.align` is `left | center | right`.
+
+OM-008 — `style.opacity` is an integer percent 0–100 (default 100) applied to the fill only; border, text and the type badge never fade. A question always carries 100.
+
+OM-009 — Empty `text` is a legal state for any node, questions included. The node renders without text; document surfaces show the placeholder "Untitled question" for a question with empty text (presentation only, never stored).
+
+OM-010 — A question owns at most one canonical answer, keyed by the node's id and stored beside the canvas's documents, never on the node object. Canvas operations, undo included, never touch it.
+
+### Edge (arrow)
+
+OM-011 — An edge is `{id, a, b, aAnchor, bAnchor, direction: 'none' | 'single' | 'both', headEnd: 'a' | 'b', routing: 'straight' | 'curved' | 'elbow', style: {color, thickness, dash: 'solid' | 'dashed' | 'dotted'}}`.
+
+OM-012 — End identity is stable for the life of the edge: `a` is the node the creating drag started from, `b` the node it dropped on. No operation swaps `a` and `b`; Reverse ([ARROW-015](canvas-arrows.md)) changes `headEnd` only.
+
+OM-013 — Each end binds to one anchor of its node, `left | right | top | bottom`, set at creation or by re-anchoring ([ARROW-026](canvas-arrows.md)); the system never reassigns an anchor as nodes move.
+
+OM-014 — Creation defaults: `routing: 'curved'`, `direction: 'single'`, `headEnd: 'b'`, `style: {color: '#9A7B4F', thickness: 2, dash: 'solid'}`.
+
+OM-015 — `thickness` is one of 1, 1.5, 2, 3, 4.5.
+
+OM-016 — No two edges share the same `{a, aAnchor, b, bAnchor}` pair in either orientation; every path that could create such a duplicate refuses it silently ([ARROW-004](canvas-arrows.md), [ARROW-027](canvas-arrows.md), [CLIP-023](canvas-clipboard.md)); a pasted Thought Map payload is the app's own and never carries one ([CLIP-032](canvas-clipboard.md)).
+
+### Document and blocks
+
+OM-017 — A document is `{id, name, createdAt, blocks: Block[]}`. `createdAt` is a Unix millisecond timestamp.
+
+OM-018 — A block is one of: `{id, kind: 'h1', nodeId}` (a section marker), `{id, kind: 'p', text}` (a paragraph), `{id, kind: 'li', list: 'ul' | 'ol', depth: 0..3, text}` (a list item).
+
+OM-019 — An `h1` block is a pure membership marker: it stores only the id of a question node and contributes the section's position. It stores no text. H1 is the only heading level in the product.
+
+OM-020 — A section renders as the node's `text` (the header) followed by the node's canonical answer, in place. Editing the header edits the node's text; editing the body edits the canonical answer. One node, one header string, one answer, everywhere.
+
+OM-021 — Membership rule: a document contains at most ONE `h1` block per `nodeId`. Every add-to-document operation is idempotent: adding a question that is already a member jumps to its section and never creates a second one.
+
+OM-022 — The canonical answer store is `answers: {[nodeId]: Block[]}` holding `p`/`li` blocks only. An absent key, and an empty array, both mean "unanswered".
+
+OM-023 — `p`/`li` blocks inside `doc.blocks` are document-local. Above the first `h1` they are the document's free blocks (rendered muted). Below the first `h1` they are frozen materializations left by "Keep in documents" ([DEL-015](deletion.md)): ordinary text owned by this document alone, rendered in normal ink, immune to every other question's operations.
+
+OM-024 — Ownership of a body block is explicit, never positional: a document-local block sitting directly below a section marker is never absorbed into that section's canonical answer.
+
+OM-025 — A question removed from its last document keeps its canonical answer as latent data with no rendering surface and no warning; adding the question to any document surfaces it again intact. Emptying an answer (removing its last block) leaves the question unanswered. The latent answer is destroyed only by the end-of-question dialog ([DEL-010](deletion.md)) or by deleting its canvas.
+
+OM-026 — A question's answer counts as "written" when any of its blocks holds non-whitespace text. Whitespace-only blocks never count.
+
+### Canvas, folder, world
+
+OM-027 — A canvas is shared content plus one placement per person in it. The shared part is `{id, name, ownerId, content}` where `content = {nodes, edges, docs, answers}`; it is the same for everyone in the canvas. Each person's placement is `{role: 'owner' | 'editor' | 'viewer', ink, folderId: string | null, ord, lastOpened, view}` where `view = {pan: {x, y}, zoom, openDocId, layout: 'doc' | 'split' | 'map', libCollapsed, docStates: {[docId]: {layout?, outlineCollapsed?, scroll?}}}`; it is that person's alone ([COLLAB-016](collaboration.md), [ACCT-026](account-and-data.md)).
+
+OM-028 — Canvas sealing: a canvas is a closed world. Its nodes, arrows, documents and canonical answers exist only within it; no act on one canvas reads or writes another; no surface aggregates content across canvases. Membership, compile, the live link and the read-only split map are all canvas-local.
+*Why:* the compile gradient assumes a map whose questions belong together; one unbounded map would erode that as the tool is used for more than one thing.
+
+OM-029 — A folder is `{id, name, createdAt, ord}`. Folders are one level deep: a folder contains canvases only, never folders, and a canvas is in exactly one folder or at the root.
+
+OM-030 — Ordering is manual, never recency. Items carry an integer `ord`; the root is ONE interleaved sequence of root canvases and folders sorted by `ord`; inside a folder, its canvases sort by `ord`. Opening a canvas never re-sorts; `lastOpened` exists for launch restore only ([WS-001](workspace.md)).
+
+OM-031 — A created or moved item takes the FIRST slot of its container: `min(ord) − 10` over the container's remaining items (both root canvases and folders count at the root; an empty container seeds at 0). A reorder drop rewrites the whole container's `ord`s as multiples of ten (0, 10, 20, …).
+
+OM-032 — A user's world is `{canvases, folders, preferences}` — the canvases they own or are a member of, each seen through their own placement, and their own folders and preferences — where preferences = `{atHome, curCanvasId, homeView: 'grid' | 'list', homeLoc: folderId | null, outlineWidth, settings: {showTypeBadge, grid}, qColor, shapeKind, shapeColor, qSetup, shapeSetup}`. Preferences are tool and posture state, not map content; sealing governs content only.
+
+OM-033 — The Question tool's working setup is `qSetup = {textColor, textSize, bold, align, w, h}` (factory `#2D2D2D`, 14, false, center, 210, 88); its working color is `qColor` (factory `#F7D774`).
+
+OM-034 — The Shape tool's working setup is `shapeSetup = {textColor, textSize, bold, align, borderColor, borderStyle, opacity, w: number | null, h: number | null}` (factory `#2D2D2D`, 14, false, center, `#2D2D2D`, solid, 100, null, null); its working choice is `shapeKind` (factory `square`) and `shapeColor` (factory `none`).
+
+OM-035 — Ids are opaque strings minted by the client from at least 122 random bits, so two people creating items at the same moment never collide; they must be unique within their scope (nodes, edges, docs and blocks within a canvas; folders within the account). Canvas ids are minted the same way and are unique across all accounts.
+
+OM-041 — Order is carried by position keys, not by array index: the blocks of a document, the blocks of each canonical answer, and the nodes' stacking order each sort by a position key chosen between the keys of the item's neighbors at the moment it is placed (ties broken by id). Inserting, moving or removing one item never rewrites another's key, so two people inserting at the same spot both keep their item. The arrays of OM-017, OM-022 and CANVAS-023 are these sorted orders.
+
+OM-042 — Every canvas has exactly one owner, its creator, for its whole life; its other people are editors or viewers ([COLLAB-001](collaboration.md)). Roles govern who may change the shared part; nobody's placement can be changed by anyone else.
+
+### Factory sizes
+
+OM-036 — Factory default sizes, used when no remembered working-setup size overrides them: question 210×88; square and rounded square 130×110; circle 130×130; triangle 160×120; diamond 170×120; hexagon 180×110; speech bubble 190×120; block arrow 190×90; left and right brace 150×120; oval 175×105; parallelogram 180×100; text node 180×44.
+
+OM-037 — The minimum node size is 60×36 in canvas units; every path that sets a size (resize, paste, external paste) clamps to it.
+
+## Edge cases
+
+OM-038 — A fresh canvas is born empty: no nodes, edges, docs or answers; `pan {60, 60}`, `zoom 0.8`, `openDocId null`, `layout 'split'`, `libCollapsed false`, `docStates {}`.
+
+OM-039 — A document may have zero sections (every section removed) and still exist, holding only free blocks or nothing; it then shows `0 SECTIONS` in the library.
+
+OM-040 — Two documents may hold sections for the same question; they render the same header and the same answer, and either edit updates both.
+
+## Out of scope
+
+Styles for how these objects render (design files); the transport and storage of the world ([account-and-data.md](account-and-data.md)); clipboard payload shapes ([canvas-clipboard.md](canvas-clipboard.md)).

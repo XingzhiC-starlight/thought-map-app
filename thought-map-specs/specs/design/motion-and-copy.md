@@ -1,0 +1,111 @@
+# Motion and copy
+
+## Purpose
+
+Every timing and easing in one table, and every user-facing string verbatim — toasts, dialog titles and bodies, menu rows, buttons, eyebrows, metas, placeholders, tooltips, status words, empty states — grouped by surface, with the behavior ID that uses each. Strings here are the single source for copy; the product files quote them. IDs: `MOTION-`, `COPY-`.
+
+## Worked example
+
+Mei adds a question from the map. 60ms after the section lands the page smooth-scrolls to it and its header turns pale yellow, fading over 600ms and clearing at 1.5s; at the same moment a toast slides up 8px over 180ms reading `Added to "Retrieval notes"` and stays 2.6s. Had she dragged the question and let go over the map instead, the chip would have slid back to the node over 190ms, fading to 20% opacity, and vanished at 210ms with no toast at all.
+
+## Behaviors
+
+### Timings
+
+MOTION-001 — The house easing for every in-plane transition is `cubic-bezier(0.2, 0, 0, 1)`; plain fades use `ease`. When the user prefers reduced motion, every transition and animation is disabled.
+
+MOTION-002 — Save debounce: 350ms after the last change ([ACCT-010](../product/account-and-data.md)). Scroll position save: 300ms after scrolling stops.
+
+MOTION-003 — Toast: slides in over 180ms `ease` from 8px below and opacity 0; visible 2600ms; a new toast replaces the current one.
+
+MOTION-004 — Pane layout transitions (width and min-width): 180ms, house easing. Mint pan nudge: `transform 180ms`, house easing, starting 40ms after the mint, with the nudge state cleared at 240ms.
+
+MOTION-005 — Section flash: background `rgba(247,215,116,0.45)` with `transition: background 600ms ease`; cleared 1500ms after it starts. Reveal (scroll + flash) begins 60ms after the change lands.
+
+MOTION-006 — Mint arrival flash: the white and teal double outline holds 1400ms; the node's `box-shadow` transitions 1.2s `ease`, so the outline fades out over that period as the state clears; suppressed (no transition) while the node is highlighted.
+
+MOTION-007 — Post-commit badge `NEW QUESTION · ADDED TO THE MAP`: 2600ms.
+
+MOTION-008 — Snap-back (section chip and workspace chip): `left`, `top` 190ms house easing; `opacity` 190ms `ease` to 0.2 (section chip) or 0.15 (workspace chip); removal at 210ms.
+
+MOTION-009 — Workspace page appearance: `opacity` 0 → 1 over 180ms `ease`.
+
+MOTION-010 — Folder drill-in, drill-out and root reset: the content area animates from `translateX(12px)` and opacity 0 to rest over 180ms, house easing, restarting on every drill.
+
+MOTION-011 — Deferred open on workspace tiles: 230ms after the click. Document open settle (scroll restore and map fit): 140ms after opening.
+
+MOTION-012 — Node shadow transition `box-shadow 1.2s ease` (the flash fade); none while selected-state changes should cut — the selection outline itself appears and disappears without animation because the transition only runs when neither minted nor highlighted and the shadow change is the flash's.
+
+MOTION-013 — Smooth scroll for outline clicks and reveals: the browser's smooth scrolling to `rowTop − 10`.
+
+MOTION-014 — Save retry backoff: 2s, 4s, 8s, 16s, 32s, then 60s between attempts; reset by any success.
+
+MOTION-015 — Auto-scroll during a chip drag: linear ramp from 0 at 56px from the edge to 14px per frame at the edge.
+
+MOTION-016 — Everything else cuts on the same frame: selection marks, the member highlight, menus, popovers, flyouts, the pill, hover states, remote changes landing, and presence marks appearing or leaving ([COLLAB-050](../product/collaboration.md)).
+
+MOTION-017 — Remote pointers and live gestures: each person broadcasts at most one update per 50ms (20 a second) while their pointer moves or their drag runs; each update eases in over 80ms `linear` ([CCOL-010](components-collab.md)). A still pointer hides after 60s; a tab hidden for 60s leaves the presence strip ([COLLAB-031](../product/collaboration.md), [COLLAB-041](../product/collaboration.md)).
+
+### Copy: toasts
+
+COPY-010 — `Compiled N questions — saved to the library` / `Compiled 1 question — saved to the library` ([DOC-014](../product/documents.md)) · `Added to "<name>"` ([DOC-022](../product/documents.md)) · `Removed from "<name>"` ([DEL-020](../product/deletion.md)) · `Deleted everywhere` · `Question deleted — write-ups kept as plain text` ([DEL-014](../product/deletion.md), [DEL-015](../product/deletion.md)) · `Now a question — badge on, compiles` · `N shapes are now questions` ([SEL-034](../product/canvas-selection.md)) · `Now a shape — badge off, no longer compiles` · `Now a shape — answer discarded` · `N questions are now shapes` · `Converted — write-ups kept as plain text in N document` / `… in N documents` · `Converted — sections removed from N document` / `… from N documents` ([DEL-034](../product/deletion.md)) · `Arrow split — two arrows through the new shape` ([ARROW-020](../product/canvas-arrows.md)) · `Document deleted` ([DEL-051](../product/deletion.md)) · `Style copied` ([SEL-032](../product/canvas-selection.md)) · `Pasted N notes` / `Pasted 1 note` · `Pasted N notes, M arrows` with singulars `1 note`, `1 arrow` ([CLIP-024](../product/canvas-clipboard.md), [CLIP-027](../product/canvas-clipboard.md)) · `Item deleted` · `Block deleted` ([EDIT-006](../product/documents-editing.md)) · `Moved to "<folder>"` · `Moved to Canvases` ([WS-025](../product/workspace.md)) · `Canvas deleted` ([DEL-043](../product/deletion.md)) · `Folder deleted — N canvases back at Canvases` / `… 1 canvas back at Canvases` · `Folder deleted` ([DEL-045](../product/deletion.md)) · `Signed in as <email>` ([ACCT-006](../product/account-and-data.md)) · `Signed out` ([ACCT-031](../product/account-and-data.md)) · `Account deleted` ([ACCT-032](../product/account-and-data.md)) · `Shapes never compile — only question nodes become sections` ([DOC-025](../product/documents.md)) · `N offline edits discarded — someone changed those first` / `1 offline edit discarded — someone changed it first` ([ACCT-017](../product/account-and-data.md)) · `"<name>" shared with you` / `N canvases shared with you` ([COLLAB-016](../product/collaboration.md)) · `You can now only view "<name>"` · `You can now edit "<name>"` ([COLLAB-019](../product/collaboration.md)) · `You no longer have access to "<name>"` · `"<name>" was deleted by its owner` ([COLLAB-020](../product/collaboration.md)) · `<person> deleted what you were editing` · `<person> deleted "<document>"` ([COLLAB-053](../product/collaboration.md)) · `Left "<name>"` ([DEL-047](../product/deletion.md)).
+
+### Copy: dialogs
+
+COPY-020 — The end-of-question dialog's titles, body fragments and buttons are specified verbatim in [DEL-011](../product/deletion.md) through [DEL-013](../product/deletion.md); the convert variant in [DEL-031](../product/deletion.md) and [DEL-032](../product/deletion.md); document deletion in [DEL-050](../product/deletion.md); canvas deletion in [DEL-040](../product/deletion.md) through [DEL-042](../product/deletion.md); folder deletion in [DEL-045](../product/deletion.md); sign-out with unsaved changes and account deletion in [ACCT-031](../product/account-and-data.md) and [ACCT-032](../product/account-and-data.md). Button labels in use: `Cancel`, `Keep in documents`, `Delete everywhere`, `Delete question`, `Delete questions`, `Convert to shape`, `Convert to shapes`, `Delete document`, `Delete canvas`, `Delete folder`, `Sign out anyway`, `Delete account`, `Continue with Google`, `Send sign-in link`, `Back`, `Invite`, `Done`, `Leave canvas…`, `Leave canvas`. The canvas-delete dialog's shared sentence is in [DEL-041](../product/deletion.md); the leave dialog in [DEL-046](../product/deletion.md); the account-deletion sentences for shared canvases in [ACCT-032](../product/account-and-data.md).
+
+COPY-021 — Dialog row notes: `N SECTION` / `N SECTIONS`, with ` · WRITTEN` appended when applicable ([DEL-002](../product/deletion.md)).
+
+### Copy: sign-in and account
+
+COPY-030 — Title `Sign in`. Body `Your canvases live in your account and open on every device signed into it.` Placeholder `you@example.com`. Sent body `A sign-in link is on its way to <address>. Open it in this browser.` Failed note `Couldn't send the link — try again in a minute.` Expired-session notes, one of three: `Your session expired. Sign in again to save your recent changes.` / `Your session expired — anything not yet saved was lost.` / `Your session expired.` ([ACCT-002](../product/account-and-data.md) to [ACCT-004](../product/account-and-data.md), [ACCT-043](../product/account-and-data.md)). Account rows: `Sign out`, `Delete account…`. Account-deletion failure note `Couldn't delete your account — try again in a moment.`
+
+COPY-031 — Load failure sentences: `Thought Map couldn't reach your canvases. Reload to try again.` ([ACCT-021](../product/account-and-data.md)); one canvas: `Thought Map couldn't reach this canvas. Reload to try again.` ([ACCT-028](../product/account-and-data.md)).
+
+COPY-032 — Status words: `● SAVED`, `○ SAVING`, `○ OFFLINE` ([ACCT-040](../product/account-and-data.md)); `○ VIEW ONLY` ([COLLAB-005](../product/collaboration.md)).
+
+COPY-033 — Sharing ([COLLAB-011](../product/collaboration.md) to [COLLAB-018](../product/collaboration.md)): title `Share "<name>"`. Owner body `People you invite see this canvas on their Canvases page and work in it with you, live.` Member body `<owner> shares this canvas with you. You can edit it.` / `… You can view it.` Placeholder `name@example.com`. Toggle `Editor` · `Viewer`. Roles `OWNER`, `EDITOR`, `VIEWER`, `INVITED · EDITOR`, `INVITED · VIEWER`, with ` ▾` on role buttons; the owner's own name row reads `You`. Role menu `Editor`, `Viewer`, `Remove`. Notes `<address> already has access.` and `Couldn't send the invite — try again in a moment.` Invitation email: subject `<inviter> shared "<canvas>" with you`; body `<inviter> invited you to edit "<canvas>" in Thought Map.` (`to view`); link `Open Thought Map`. Leave dialog: title `Leave "<name>"?`, body `You lose access to its map and documents. Nothing in it changes for anyone else, and <owner> can invite you again.`
+
+### Copy: menus, buttons, chips
+
+COPY-040 — Library row menu: `Rename` (hint `or double-click`), `Delete…`. Workspace canvas menu: `Rename` (hint `or double-click`), `Share…`, `Move to folder`, `Delete…` or `Leave…` by role ([WS-024](../product/workspace.md)); submenu: `Canvases`, folder names, `New folder`. Folder menu: `Rename`, `Delete…`. Section `⋮` menu: `Remove from this document`, `Delete question…`. Body `⋮` menu: `Delete block` / `Delete item`. Insert menu: `Question` (badge `NEW QUESTION · ADDS TO MAP`), `Bullet list`, `Numbered list`, `Text`, footer `Type #, -, 1. + space · Tab indents lists`.
+
+COPY-041 — Floating toolbar chips: `Copy style`, `Paste`, `→ Shape`, `→ N shapes`, `→ Question`, `→ N questions`, `Convert ▾`, `Compile N questions` / `Compile 1 question`, `Delete` / `Delete N`. Popover titles: `QUESTION FILL — THE FOUR PALETTE COLORS`, `FILL`, `BORDER`, `TEXT`, `SHAPE`, `CONVERT — APPLIES TO THE MATCHING NODES`, `END A — THE END THE DRAG STARTED FROM`, `END B — THE END THE DRAG DROPPED ON`, `TYPE — APPLIES LIVE`, `THICKNESS`, `ARROW COLOR`, `INSERT SHAPE — SPLITS THE ARROW`. Popover chips and labels: `SOLID`, `DASHED`, `NONE`, `S`, `M`, `L`, `XL`, `SHAPES → QUESTIONS (N)`, `QUESTIONS → SHAPES (N)`, `OPACITY`, `N%`, row labels `END A`, `END B`, `ROUTING`, `DASH`, `WEIGHT`. Insert-shape note: `Drops at the midpoint as a real shape. Both halves keep this arrow’s style and direction.`
+
+COPY-042 — Add popover: `Add to document`, eyebrow `IN THIS DOCUMENT · SECTION 0N`, `Jump to section 0N`, `Remove from this document`. Section chip notes: `ALREADY IN THIS DOCUMENT`, `ALREADY IN THIS DOCUMENT · RELEASE TO JUMP`. Workspace chip label: `RELEASE — MOVES INTO "<folder>"`.
+
+COPY-043 — MAP SETTINGS: eyebrow `MAP SETTINGS`; rows `Show type badge on questions`, `Grid`; footer `Question colors live on the Question tool in the dock.` Workspace: title `Thought Map`, tagline `Map the questions. Compile the answers.`, create row `New canvas`. Pill `VIEWING MAP`. Eyebrows `LIBRARY`, `OUTLINE`, collapsed `OUTLINE · N`.
+
+### Copy: metas, names, placeholders
+
+COPY-050 — Metas: `N SECTIONS` (library, every N); `N QUESTIONS` / `1 QUESTION` and `N CANVASES` / `1 CANVAS` (workspace), with the canvas suffixes ` · SHARED` and ` · VIEW ONLY` ([WS-012](../product/workspace.md)); document meta `N questions · compiled MMM D · autosaves` / `1 question · …`.
+
+COPY-051 — Fallback names: `Untitled` (document name in the library and on rename), `Untitled document` (compile of an empty first question), `Untitled canvas`, `Untitled folder`, `Untitled question` (headers, outline rows, popover, chip, kept-in-documents paragraphs), `Free block` (outline label of an empty free block). Auto-name truncation: 52 characters plus `…`.
+
+COPY-052 — Placeholders and hints: `Untitled question` (header placeholder, italic); `Write the answer — or paste one back from your AI chat.`; `No documents yet — select questions on the map and press Compile.`
+
+### Copy: tooltips (native `title`)
+
+COPY-060 — Dock: `Select — V`; `Question — Q · places one in <yellow|peach|lilac|sage>, then back to Select · click for colors`; `Shape — S · places one <kind name, lowercase>, then back to Select · click for the library`; `Text — T`; `Undo — ⌘Z`; `Redo — ⇧⌘Z`. Flyouts: `Yellow — factory default`, `Peach`, `Lilac`, `Sage`, `No fill (default)`, and the kind names `Square`, `Rounded square`, `Circle`, `Triangle`, `Diamond`, `Hexagon`, `Speech bubble`, `Block arrow`, `Left brace`, `Right brace`, `Oval`, `Parallelogram`.
+
+COPY-061 — Toolbar: `Fill color`, `Question fill — palette only`, `Border`, `Text color & size`, `Bold — the whole node`, `Align text: <left|center|right> — click to cycle`, `Shape`, `Copy this node’s style`, `Paste the copied style`, `Convert to shape — keeps its look, loses the badge, stops compiling`, `Convert to question — snaps to the working color, badge on, compiles`, `Convert — mixed selection`, `Compile the selected questions into a document`, `Fill opacity`. Swatches: the color name for palette swatches, the hex for others, `None` for `none`.
+
+COPY-062 — Arrow bar: `End A — where the drag started: <arrowhead|no head|mixed>`, `End B — where the drag dropped: <…>` (each with ` — applies to all N selected arrows` for multi-selections); `Reverse — flip the head to the opposite end` / `Reverse — only for single-head arrows`; `Type — routing and dash`; `Thickness`; `Arrow color`; `Insert a shape — splits this arrow into A → shape → B`; `Delete arrow — ⌫` / `Delete arrows — ⌫`. Popover buttons: `Arrowhead`, `No head — plain end`, `Straight`, `Rectangular — elbow`, `Curved (default)`, `Solid (default)`, `Dashed`, `Dotted`, `1 px`, `1.5 px`, `2 px`, `3 px`, `4.5 px`.
+
+COPY-063 — Canvas and overlays: `Question node — compiles into documents` (badge); `Zoom to fit`; `Map settings`; `Full document — [`; `Split — document beside the map`; `Full map — ]`.
+
+COPY-064 — Library and document: `Canvases — "<canvas name>" keeps its state` (compass and title); `Collapse library`; `Open the library (closes the document)`; `Document actions`; `Collapse outline`; `Open the outline — N sections`; `Drag to resize the outline`; `Insert block below`; `Block actions`; document tiles on the rail carry the document name.
+
+COPY-065 — Workspace: `Canvases` (compass and title); `Rows`; `Tiles`; `Account`; `New canvas`; `Canvas actions`; `Folder actions`; `Double-click to rename`; `Back to Canvases`.
+
+COPY-068 — Presence: `Share — people in this canvas` (the `Share` button); initials squares `<name> — editing` / `<name> — viewing`, then ` · in "<document>"`, then ` · click to go there` ([COLLAB-032](../product/collaboration.md)); `+N` lists names joined by `, `.
+
+## Edge cases
+
+COPY-066 — Every `N` follows the N-grammar of [GRAM-027](grammar.md) unless the entry above shows a single form.
+
+COPY-067 — Apostrophes: toasts and bodies use the straight `'` in `Couldn't`; tooltips use the typographic `’` in `node’s` and `arrow’s`, as written above.
+
+## Out of scope
+
+Rationale for the copy (the product files); layout of the surfaces that carry it (the components files).

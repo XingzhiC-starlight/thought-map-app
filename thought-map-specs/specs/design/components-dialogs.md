@@ -1,0 +1,55 @@
+# Components: dialogs, sign-in screen, toast, status word
+
+## Purpose
+
+Exact styles for the one modal shell every dialog uses, its title, body, note, email field, document rows and buttons; the sign-in screen built from it; the save-status word; the failure sentence; and the toast. Behavior is in [deletion.md](../product/deletion.md) and [account-and-data.md](../product/account-and-data.md). IDs: `CDLG-`.
+
+## Worked example
+
+Over a dimmed canvas a 430px white box with a 1px `#9A7B4F` hairline asks `Delete this question?` in Manrope 800 17px. The body is Lexend Deca 12.5px muted. Two sand-tinted rows list the affected documents with `1 SECTION · WRITTEN` in tiny letterspaced caps. Three buttons sit at the right: `Cancel` and `Keep in documents` white with hairline borders, `Delete everywhere` dark. At the bottom of the screen a dark toast slides up: `Deleted everywhere`.
+
+## Behaviors
+
+### The modal shell
+
+CDLG-001 — Scrim: fixed, inset 0, `rgba(63,48,32,0.38)`, flex centered, z 100; a mousedown on it dismisses. Box: width 430, white, hover shadow, padding 22px 24px, `1px solid #9A7B4F`, radius 0, `box-sizing: border-box`; mousedowns inside do not dismiss.
+
+CDLG-002 — Title: heading face 800 17px `#3F3020`, margin-bottom 8. Body: 12.5px, line-height 1.6, muted. Note line (failures): 12.5px, line-height 1.6, `#F4845F`, margin-top 4, directly under the body.
+
+CDLG-003 — Email field: block, width 100%, margin-top 12, padding 8px 10px, `1px solid #D6C8AE` (focus `#9A7B4F`), radius 0, no outline, white, body face 12.5px `#2D2D2D`, placeholder `#BFA37A`, `type="email"`, `autocomplete="email"`, autofocused on open.
+
+CDLG-004 — Document rows: a column with 5px gaps, margin-top 12. Each row: flex, baseline, 8px gap, heading face 700 12px `#5E452C`, background `--primary-50`, `1px solid #EEE6D7`, padding 7px 10px; the name `flex: 1`; the note in the label face 7.5px, 0.08em, `#9A7B4F`.
+
+CDLG-005 — Actions: flex, `justify-content: flex-end`, 8px gap, margin-top 18, wrapping. Button: padding 9px 14px, heading face 800 12px, cursor pointer, `user-select: none`, radius 0. Equal-weight: white, ink `#3A2A14`, `1px solid #9A7B4F`. Confirm (dark): background `#3A2A14`, ink `#FFFFFF`, `1px solid #3A2A14`. Inert (Send sign-in link without an `@`): the confirm style at opacity 0.5, cursor default.
+
+### The sign-in screen
+
+CDLG-020 — The signed-out page is the bare `--bg` frame with no scrim. Centered vertically and horizontally: a brand header — the compass at 19×19 in a 24×24 box (`#3F3020`) beside "Thought Map" in the heading face 800 19px `#3F3020` (letter-spacing −0.01em) over the tagline `Map the questions. Compile the answers.` (11px muted) — with 18px below it, then the dialog box of CDLG-001 (without scrim) holding the sign-in content of [ACCT-002](../product/account-and-data.md): title `Sign in`, body, the optional note line (session expired), the email field, and the actions.
+
+CDLG-021 — The sent state replaces the body text, removes the field and shows one equal-weight `Back` button. The failed state adds the note line under the body.
+
+### Status word
+
+CDLG-030 — The save-status word: label face 8px, letter-spacing 0.12em, `white-space: nowrap`, `user-select: none`, no hover, not interactive. `● SAVED` in `#4E9B84`; `○ SAVING` and `○ OFFLINE` in `var(--text-muted) #8A8A8A`. Placements: the workspace header slot ([CWS-003](components-workspace.md)); the sidebar canvas-name line, right-aligned ([CDOC-003](components-document.md)); the document title row after the title ([CDOC-021](components-document.md)). `○ VIEW ONLY` ([COLLAB-005](../product/collaboration.md)) uses the muted ink like `○ SAVING`.
+
+### Failure sentence
+
+CDLG-031 — A load failure renders one element filling the frame: flex centered, body face 12.5px `#8A8A8A`, `user-select: none`, on the bare `--bg`, containing only the sentence of [ACCT-021](../product/account-and-data.md). Nothing else is on the page.
+
+### Toast
+
+CDLG-032 — A single toast: fixed bottom 24, horizontally centered (`left: 50%; translateX(−50%)`), background `#3F3020`, color `#FBF8F2`, padding 10px 18px, 12.5px body face, hover shadow, radius 0, `white-space: nowrap`, z 90; it enters with `animation: 180ms ease` from opacity 0 and `translate(−50%, 8px)` to opacity 1. It shows for 2.6s; a new toast replaces the current one and restarts the timer. Toasts render over every screen, the sign-in screen included.
+
+### Account rows
+
+CDLG-033 — The account rows share one grammar on both surfaces: a non-interactive email line (10.5px muted, single line, ellipsis) over `Sign out`, then a hairline and `Delete account…` in `#F4845F`; row metrics follow their host — the popover's row grammar in MAP SETTINGS ([COMP-052](components.md)) and the menu row grammar in the header menu ([CWS-005](components-workspace.md)).
+
+## Edge cases
+
+CDLG-034 — Dialog buttons wrap to a second line when three do not fit at 430px minus padding; the order is preserved.
+
+CDLG-035 — The toast's text never wraps; a very long document name in `Added to "…"` has already been truncated at 52 characters.
+
+## Out of scope
+
+Dialog copy ([deletion.md](../product/deletion.md), [account-and-data.md](../product/account-and-data.md), [motion-and-copy.md](motion-and-copy.md)).

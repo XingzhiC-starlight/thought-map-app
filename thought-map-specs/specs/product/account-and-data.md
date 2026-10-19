@@ -1,0 +1,223 @@
+# Account and data
+
+## Purpose
+
+The account-required, online-only posture: the sign-in screen and methods, loading the account's canvases, the save model (item by item, the later save wins, guarded by versions), how other people's saves arrive, the save-status word, what happens when a save fails, the network drops, or the session expires, the browser's holding store for changes the account has not yet confirmed, signing out, deleting the account, and the proposed storage schema. Who may change what in a shared canvas, and how other people show on screen, is in [collaboration.md](collaboration.md). Every behavior here that the prototype never had is listed as NEW in `_extraction-notes.md`. IDs: `ACCT-`.
+
+## Worked example
+
+Mei opens the app in a fresh browser and sees only a sign-in box on the sand background: "Thought Map" with its compass, a short line of copy, an email field, `Continue with Google` and `Send sign-in link`. She types her address and presses Enter; the box says a link is on its way. She opens the link in the same browser: a toast `Signed in as mei@example.com` appears over her canvases, which load from her account and open where she left off. She writes an answer; the word beside the document title flips from `● SAVED` to `○ SAVING` and back within a second, and Jun, who is in the same canvas on his laptop, sees her sentence appear. On the train her connection drops: the word reads `○ OFFLINE` and she keeps writing. Meanwhile Jun retitles a question she had also retitled offline. When her connection returns, her other edits save and the word returns to `● SAVED`; her retitle of that one question is discarded, because Jun had saved it after the version she had seen, and a toast says `1 offline edit discarded — someone changed it first`.
+
+## Behaviors
+
+### The sign-in gate
+
+ACCT-001 — An account is required. With no signed-in session the app renders the sign-in screen and nothing else: the brand header (compass mark, the title "Thought Map", the tagline "Map the questions. Compile the answers.") above the dialog shell on the bare sand frame, with no scrim ([CDLG-020](../design/components-dialogs.md)).
+
+ACCT-002 — The sign-in dialog: title `Sign in`; body `Your canvases live in your account and open on every device signed into it.`; an email field (placeholder `you@example.com`, focused on open, type email); actions `Continue with Google` (equal-weight) and `Send sign-in link` (dark, inert at 50% opacity until the field holds an `@`). Enter in the field sends when enabled.
+
+ACCT-003 — Send sign-in link emails a magic link to the typed address (trimmed); on acceptance the body becomes `A sign-in link is on its way to <address>. Open it in this browser.` (the address as typed), the field disappears and the actions collapse to one equal-weight `Back`, which returns to the form with the address still filled in.
+
+ACCT-004 — When the server refuses to send (a rate limit, no network), a second body line in the destructive ink appears: `Couldn't send the link — try again in a minute.`; the field and actions stay.
+
+ACCT-005 — The magic link uses the implicit flow: it signs in whichever browser opens it (a mail app's in-app browser included) and returns to the app's own URL. `Continue with Google` leaves for Google's consent screen and returns the same way. A new address or Google identity creates the account on first sign-in; there is no separate sign-up. The invitation email's link ([COLLAB-017](collaboration.md)) signs in the same way.
+*Why:* a code-exchange flow needs the storage that requested the link, so a link opened in a mail app would fail with no recovery.
+
+ACCT-006 — Arriving with a session from a link or from Google toasts `Signed in as <email>` once the app has rendered; a reload with a stored session toasts nothing. When canvases were shared with the account since its last load, the shared-with-you toast ([COLLAB-016](collaboration.md)) follows it.
+
+ACCT-007 — The account is the only store of the user's world. The browser keeps two things between visits: the auth session token, managed by the authentication library, and the pending store of changes the account has not yet confirmed (ACCT-070). The browser never holds a copy of the world: nothing is loaded from browser storage except those pending changes, and each one leaves the browser once the account confirms it.
+
+### Loading
+
+ACCT-020 — Boot: read the stored session. No session → the sign-in screen. A session → turn any pending invites for the session's verified email into memberships ([COLLAB-015](collaboration.md)), then load the account's workspace layer in one round of requests — every canvas the user owns or is a member of (its name, the user's role, whether it is shared, its question count, and the user's own placement and posture in it), every folder, the preferences record — send this account's pending changes (ACCT-073), then render per [WS-001](workspace.md). While loading, the page is the bare sand frame with nothing on it — no spinner, no copy.
+
+ACCT-021 — If the load fails (network error, server error, malformed data), the page shows the single sentence `Thought Map couldn't reach your canvases. Reload to try again.` centered on the bare frame and nothing else; nothing is written; the cause goes to the browser console. Reloading retries.
+
+ACCT-022 — An account with no canvases and no folders loads as the empty world: the workspace page with the create tile ([WS-002](workspace.md)); nothing is written until the user's first act.
+
+ACCT-023 — A missing preferences record yields factory preferences: `atHome true`, `curCanvasId null`, `homeView 'grid'`, `homeLoc null`, `outlineWidth 172`, both settings on, the factory working choices and setups ([OM-033](object-model.md), [OM-034](object-model.md)).
+
+ACCT-024 — Missing fields default: a placement without a view opens at the fresh-canvas posture ([OM-038](object-model.md)); missing style fields on a node default as in [CLIP-011](canvas-clipboard.md); an edge missing anchors, routing or style takes the defaults of [CLIP-011](canvas-clipboard.md).
+
+ACCT-025 — A placement whose folder names no folder of the user's is shown at the root.
+
+ACCT-026 — Posture — the user's own view of each canvas (pan, zoom, open document, layout, library collapse, per-document states, `lastOpened`) and the preferences (workspace location, last-open canvas, view mode, outline width, settings, working choices and setups) — belongs to the user's account, follows them to every device, and is never seen by anyone else, in a shared canvas too.
+
+ACCT-027 — Entering a canvas loads its content — nodes, arrows, documents, blocks — and starts receiving its live changes (ACCT-018); leaving stops both. Until the content arrives, the canvas region is the bare canvas surface with nothing on it, and the pending changes for that canvas are laid over it before it renders (ACCT-073).
+
+ACCT-028 — If a canvas's content fails to load, the canvas region shows the single sentence `Thought Map couldn't reach this canvas. Reload to try again.` in the failure grammar ([CDLG-031](../design/components-dialogs.md)) and nothing else; the compass still leads back to the Canvases page.
+
+### Saving: item by item, the later save wins
+
+ACCT-010 — Every change saves automatically, item by item: 350ms after the last change to an item, that item's changed field groups (ACCT-012) are written. An item is a node, an arrow, a document, a block, a canvas's name, a folder, the user's placement and posture of a canvas, or the preferences record. There is no save button anywhere.
+
+ACCT-011 — Per item, at most one write is in flight at a time; a change landing mid-write queues exactly one follow-up carrying the latest state, so an item's writes never land out of order. Different items write concurrently. The writes of one act — a compile, a paste, a Keep in documents, a mint that splits an answer, a reorder — are sent together and land together.
+
+ACCT-012 — An item's fields fall into groups that save, and win, independently: a node's text; its box (position and size); its style; its type; its stacking order. An arrow's ends (nodes and anchors); its heads (direction and head end); its look (routing and style). A block's text; its form (kind, list type, depth); its place (owner and position). A document's name. A canvas's name. Two people changing different groups of one item both keep their change: if one moves a question while the other retypes it, it ends up moved and retyped.
+
+ACCT-013 — Creations and deletions are saves too. A deleted item stays deleted: a write to it is refused, except the restore its deleter's own undo makes ([CANVAS-040](canvas.md)). Deleting a canvas (its owner only) deletes it for everyone; leaving a canvas removes only your membership and placement; deleting a folder updates your placements and deletes the folder. Deleting an item that was never saved is a no-op.
+
+ACCT-014 — Which save wins: within one field group, the later save wins, but only over versions its device had already received. Every write carries the version of each group it was based on, and the server refuses a group when another writer (another person, or your own other tab or device) has saved it since that version. Online, a device receives every change within about a second (ACCT-018), so a refusal happens only when two writers change the same group in the same moment; offline, it happens to every group someone else changed meanwhile.
+*Why:* a device that never saw a newer edit must not overwrite it — the stale-device overwrite that a whole-canvas "latest save wins" allowed.
+
+ACCT-015 — Undo and redo save like any edit; what they may touch is in [CANVAS-040](canvas.md).
+
+ACCT-016 — A refused group: the device takes the server's version, and the user's change to that group is discarded — unless the user is still typing in that very field ([COLLAB-051](collaboration.md)), in which case their text is sent again on top of the new version and stands.
+
+ACCT-017 — Reconnecting after being offline first fetches every change saved meanwhile to the canvas that is open, then sends the queued writes. Refused writes are discarded (ACCT-016), and once all are answered the toast `N offline edits discarded — someone changed those first` (`1 offline edit discarded — someone changed it first`) shows, counting one edit per item; with none discarded there is no toast.
+
+ACCT-018 — Live changes: while inside a canvas the device receives every change saved to it, as it is saved, and applies it under the rules of [COLLAB-050](collaboration.md) to [COLLAB-056](collaboration.md). Anywhere in the app it receives live changes to the names, sharing and memberships of the user's canvases. Question counts on the Canvases page refresh each time the page shows. There is no polling.
+
+ACCT-019 — The server never writes a user's posture or preferences on their behalf, and no one else's act changes them, except that losing access to a canvas removes its placement ([COLLAB-020](collaboration.md)) and a deleted folder's placements move to the root ([WSO-021](workspace-organize.md)).
+
+### The save-status word
+
+ACCT-040 — One status word, in the `● SAVED` grammar ([CDLG-030](../design/components-dialogs.md)), lives in three places, one per level: the workspace header row (left of the view toggle), the expanded library sidebar's canvas-name line (right-aligned), and the document's title row beside the title. Never on the collapsed rail. It is not interactive and has no hover. Inside a canvas the user only views, the canvas-level places show `○ VIEW ONLY` instead ([COLLAB-005](collaboration.md)).
+
+| State | Word | Ink |
+|---|---|---|
+| nothing pending and the last write succeeded (also right after a load) | `● SAVED` | saved green |
+| a change is waiting in the debounce window or a write is in flight | `○ SAVING` | muted |
+| the browser reports offline, the last write failed and a retry is scheduled, or the live connection to the open canvas is down and reconnecting | `○ OFFLINE` | muted |
+
+ACCT-041 — A failed write (network, server error) schedules a silent retry with backoff 2, 4, 8, 16, 32 then 60 seconds (capped), reset by any success; the retry carries the latest state and its original base versions. Editing continues meanwhile; no failure toast ever shows. The browser's `online` event triggers an immediate reconnect (ACCT-017).
+
+ACCT-042 — On page hide the app moves any change still in the debounce window into the pending store and attempts one final best-effort save. The browser's native leave-page confirmation is armed only while a change exists that the pending store does not hold: a change inside the debounce window, or any pending change while the pending store is unavailable (ACCT-076). Changes the pending store holds survive closing the tab, so leaving with them asks nothing.
+
+ACCT-043 — If a write is refused because the session is invalid (expired, revoked, signed out elsewhere) — or the authentication library reports the session gone without the user signing out — the app stops saving and returns to the sign-in screen. The pending store is kept. A note in the destructive ink under the body says what happened to unsaved work: `Your session expired. Sign in again to save your recent changes.` when the pending store holds changes; `Your session expired — anything not yet saved was lost.` when changes were pending but the pending store was unavailable; `Your session expired.` when nothing was pending. Signing in again loads the account's world and sends the pending changes (ACCT-073).
+
+ACCT-044 — Two tabs of the same browser are two writers, like two devices: each receives the other's saves live, and each is guarded against the other (ACCT-014). They share one pending store, where an item's entry is replaced by whichever tab changed it last. They never show each other as a person ([COLLAB-056](collaboration.md)).
+
+ACCT-045 — A write refused because the user's role no longer allows it (made a viewer, removed, the canvas deleted) is discarded silently; the role or access change itself explains it ([COLLAB-019](collaboration.md), [COLLAB-020](collaboration.md)).
+
+### Unsaved changes on this device: the pending store
+
+ACCT-070 — The pending store is the browser's holding area for changes the account has not yet confirmed. It is not a database of the world and the app never renders from it alone. It lives in IndexedDB, one entry per item and field group, keyed by user id, canvas, item id and group, so it holds the latest unconfirmed state of each changed group, together with the version that state was based on (ACCT-014), and never a history.
+*Why:* without it, every change made while offline, or pending when the session ended, was lost at the next reload or sign-in.
+
+ACCT-071 — Writing: at the same debounce tick that starts a save (ACCT-010), and before the network write is sent, the changed groups' latest states go into the pending store, replacing any older entry for the same item and group but keeping the base version of the first unconfirmed change. A deletion is stored as a deletion entry. An item the account has never confirmed (created on this device and not yet saved) is stored whole, with every group, and is marked as new.
+
+ACCT-072 — Clearing: when the account confirms or refuses a write, the entry that write carried is removed, unless a newer change has replaced it meanwhile, in which case the newer entry stays for its own save. An empty pending store means `● SAVED` is true on this device.
+
+ACCT-073 — Replay: after a successful load (ACCT-020) every entry belonging to the signed-in user is sent like any queued write, with its base version, after the catch-up of ACCT-017; the entries for a canvas are laid over its content when it loads (ACCT-027), so the user sees their own unconfirmed work at once. The status word reads `○ SAVING` until all are answered. A new-item entry inserts the item whole. A deletion entry deletes the item. An entry is dropped, and the server's state stands, when its item was deleted by someone else, when its canvas is gone or no longer the user's to edit, or when someone else saved its group after its base version (ACCT-014) — the last case counts toward the discarded-edits toast (ACCT-017).
+
+ACCT-074 — The pending store is emptied for a user when that user signs out (ACCT-031, so `Sign out anyway` still loses the changes it warns about), when the account is deleted (ACCT-032), and when a different account signs in on this browser, which also discards every entry belonging to any other user (ACCT-061). A session that expires or is revoked (ACCT-043) does not empty it.
+*Why:* signing out is how a person leaves a shared computer, and no one else's content may wait in that browser for the next user.
+
+ACCT-075 — A failed load (ACCT-021) leaves the pending store untouched; the next successful load replays it.
+
+ACCT-076 — If the pending store is unavailable (storage blocked, private browsing that refuses IndexedDB, quota exceeded), the app saves exactly as without it: changes wait in memory, ACCT-042 arms the leave-page confirmation for every pending change, and a session expiry loses them (ACCT-043). Nothing tells the user that the store is unavailable.
+
+### Account rows
+
+ACCT-030 — Both account surfaces carry the same rows by one shared behavior: the MAP SETTINGS popover ([CANVAS-034](canvas.md)) below its footer note past a hairline, and the workspace header `⋮` menu (tooltip `Account`). The rows: the account email (non-interactive, single line, ellipsized) over `Sign out`, then past a hairline `Delete account…` in the destructive ink. The header `⋮` menu closes any open tile menu and vice versa; both dismiss on outside mousedown or Esc.
+
+ACCT-031 — Sign out, with nothing pending (`● SAVED`), signs out this browser only — other devices stay signed in — empties this user's pending store (ACCT-074), and shows the sign-in screen with the toast `Signed out` over it. With a save pending or failed, Sign out first opens the dialog `Sign out?` / `Some changes haven't been saved yet. Signing out now loses them.` / `Cancel · Sign out anyway` (dark); confirming signs out as above.
+
+ACCT-032 — `Delete account…` opens the dialog `Delete your account?`. Let N be the canvases the user owns, S how many of those are shared, and M the canvases others share with the user. The body: `Your N canvases, their maps, and their documents are destroyed, and your account is removed.` (`Your 1 canvas, its map, and its documents are destroyed, …` at one; `You have no canvases. Your account is removed.` at zero); then, when S > 0, ` S of them are shared — they are destroyed for everyone in them.` (` It is shared — it is destroyed for everyone in it.` when N = 1; ` 1 of them is shared — it is destroyed for everyone in it.` when S = 1 < N); then, when M > 0, ` You leave the M canvases others share with you.` (` You leave the 1 canvas another person shares with you.`); then ` There is no undo.` Actions `Cancel · Delete account` (dark). Confirm asks the server to delete every canvas the user owns, every membership, folder, placement and preference of the user, and the account itself; signs this browser out; shows the sign-in screen and the toast `Account deleted`. Other people lose those canvases live ([COLLAB-020](collaboration.md)) and see the user leave the canvases they share. If the server refuses (network, error) the dialog stays with the note `Couldn't delete your account — try again in a moment.` in the destructive ink.
+
+ACCT-033 — The account email shown in the rows is the session's email; a Google identity shows its Google email.
+
+### Storage schema — PROPOSAL
+
+The following is a proposal for the owner to approve or change; the behaviors above do not depend on its exact shape, only on: canvases with one owner and role-bearing members, per-member placement and posture, items saved per field group with versions, two structural uniqueness rules enforced by the server, and live delivery of saved changes to members.
+
+ACCT-050 — Seven tables. Canvas content is one row per item; every item row is reached only through membership of its canvas.
+
+```sql
+create sequence item_version;              -- one global, ever-rising version counter
+
+create table canvases (
+  id          uuid primary key default gen_random_uuid(),
+  owner_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name        text not null default 'Untitled canvas',
+  name_ver    bigint not null default nextval('item_version'),
+  name_writer text,                         -- writer id (one per tab) of the last name save
+  created_at  timestamptz not null default now()
+);
+create table members (                      -- the owner has a row too, role 'owner'
+  canvas_id   uuid not null references canvases(id) on delete cascade,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  role        text not null check (role in ('owner','editor','viewer')),
+  ink         smallint not null check (ink between 0 and 5),   -- COLLAB-040
+  folder_id   text,                         -- this member's placement (OM-027)
+  ord         integer not null default 0,
+  last_opened bigint not null default 0,
+  view        jsonb not null default '{}',  -- this member's posture
+  joined_at   timestamptz not null default now(),
+  primary key (canvas_id, user_id),
+  foreign key (user_id, folder_id) references folders(user_id, id) on delete set null (folder_id)
+);
+create table invites (
+  canvas_id  uuid not null references canvases(id) on delete cascade,
+  email      text not null,                 -- lower-cased
+  role       text not null check (role in ('editor','viewer')),
+  invited_by uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (canvas_id, email)
+);
+create table items (
+  canvas_id  uuid not null references canvases(id) on delete cascade,
+  id         text not null,
+  kind       text not null check (kind in ('node','edge','doc','block')),
+  data       jsonb not null,                -- the item's fields (OM-001, OM-011, OM-017, OM-018, OM-041)
+  vers       jsonb not null,                -- {group: version} per field group (ACCT-012)
+  writers    jsonb not null,                -- {group: writer id}
+  ver        bigint not null,               -- greatest of vers; the catch-up cursor (ACCT-017)
+  deleted    boolean not null default false,
+  updated_by uuid references auth.users(id) on delete set null,
+  primary key (canvas_id, id)
+);
+create unique index one_section_per_question on items
+  (canvas_id, (data->>'ownerId'), (data->>'nodeId'))
+  where kind = 'block' and data->>'kind' = 'h1' and not deleted;     -- OM-021 across people
+create unique index one_arrow_per_pair on items (canvas_id, (data->>'pairKey'))
+  where kind = 'edge' and not deleted;                                -- OM-016 across people
+create index items_catch_up on items (canvas_id, ver);
+create table folders (
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  id         text not null,
+  name       text not null default 'Untitled folder',
+  ord        integer not null default 0,
+  created_at bigint not null,               -- client clock, ms
+  primary key (user_id, id)
+);
+create table preferences (
+  user_id    uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  data       jsonb not null default '{}'    -- the preferences object of OM-032
+);
+```
+
+(`folders` must be created before `members`; it is listed last only to keep the shared tables together.) An arrow's `pairKey` is its two `{node, anchor}` ends written in sorted order, so both orientations of one pair collide.
+
+ACCT-051 — Row-level security is the whole privacy boundary, on every table: a canvas, its members list and its items are readable by its members only; items are writable by the owner and editors only; a member row's placement and posture columns (`folder_id`, `ord`, `last_opened`, `view`) are writable by that member only, by column grant; roles, invites and membership changes go only through the functions of ACCT-053; folders and preferences stay owner-only (`user_id = auth.uid()`). Revoke every privilege from the anonymous role. The publishable client key is safe to ship; no secret key appears in the client.
+
+ACCT-052 — Item writes go through one function, `save_items(canvas_id, writer_id, writes)`, running with the caller's rights so RLS applies, in one transaction per call (one act, ACCT-011). Per write and per field group it compares the stored version with the write's base version and refuses the group when the stored one is newer and its writer differs (ACCT-014); it refuses every group of a deleted item except an explicit restore by the writer who deleted it; it stamps each accepted group with `nextval('item_version')` and the writer id; and it returns, per write, the accepted versions and, for refused groups, the current row. A uniqueness violation (ACCT-050) refuses that write alone with its reason. Canvas-name writes use the same comparison on `name_ver`. Placement, posture, folders and preferences are plain upserts.
+
+ACCT-053 — Five server functions run with elevated rights, each checking the caller first: `invite(canvas_id, email, role)` (owner only; makes an existing account a member at once with the first free ink, otherwise records the invite; then sends the invitation email of [COLLAB-017](collaboration.md) — this one runs where it can send mail, e.g. an edge function); `set_role(canvas_id, user_id, role)` and `remove_member(canvas_id, user_id_or_email)` (owner only); `claim_invites()` (turns the caller's pending invites, matched by their verified email, into memberships); `delete_account()` (deletes the canvases the caller owns, which cascades to their items, members and invites, then the caller's `auth.users` row, which cascades to their memberships, folders and preferences). Leaving is a plain delete of the caller's own non-owner member row.
+
+ACCT-054 — The server never interprets text, styles, positions or posture; compile, membership, deletion and conversion are the client's. It enforces exactly two structural rules — one section per question per document, one arrow per anchor pair — plus the version guard and the roles.
+
+ACCT-055 — Live delivery: the `items`, `canvases`, `members` and `invites` tables are in the realtime publication, so each member receives saved rows their RLS lets them read (ACCT-018); deletions of items are updates of `deleted`, so they arrive like any change. Pointers, selections, document carets and live gestures ([COLLAB-041](collaboration.md) to [COLLAB-045](collaboration.md)) travel on one private broadcast-and-presence channel per canvas, authorized by membership, and are never stored.
+
+ACCT-056 — Alternatives considered. One row per canvas holding all its content (the earlier proposal): two people editing different answers overwrite each other, so collaboration is impossible. One table per item kind: the same guard four times and four live subscriptions per canvas, for no behavioral gain. A character-level merge (a CRDT per text field): no lost keystrokes even inside one block, but a merge library on the client and opaque merge state on the server; the owner chose per-block saves instead.
+
+## Edge cases
+
+ACCT-060 — A sign-in link opened in a different browser signs that browser in; the browser that requested it stays on the sent state until the user presses `Back` or reloads.
+
+ACCT-061 — Signing in with a different account than before loads that account's world; nothing from the previous account remains in memory or in the pending store (ACCT-074).
+
+ACCT-062 — Deleting a canvas while offline deletes it locally at once; the deletion goes into the pending store and is sent like any save; if someone else changed the canvas meanwhile, the deletion still stands (a deletion is not a field group).
+
+ACCT-064 — Reloading or closing the tab while offline keeps the changes in the pending store, but the reload itself shows the load failure (ACCT-021) until the network returns; the app does not open offline. The next successful load replays them (ACCT-073).
+
+ACCT-063 — A load that returns an item whose `data` is not an object is a malformed load (ACCT-021, or ACCT-028 for one canvas).
+
+ACCT-065 — A write that arrives after the user's access to its canvas ended is refused and discarded (ACCT-045), from the pending store too.
+
+ACCT-066 — The version counter is global, so versions only order saves; nothing reads a meaning into the gap between two numbers.
+
+## Out of scope
+
+Character-level merging of concurrent typing in one block, opening or working in the app without a network after a reload, any browser copy of the world beyond the pending store (ACCT-070), telemetry (none, anywhere), export and import, billing, public or link sharing.

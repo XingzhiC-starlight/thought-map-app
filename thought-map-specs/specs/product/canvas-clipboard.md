@@ -14,7 +14,7 @@ Mei selects two questions and the arrow between them and presses `⌘C`. In a ch
 
 CLIP-001 — `⌘C` is intercepted only when: the app is inside a canvas (not on the workspace page), no text field or textarea is focused, no modal is open, no document text is selected (the page selection is collapsed), no block selection stands on the page, and at least one node is selected. Otherwise the native copy proceeds untouched.
 
-CLIP-002 — The payload is `{kind: 'thought-map', nodes, edges}`: deep copies of the selected nodes and of the arrows whose BOTH ends are selected.
+CLIP-002 — The payload is `{kind: 'thought-map', nodes, edges}`: deep copies of the selected nodes and of the arrows whose BOTH ends are selected. Document frames are never copied ([FRAME-010](document-frames.md)), and pasting inside a frame never adds a question to its document ([FRAME-035](document-frames.md)).
 
 CLIP-003 — `text/plain` receives the selected nodes' non-empty trimmed texts, newline-joined in compile reading order ([DOC-011](documents.md)), so pasting into other apps yields readable text.
 

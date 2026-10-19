@@ -66,7 +66,7 @@ COLLAB-042 — Remote selection: nodes another person has selected wear a 2px ou
 
 COLLAB-043 — While another person edits a node's text in place, the node also wears their name tag above its top-left corner, and its text updates as each of their saves lands ([ACCT-010](account-and-data.md)).
 
-COLLAB-044 — Live gestures: while another person moves or resizes nodes, those nodes move and resize on your map as they do, streamed like pointers (COLLAB-041), and settle where they release. Nothing else of their gestures is shown — no marquee, arrow preview, guide, snap mark or chip.
+COLLAB-044 — Live gestures: while another person moves or resizes nodes, or moves or resizes a document's frame with its contents ([FRAME-051](document-frames.md)), those nodes and frames move and resize on your map as they do, streamed like pointers (COLLAB-041), and settle where they release. Nothing else of their gestures is shown — no marquee, arrow preview, guide, snap mark, drop outline or chip.
 
 COLLAB-045 — Document presence: on a document page, the block another person's caret is in — a header, a paragraph or a list item; while they hold a selection, the row its moving end is in — shows a 2px bar in their ink at the left edge of its gutter for as long as their caret stays there ([CCOL-013](../design/components-collab.md)); hovering the row still shows your hover controls beside it. In the expanded library, a document's row carries the initials squares of the other people who have it open, at the right of its meta line; the collapsed rail shows none.
 

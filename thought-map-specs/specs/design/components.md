@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Every surface that renders on or over the canvas, with exact dimensions and styles: the frame and grid, nodes and their silhouettes, badge, selection marks, arrows and previews, guide marks, the tool dock and flyouts, the floating toolbar and its popovers, the zoom widget and MAP SETTINGS, the `VIEWING MAP` pill, the section popover, the section chip, the compass, and every icon path. Document-pane and library surfaces are in [components-document.md](components-document.md); the workspace page in [components-workspace.md](components-workspace.md); dialogs, toast and status word in [components-dialogs.md](components-dialogs.md). Colors and sizes reference [tokens.json](tokens.json) by name where useful; literal values are given so nothing needs lookup. IDs: `COMP-`.
+Every surface that renders on or over the canvas, with exact dimensions and styles: the frame and grid, nodes and their silhouettes, badge, selection marks, arrows and previews, guide marks, the tool dock and flyouts, the floating toolbar and its popovers, the zoom widget and MAP SETTINGS, the `VIEWING MAP` pill, the section popover, the section chip, document frames and their tabs, the compass, and every icon path. Document-pane and library surfaces are in [components-document.md](components-document.md); the workspace page in [components-workspace.md](components-workspace.md); dialogs, toast and status word in [components-dialogs.md](components-dialogs.md). Colors and sizes reference [tokens.json](tokens.json) by name where useful; literal values are given so nothing needs lookup. IDs: `COMP-`.
 
 ## Worked example
 
@@ -16,7 +16,7 @@ COMP-001 — The app frame fills the viewport (`100vw × 100vh`, overflow hidden
 
 COMP-002 — The canvas surface fills its region, background `--primary-200 #EEE6D7`, overflow hidden. With Grid on it draws the hierarchical line grid: levels L = 0, 1, 2, … with canvas spacing `24 × 4^L`; a level renders while its screen spacing `s = 24 × 4^L × zoom` is at most 3072px, as full-viewport 1px vertical and horizontal screen-fixed lines colored `rgba(154, 123, 79, α)` with `α = 0.18 × clamp((s − 12) / 36, 0, 1)` (levels with α = 0 are skipped — no level renders below 12px spacing); the lines are offset by the pan; coarser levels paint over finer ones and coincident lines stack alpha — that stacking is the only major-line emphasis. Implementation: one `linear-gradient` pair per level in the background image, coarsest first, `background-size s×s`, `background-position panX panY`.
 
-COMP-003 — The world layer is translated by the pan and scaled by the zoom (`transform-origin 0 0`); during a pan nudge it transitions `transform 180ms cubic-bezier(0.2,0,0,1)`, otherwise none. Arrows render in one SVG layer beneath the node layer; marks and guides render above nodes.
+COMP-003 — The world layer is translated by the pan and scaled by the zoom (`transform-origin 0 0`); during a pan nudge it transitions `transform 180ms cubic-bezier(0.2,0,0,1)`, otherwise none. Document frames render in their own layer beneath the arrows ([FRAME-012](../product/document-frames.md)); arrows render in one SVG layer beneath the node layer; marks and guides render above nodes.
 
 ### Nodes
 
@@ -91,6 +91,12 @@ COMP-051 — Section popover ([SPLIT-017](../product/split-view.md)): the toolba
 COMP-052 — MAP SETTINGS popover: absolute right 14 / bottom 52, width 216, white, `1px solid #9A7B4F`, radius 0, hover shadow, padding 14px, z 45. Eyebrow `MAP SETTINGS` (label face 8px, 0.12em, `#9A7B4F`, margin-bottom 10). Rows: flex, 8px gap, padding 5px 0; a 14×14 box — checked: background and border `#3A2A14` with a white `✓` at 9px 800; unchecked: white with `1px solid #9A7B4F` — then the label in the body face 11px `#3F3020`. Footer note: 9.5px muted, line-height 1.5, margin-top 10, padding-top 10, border-top `1px solid #F6F1E7`. Account rows: a block with the same hairline separator; rows in the row grammar (padding 5px 0, body face 11px `#3F3020`); the email line 10.5px muted ellipsized; `Delete account…` in `#F4845F`.
 
 COMP-053 — Section chip (drag proxy): fixed at `(pointerX + 14, pointerY + 12)`, width 232, white, `1px solid #9A7B4F`, radius 0, hover shadow, padding 9px 11px, pointer-events none, z 95. A row with 9px gap: the ordinal (label face 8px, 0.08em, 700, `#A97415`, padding-top 3) and the text (heading face 700 12.5px, line-height 1.4, `#3F3020`, 3-line clamp; untitled: `#BFA37A` italic). The note (member drags): margin-top 8, padding-top 7, border-top `1px solid #F6F1E7`, label face 7.5px, 0.1em, `#A97415`. Snap-back: the chip moves to the node's screen top-left over 190ms (`left`/`top` with the house easing) while fading to opacity 0.2 (`opacity 190ms ease`), then unmounts.
+
+### Document frames
+
+COMP-054 — Document frame ([FRAME-012](../product/document-frames.md)): an absolute box at the frame's (x, y), w × h, in the frame layer (COMP-003), `box-sizing: border-box`, background `rgba(251, 248, 242, 0.45)`, a 1px screen-fixed border `#9A7B4F` (1 / zoom canvas units), radius 0, no shadow, pointer-events none. Its tab is screen-fixed (scaled by 1 / zoom from the frame's top-left, its bottom edge on the frame's top border): height 20, padding 0 8px, background `#FBF8F2`, `1px solid #9A7B4F` with no bottom border, radius 0, the heading face 600 at 11px, color `#3F3020`, `white-space: nowrap`, ellipsis, min-width 48, max-width the larger of 48 and the frame's on-screen width; `Untitled` in `#BFA37A` italic. Cursor on the tab: `move` when editable with Select armed, `crosshair` with a creation tool armed, the ground's `grab` on the read-only map. Selected: the frame wears `0 0 0 2px #5E452C` screen-fixed and the tab's border turns `#5E452C`. Renaming: the tab holds an input in the same face, size and color, growing with its text, with no box or focus ring ([CDOC-007](components-document.md)).
+
+COMP-055 — Frame drop outline ([FRAME-031](../product/document-frames.md)): the frame's outline becomes `0 0 0 2px #A97415` screen-fixed and its background `rgba(169, 116, 21, 0.08)`; same-frame cuts in and out.
 
 ### Compass
 

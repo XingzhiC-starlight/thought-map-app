@@ -2,11 +2,11 @@
 
 ## Purpose
 
-The data every other spec file talks about: the account's world of canvases and folders, the nodes and arrows inside a canvas, the documents compiled from its questions, the one canonical answer each question owns, and the canvas's presentation of slides. Every rule here is a structural invariant; the files that follow describe how the user changes these objects. IDs: `OM-`.
+The data every other spec file talks about: the account's world of canvases and folders, the nodes and arrows inside a canvas, the documents compiled from its questions and the frame each draws on the map, the one canonical answer each question owns, and the canvas's presentation of slides. Every rule here is a structural invariant; the files that follow describe how the user changes these objects. IDs: `OM-`.
 
 ## Worked example
 
-Mei signs in and opens her canvas "Human memory". On it sit a large circle shape labelled "HUMAN MEMORY", a yellow question "Why do we remember emotional events more vividly?", a sage question "Can a memory be edited after the fact?", and an arrow from the circle to the first question. She selects the two questions and presses Compile: a document "Why do we remember emotional events more vividly?" appears with two sections. Under the second section she writes "The reconsolidation literature says yes, within limits." That paragraph is now the canonical answer of the node "Can a memory be edited after the fact?": if she compiles a second document containing that question, the same paragraph appears there too, and editing it in either document edits it in both. The circle shape never appears in any document.
+Mei signs in and opens her canvas "Human memory". On it sit a large circle shape labelled "HUMAN MEMORY", a yellow question "Why do we remember emotional events more vividly?", a sage question "Can a memory be edited after the fact?", and an arrow from the circle to the first question. She selects the two questions and presses Compile: a document "Why do we remember emotional events more vividly?" appears with two sections, and a frame named after it wraps the two questions on the map. Under the second section she writes "The reconsolidation literature says yes, within limits." That paragraph is now the canonical answer of the node "Can a memory be edited after the fact?": if she compiles a second document containing that question, the question leaves the first document for the second and the same paragraph comes with it. The circle shape never appears in any document.
 
 ## Behaviors
 
@@ -49,7 +49,7 @@ OM-016 — No two edges share the same `{a, aAnchor, b, bAnchor}` pair in either
 
 ### Document and blocks
 
-OM-017 — A document is `{id, name, createdAt, blocks: Block[]}`. `createdAt` is a Unix millisecond timestamp.
+OM-017 — A document is `{id, name, createdAt, frame: {x, y, w, h}, blocks: Block[]}`. `createdAt` is a Unix millisecond timestamp. `frame` is the document's rectangle on the map in canvas units ([FRAME-010](document-frames.md)).
 
 OM-018 — A block is one of: `{id, kind: 'h1', nodeId}` (a section marker), `{id, kind: 'p', text, marks}` (a paragraph), `{id, kind: 'li', list: 'ul' | 'ol', depth: 0..3, text, marks}` (a list item).
 
@@ -59,7 +59,7 @@ OM-019 — An `h1` block is a pure membership marker: it stores only the id of a
 
 OM-020 — A section renders as the node's `text` (the header) followed by the node's canonical answer, in place. Editing the header edits the node's text; editing the body edits the canonical answer. One node, one header string, one answer, everywhere.
 
-OM-021 — Membership rule: a document contains at most ONE `h1` block per `nodeId`. Every add-to-document operation is idempotent: adding a question that is already a member jumps to its section and never creates a second one.
+OM-021 — Membership rule: across all of a canvas's documents there is at most ONE `h1` block per `nodeId` — a question belongs to at most one document ([FRAME-001](document-frames.md)). Every add-to-document operation is idempotent: adding a question that is already a member jumps to its section and never creates a second one; adding a question that belongs to another document moves its section there ([FRAME-002](document-frames.md)).
 
 OM-022 — The canonical answer store is `answers: {[nodeId]: Block[]}` holding `p`/`li` blocks only. An absent key, and an empty array, both mean "unanswered".
 
@@ -112,7 +112,7 @@ OM-038 — A fresh canvas is born empty: no nodes, edges, docs, answers or slide
 
 OM-039 — A document always has at least one section: the act that removes its last section deletes the document with it ([DEL-025](deletion.md)). Only a document saved before that rule may still hold zero sections ([DEL-028](deletion.md)).
 
-OM-040 — Two documents may hold sections for the same question; they render the same header and the same answer, and either edit updates both.
+OM-040 — No two documents hold sections for the same question. A canvas saved before this rule may still hold such a pair; the next act that puts the question into a document takes it out of both ([FRAME-050](document-frames.md)).
 
 ## Out of scope
 

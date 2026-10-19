@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Every act that destroys or detaches content: the end-of-question dialog shared by deleting a question and converting a question to a shape, removing a section from one document, the rule that a document left with no sections is deleted with them, deleting a document, a canvas, or a folder, and leaving a shared canvas. Account deletion is in [account-and-data.md](account-and-data.md). IDs: `DEL-`.
+Every act that destroys or detaches content: the end-of-question dialog shared by deleting a question and converting a question to a shape, removing a section from one document, the rule that a document left with no sections is deleted with them, the dialog for an act that moves a document's last questions to another, deleting a document, a canvas, or a folder, and leaving a shared canvas. Account deletion is in [account-and-data.md](account-and-data.md). IDs: `DEL-`.
 
 ## Worked example
 
-Mei selects "Can a memory be edited after the fact?" on the map and presses Delete. A dialog opens: `Delete this question?` — "The question node and 2 arrows are removed from the map. Its section is removed from all 2 documents named below, and its written answer is destroyed — there is no undo across documents. The 1 document left with no sections, marked below, is deleted too." Two bordered rows list "Retrieval notes · 1 SECTION · WRITTEN · DOCUMENT DELETED" and "Why do we remember… · 1 SECTION · WRITTEN". She presses `Delete everywhere`: the node and its arrows vanish, the section leaves both documents, and "Retrieval notes", whose only question this was, leaves the library. The toast says `Deleted everywhere — 1 emptied document deleted`. Later, from a section's `⋮` she picks `Remove from this document` on another question: the section leaves that document silently, the node and its answer untouched. When she tries the same on a document's one remaining section, a dialog asks first: `Delete "Sleep and recall"?` — removing the last section deletes the document.
+Mei selects "Can a memory be edited after the fact?" on the map and presses Delete. A dialog opens: `Delete this question?` — "The question node and 2 arrows are removed from the map. Its section is removed from the 1 document named below, and its written answer is destroyed — there is no undo across documents. The 1 document left with no sections, marked below, is deleted too." One bordered row lists "Retrieval notes · 1 SECTION · WRITTEN · DOCUMENT DELETED". She presses `Delete everywhere`: the node and its arrows vanish, and "Retrieval notes", whose only question this was, leaves the library and its frame leaves the map. The toast says `Deleted everywhere — 1 emptied document deleted`. Later, from a section's `⋮` she picks `Remove from this document` on another question: the section leaves that document silently, the node and its answer untouched. When she tries the same on a document's one remaining section, a dialog asks first: `Delete "Sleep and recall"?` — removing the last section deletes the document.
 
 ## Behaviors
 
@@ -26,7 +26,7 @@ DEL-012 — Body, assembled from these fragments in order. First sentence: `The 
 
 DEL-013 — Actions: with memberships `Cancel · Delete everywhere` (dark); with no memberships `Cancel · Delete question` / `Delete questions` (dark). There is no choice to keep the written material: a question's sections and answer never outlive it. The invisible latent answer's destruction is always named in the body.
 
-DEL-014 — Delete everywhere: the nodes, every arrow touching them, their section markers in every document, and their canonical answers are destroyed, and every document left with no sections is deleted (DEL-025). The canvas change (nodes and arrows) is one undo step; the document and answer changes are not undoable. Numbering closes the gaps. Toast `Deleted everywhere`, or, when documents were deleted, `Deleted everywhere — 1 emptied document deleted` / `Deleted everywhere — E emptied documents deleted`.
+DEL-014 — Delete everywhere: the nodes, every arrow touching them, their section markers, and their canonical answers are destroyed, and every document left with no sections is deleted (DEL-025). The canvas change (nodes and arrows) is one undo step; the document and answer changes are not undoable. Numbering closes the gaps. Toast `Deleted everywhere`, or, when documents were deleted, `Deleted everywhere — 1 emptied document deleted` / `Deleted everywhere — E emptied documents deleted`.
 
 DEL-015 — Retired with "Keep in documents" ([NEW-59](../_extraction-notes.md)). No act leaves a question's section behind as document-local text any more.
 
@@ -34,7 +34,7 @@ DEL-016 — Shapes and arrows delete without confirmation ([SEL-036](canvas-sele
 
 ### Removing a section from one document
 
-DEL-020 — "Remove from this document" on any section but the document's last is non-destructive by construction and therefore never confirmed: the section marker leaves this document only; the node, its canonical answer and its arrows are untouched; numbering closes the gap. It is one step on the page's undo stack ([EDIT-080](documents-editing.md)). Toast `Removed from "<name>"` (the document name through the 52-character truncation). Exactly two affordances, identical in effect: the section header's `⋮` entry ([EDIT-005](documents-editing.md)) and the section popover of the floating toolbar's `Section 0N ▾` chip ([SPLIT-017](split-view.md)). The outline rail is not one.
+DEL-020 — "Remove from this document" on any section but the document's last is non-destructive by construction and therefore never confirmed: the section marker leaves this document only; the node, its canonical answer and its arrows are untouched, and the node stays where it stands, inside the document's frame or not, which keeps its size ([FRAME-015](document-frames.md), [FRAME-035](document-frames.md)); numbering closes the gap. It is one step on the page's undo stack ([EDIT-080](documents-editing.md)). Toast `Removed from "<name>"` (the document name through the 52-character truncation). Exactly two affordances, identical in effect: the section header's `⋮` entry ([EDIT-005](documents-editing.md)) and the section popover of the floating toolbar's `Section 0N ▾` chip ([SPLIT-017](split-view.md)). The outline rail is not one.
 
 DEL-021 — A question removed from its last document keeps its canonical answer latent ([OM-025](object-model.md)).
 
@@ -44,13 +44,15 @@ DEL-023 — Undo and redo on the page never empty a document: a step whose write
 
 ### Documents left with no sections
 
-DEL-025 — A document never has zero sections. Every act that removes a document's last section deletes the document with it: Delete everywhere (DEL-014), converting to shapes (DEL-033), and removing its last section from the page (DEL-022); deleting a canvas deletes all of its documents anyway (DEL-043). It holds whether the sections go in one act or over several: the act that takes the last one deletes the document. The document's own blocks go with it.
+DEL-025 — A document never has zero sections. Every act that removes a document's last section deletes the document with it: Delete everywhere (DEL-014), converting to shapes (DEL-033), removing its last section from the page (DEL-022), and moving its last questions into another document (DEL-029); deleting a canvas deletes all of its documents anyway (DEL-043). It holds whether the sections go in one act or over several: the act that takes the last one deletes the document. The document's own blocks go with it.
 
 DEL-026 — A document deleted this way is gone exactly as in DEL-051: its row leaves the library; if it was open it closes, the library expands and the member highlight freezes ([SPLIT-034](split-view.md)); anyone else with it open sees it close ([COLLAB-053](collaboration.md)). Nothing brings it back — `⌘Z` after the act restores only what the canvas's stack holds (DEL-063).
 
 DEL-027 — Which documents go is decided when the act lands, not when its dialog opened (DEL-061): a document that gained a section in the meantime survives, and one that lost its other sections in the meantime goes. The check runs where the change is saved, so two people who each remove one of a document's last two sections at the same moment still delete it.
 
 DEL-028 — A document that already holds zero sections, saved before this rule existed, is left as it is: its row shows `0 SECTIONS`, and it is deleted from the library like any other (DEL-050).
+
+DEL-029 — An act that puts questions into a document — a drop into a frame, compile, the toolbar's document chip or a drop on the page ([FRAME-002](document-frames.md)) — and would leave one or more of their old documents with no sections asks first. Title: `Delete "<name>"?` for one emptied document (its name through the 52-character truncation), `Delete E documents?` for several. Body: `Moving its last question to "<target>" leaves it with no sections, so it is deleted.` / `Moving their last questions to "<target>" leaves them with no sections, so they are deleted.`, where target is the receiving document's name through the same truncation — for compile, the name the new document will take ([DOC-013](documents.md)); then ` Its own text is destroyed with it.` / ` Their own text is destroyed with them.` when any of them holds non-whitespace own text; then ` There is no undo.` Rows (DEL-002) list each emptied document. Actions `Cancel · Move and delete` (dark). Confirm completes the act and deletes the emptied documents as DEL-026 describes; Cancel leaves everything as it was before the act ([FRAME-003](document-frames.md)). The deletion is on no undo stack.
 
 ### Converting a question to a shape
 
@@ -60,15 +62,15 @@ DEL-031 — Title: `Convert this question to a shape?` / `Convert N questions to
 
 DEL-032 — Actions, every branch: `Cancel · Convert to shape` / `Convert to shapes` (dark).
 
-DEL-033 — Effect, every branch: the node's `type` becomes `shape`, keeping its look (fill, text, text color, size, position, square kind), its arrows and its text; the badge goes and the node stops compiling. Its sections leave every document, and every document left with no sections is deleted (DEL-025). The canonical answer is ALWAYS destroyed — no answer ever rides latently on a shape. The type change is one undo step; the document and answer changes are not undoable.
+DEL-033 — Effect, every branch: the node's `type` becomes `shape`, keeping its look (fill, text, text color, size, position, square kind), its arrows and its text; the badge goes and the node stops compiling. Its section leaves its document, and a document left with no sections is deleted (DEL-025). The canonical answer is ALWAYS destroyed — no answer ever rides latently on a shape. The type change is one undo step; the document and answer changes are not undoable.
 
 DEL-034 — Toasts: with memberships `Converted — sections removed from N document` / `… from N documents`, with `, 1 emptied document deleted` / `, E emptied documents deleted` appended when documents were deleted; no memberships but a written answer `Now a shape — answer discarded`; pristine `Now a shape — badge off, no longer compiles` for one, `N questions are now shapes` for several.
 
 ### Deleting a document
 
-DEL-050 — The library row's `⋮ → Delete…` opens the dialog `Delete "<name>"?` (the name through the 52-character truncation) with the body `The document is destroyed. The questions and their written answers stay on the map, untouched.` and actions `Cancel · Delete document` (dark).
+DEL-050 — The library row's `⋮ → Delete…`, and `Delete` or `⌫` with the document's frame selected ([FRAME-025](document-frames.md)), open the dialog `Delete "<name>"?` (the name through the 52-character truncation) with the body `The document and its frame are destroyed. The questions and their written answers stay on the map, untouched.` and actions `Cancel · Delete document` (dark).
 
-DEL-051 — Confirm destroys the document; canonical answers survive (a question losing its last membership goes latent, silently). If the document was open it closes, the library expands and the member highlight freezes ([SPLIT-034](split-view.md)). Toast `Document deleted`. Not undoable.
+DEL-051 — Confirm destroys the document and its frame; canonical answers survive (a question losing its last membership goes latent, silently). If the document was open it closes, the library expands and the member highlight freezes ([SPLIT-034](split-view.md)). Toast `Document deleted`. Not undoable.
 
 ### Deleting a canvas
 

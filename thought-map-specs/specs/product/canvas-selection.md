@@ -2,7 +2,7 @@
 
 ## Purpose
 
-How nodes and arrows are selected, moved and resized; the marks a selection shows; and the floating contextual toolbar with its style popovers, style copy/paste, the Convert control and the Compile chip. IDs: `SEL-`.
+How nodes and arrows are selected, moved and resized (frames: [document-frames.md](document-frames.md)); the marks a selection shows; and the floating contextual toolbar with its style popovers, style copy/paste, the Convert control and the Compile chip. IDs: `SEL-`.
 
 ## Worked example
 
@@ -12,7 +12,7 @@ Mei drags a marquee across three yellow questions. Each gets a thin dark outline
 
 ### Selecting
 
-SEL-001 — Selection acts only while the canvas is editable ([SPLIT-001](split-view.md)). A left press on a node selects it alone (replacing the selection) unless it is already selected, in which case the selection is kept. Shift-press toggles the node in or out of the selection without starting a move. Any node selection clears the edge selection and vice versa.
+SEL-001 — Selection acts only while the canvas is editable ([SPLIT-001](split-view.md)). A press on a document frame's tab selects the frame alone ([FRAME-020](document-frames.md)); a press elsewhere inside a frame is a press on the ground or the item there. A left press on a node selects it alone (replacing the selection) unless it is already selected, in which case the selection is kept. Shift-press toggles the node in or out of the selection without starting a move. Any node selection clears the edge selection and the frame selection, and vice versa.
 
 SEL-002 — A press on a node while a creation tool is armed never selects or moves that node: it creates a new node on top of it ([CANVAS-017](canvas.md)).
 
@@ -28,7 +28,7 @@ SEL-007 — Opening a document, changing layout, switching canvas, undo/redo, an
 
 ### Moving
 
-SEL-008 — A press on a selected node (or an unselected one, which selects it) starts a potential group move of every selected node; a pre-gesture snapshot is captured at the press. Below `2 / zoom` canvas units of travel (|dx| + |dy|, i.e. 2 screen px) nothing moves and release adds no undo entry. Crossing it starts the move; the nodes follow the pointer with snapping applied ([SNAP-001](canvas-snapping.md)); release pushes the pre-gesture snapshot as one undo step.
+SEL-008 — A press on a selected node (or an unselected one, which selects it) starts a potential group move of every selected node; a pre-gesture snapshot is captured at the press. Below `2 / zoom` canvas units of travel (|dx| + |dy|, i.e. 2 screen px) nothing moves and release adds no undo entry. Crossing it starts the move; the nodes follow the pointer with snapping applied ([SNAP-001](canvas-snapping.md)); release pushes the pre-gesture snapshot as one undo step. On release, a moved question whose center has newly entered a document's frame joins that document, and frames grow to keep their members inside; both are part of the same step ([FRAME-014](document-frames.md), [FRAME-030](document-frames.md)).
 
 SEL-009 — While a move is live the floating toolbar hides and the guide marks of [canvas-snapping.md](canvas-snapping.md) may draw; on release both resolve on the same frame.
 
@@ -55,7 +55,7 @@ SEL-018 — Marks follow the item's on-screen size, never the zoom level alone. 
 
 ### The floating toolbar
 
-SEL-019 — The toolbar shows whenever the canvas is editable and at least one node (node bar) or at least one arrow (arrow bar, [ARROW-011](canvas-arrows.md)) is selected, and no drag, marquee or in-place text edit is in progress.
+SEL-019 — The toolbar shows whenever the canvas is editable and at least one node (node bar), at least one arrow (arrow bar, [ARROW-011](canvas-arrows.md)) or a frame (frame bar, [FRAME-024](document-frames.md)) is selected, and no drag, marquee or in-place text edit is in progress.
 
 SEL-020 — Placement: the bar's bottom sits 48 screen px above the top of the selection's extent (nodes: the union bounding box; arrows: the endpoints plus a curved path's sampled apex or an elbow's stubs); when `extentTop − 48 − 38 < 8` (38 is the estimated bar height) it flips to sit 48px below the extent's bottom, its top clamped to `viewportHeight − 46`. Horizontally it centers on the bounding box's center x (nodes) or the midpoint x between the endpoints (arrows) and clamps inside the viewport with an 8px margin. Multi-selections use the union of their items' extents.
 
@@ -95,7 +95,7 @@ SEL-033 — The Convert control depends on the selection: pure questions → an 
 
 SEL-034 — Shape → question snaps the node to question form: `type: 'question'`, `shape: 'square'`, `fill` = the working question color, `borderColor: 'none'`, `borderStyle: 'solid'`, `opacity: 100`, the badge on, compilable and palette-constrained from then on — keeping its text, text color, position, size and arrows. No document content is created; the new question is born unanswered. One undo step. Toast `Now a question — badge on, compiles` for one, `N shapes are now questions` for several.
 
-SEL-035 — Compile ([DOC-010](documents.md)) acts on the question nodes of the selection; shapes and arrows in it are ignored.
+SEL-035 — Compile ([DOC-010](documents.md)) acts on the question nodes of the selection, members of other documents included; shapes and arrows in it are ignored.
 
 ### Deleting from the canvas
 

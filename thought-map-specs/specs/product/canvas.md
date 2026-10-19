@@ -67,7 +67,7 @@ CANVAS-021 — A node is "flat" when its fill is `none` or its kind draws as a s
 
 CANVAS-022 — Fill opacity applies to the fill color's alpha only (`opacity / 100`); border, text and badge render at full opacity.
 
-CANVAS-023 — Nodes render in stacking order (later nodes on top); creation and paste append on top; Bring to front and Send to back move the selected nodes to either end ([SEL-045](canvas-selection.md)). Arrows render beneath all nodes.
+CANVAS-023 — Nodes render in stacking order (later nodes on top); creation and paste append on top; Bring to front and Send to back move the selected nodes to either end ([SEL-045](canvas-selection.md)). Arrows render beneath all nodes, and document frames beneath all arrows ([FRAME-012](document-frames.md)).
 
 ### In-place text editing
 
@@ -89,7 +89,7 @@ CANVAS-030 — Zooming about a point keeps the canvas point under that screen po
 
 CANVAS-031 — The zoom widget (bottom-right) shows `−`, the zoom percent (rounded), `+`, a divider and the gear. `−` and `+` zoom by ÷1.25 and ×1.25 about the viewport center.
 
-CANVAS-032 — Clicking the percent zooms to fit all nodes: zoom = `clamp(min((W − 180) / bboxW, (H − 180) / bboxH), 5%, 115%)` (90px padding on each side) with the bounding box centered in the viewport; with no nodes it does nothing. Tooltip `Zoom to fit`.
+CANVAS-032 — Clicking the percent zooms to fit all nodes and document frames, tabs included ([FRAME-053](document-frames.md)): zoom = `clamp(min((W − 180) / bboxW, (H − 180) / bboxH), 5%, 115%)` (90px padding on each side) with the bounding box centered in the viewport; with no nodes it does nothing. Tooltip `Zoom to fit`.
 
 CANVAS-033 — Pan and zoom changes are never undoable and never dismiss the member highlight.
 
@@ -107,7 +107,7 @@ CANVAS-037 — With `Grid` on, the canvas draws the hierarchical line grid of [C
 
 CANVAS-038 — The canvas's undo is yours alone and covers the canvas only; each document's page has its own stack ([EDIT-080](documents-editing.md)), and `⌘Z` reaches one or the other by [KEY-014](keyboard.md): each entry records, for every item and field group ([ACCT-012](account-and-data.md)) your action changed, the value before and the version your action saved. The stack holds 80 steps; a new undoable action clears the redo stack. `⌘Z` undoes, `⇧⌘Z` redoes; on this stack both are inert while the map is read-only.
 
-CANVAS-039 — Undoable (one step each): node create; move; resize; delete; style change; restack (Bring to front, Send to back, [SEL-045](canvas-selection.md)); convert; arrow create, edit, re-anchor and delete; node text commit; paste. Never on this stack: document edits, header text typed on the page, mints, canonical answers and memberships — those are the page's ([EDIT-080](documents-editing.md)). On no stack at all: slides — adding, retitling, reordering, deleting ([PRES-013](presentation.md)) — pan and zoom, working-choice and working-setup changes, canonical answers and memberships ([OM-010](object-model.md)) — `⌘Z` after an end-of-question act ([DEL-010](deletion.md)) restores the node but neither its memberships nor its answer.
+CANVAS-039 — Undoable (one step each): node create; move, a drop into a frame included with the memberships it changes and the frames it grows ([FRAME-032](document-frames.md)); resize; delete; style change; restack (Bring to front, Send to back, [SEL-045](canvas-selection.md)); convert; arrow create, edit, re-anchor and delete; node text commit; paste; frame move and frame resize ([FRAME-021](document-frames.md), [FRAME-022](document-frames.md)). Never on this stack: document edits, header text typed on the page, mints, canonical answers and memberships changed on the page or by its chip — those are the page's ([EDIT-080](documents-editing.md)). On no stack at all: compiling; merging documents ([FRAME-041](document-frames.md)); renaming a document in the library or on its frame's tab; slides — adding, retitling, reordering, deleting ([PRES-013](presentation.md)) — pan and zoom, working-choice and working-setup changes, canonical answers and memberships ([OM-010](object-model.md)) — `⌘Z` after an end-of-question act ([DEL-010](deletion.md)) restores the node but neither its memberships nor its answer.
 
 CANVAS-040 — Undo writes back the recorded values of the step's groups that still hold the version the step saved; a group someone else — another person, or your own other tab or device — has saved since is skipped, and their newer change stands. Undoing a creation deletes the item only when none of its groups has been saved by anyone else since; otherwise the item stays. Undoing a deletion restores the item (the one write a deleted item accepts, [ACCT-013](account-and-data.md)). A step with nothing left to apply is dropped and the next one is undone in the same press. Redo is the same in reverse. Undo and redo clear the node selection, the edge selection, any in-place edit and any open toolbar popover.
 
@@ -135,4 +135,4 @@ CANVAS-050 — With a yellow question selected and the floating toolbar showing,
 
 ## Out of scope
 
-Frames or containment: no node is ever inside another, and moving a shape never moves the nodes drawn on top of it. Styles and exact dimensions of the dock, flyouts, badge, grid and widgets ([components.md](../design/components.md)); selection, marks and the floating toolbar ([canvas-selection.md](canvas-selection.md)); arrows ([canvas-arrows.md](canvas-arrows.md)); clipboard ([canvas-clipboard.md](canvas-clipboard.md)); snapping ([canvas-snapping.md](canvas-snapping.md)); the read-only map ([split-view.md](split-view.md)).
+Containment outside document frames: no node is ever inside another, and moving a shape never moves the nodes drawn on top of it; a document's frame is the one container, and it is not a node ([document-frames.md](document-frames.md)). Styles and exact dimensions of the dock, flyouts, badge, grid and widgets ([components.md](../design/components.md)); selection, marks and the floating toolbar ([canvas-selection.md](canvas-selection.md)); arrows ([canvas-arrows.md](canvas-arrows.md)); clipboard ([canvas-clipboard.md](canvas-clipboard.md)); snapping ([canvas-snapping.md](canvas-snapping.md)); the read-only map ([split-view.md](split-view.md)).

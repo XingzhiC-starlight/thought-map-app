@@ -22,7 +22,7 @@ GRAM-004 — No scrim anywhere except behind a modal dialog (`rgba(63,48,32,0.38
 
 GRAM-005 — Sections on the page are typography, not containers: one continuous page separated by headings, indentation and whitespace; no per-section borders, backgrounds or cards.
 
-GRAM-006 — Double-click renames everywhere a name is shown as text (library rows, canvas nodes, outline rows, workspace tiles and folder titles). The document title is a permanently live inline input instead. Every rename — and every edit that opens on existing text in its own field: the node editor ([CANVAS-024](../product/canvas.md)) and the slide title ([PRES-030](../product/presentation.md)) — starts with the whole text selected, never with the caret moved to the end. The caret goes to the end only when the user presses →, which collapses the selection after the last character (← collapses it before the first); from then on the field behaves as any text field.
+GRAM-006 — Double-click renames everywhere a name is shown as text (library rows, canvas nodes, outline rows, document frame tabs, workspace tiles and folder titles). The document title is a permanently live inline input instead. Every rename — and every edit that opens on existing text in its own field: the node editor ([CANVAS-024](../product/canvas.md)) and the slide title ([PRES-030](../product/presentation.md)) — starts with the whole text selected, never with the caret moved to the end. The caret goes to the end only when the user presses →, which collapses the selection after the last character (← collapses it before the first); from then on the field behaves as any text field.
 
 GRAM-007 — Actions live in one overflow (`⋮`) menu per item, not in icon rows; destructive actions sit last in the menu, in the destructive ink, behind their confirmation dialog when the act destroys content.
 
@@ -40,7 +40,7 @@ GRAM-012 — Tiles show content parity: a canvas tile carries its name, its ques
 
 ### Color reservations
 
-GRAM-013 — Transient amber `#A97415` is reserved for marks that live only inside a gesture: the live arrow preview, the landing-anchor dot, insertion lines and outlines, drag-chip ordinals and labels, outline reorder indicators, folder drop highlights, and — at 50% opacity — alignment guides and dimension tick runs. Nothing persistent is ever amber.
+GRAM-013 — Transient amber `#A97415` is reserved for marks that live only inside a gesture: the live arrow preview, the landing-anchor dot, insertion lines and outlines, drag-chip ordinals and labels, outline reorder indicators, folder drop highlights, frame drop outlines, and — at 50% opacity — alignment guides and dimension tick runs. Nothing persistent is ever amber.
 
 GRAM-014 — Teal `#7BC8B2` marks connection dots and the minted-node arrival flash; it also appears as one option in the shape-fill and arrow-color lists.
 

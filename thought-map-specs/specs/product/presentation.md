@@ -62,7 +62,7 @@ PRES-033 — A viewer ([COLLAB-003](collaboration.md)) opens the view, steps thr
 
 PRES-040 — A slide is a 16:9 page of 1280 × 720 slide units on a white ground, drawn the same way everywhere it appears — stage, thumbnail, presenting, PNG and PDF — only scaled ([CPRS-020](../design/components-presentation.md)). The title sits at the top left; the graph fills the area below it.
 
-PRES-041 — The graph is drawn by the canvas renderer with editing disabled and every system mark off: no grid, no selection, member, remote or arrival outlines, no handles, dots, guides, pointers or tags. Type badges follow the `Show type badge on questions` setting ([CANVAS-019](canvas.md)). Nodes keep their stacking order ([CANVAS-023](canvas.md)); arrows draw beneath them.
+PRES-041 — The graph is drawn by the canvas renderer with editing disabled and every system mark off: no grid, no document frames ([FRAME-010](document-frames.md)), no selection, member, remote or arrival outlines, no handles, dots, guides, pointers or tags. Type badges follow the `Show type badge on questions` setting ([CANVAS-019](canvas.md)). Nodes keep their stacking order ([CANVAS-023](canvas.md)); arrows draw beneath them.
 
 PRES-042 — Fit: the bounding box of the slide's existing nodes, padded by 24 canvas units on every side, is scaled to fit the graph area — `scale = min(areaW / boxW, areaH / boxH, 2)` — and centered in it. The type badge's size floor ([CANVAS-018](canvas.md)) uses this scale as its zoom. A slide whose nodes are all gone shows its title over an empty area.
 

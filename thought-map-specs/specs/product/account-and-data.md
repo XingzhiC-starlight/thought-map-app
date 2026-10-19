@@ -53,7 +53,7 @@ ACCT-010 — Every change saves automatically, item by item: 350ms after the las
 
 ACCT-011 — Per item, at most one write is in flight at a time; a change landing mid-write queues exactly one follow-up carrying the latest state, so an item's writes never land out of order. Different items write concurrently. The writes of one act — a compile, a paste, a Delete everywhere with the documents it empties, a mint that splits an answer, a reorder, a page paste or cut, a selection delete, a Turn into, an undo or redo step — are sent together and land together.
 
-ACCT-012 — An item's fields fall into groups that save, and win, independently: a node's text; its box (position and size); its style; its type; its stacking order. An arrow's ends (nodes and anchors); its heads (direction and head end); its look (routing and style). A block's text (its marks included, [OM-044](object-model.md)); its form (kind, list type, depth); its place (owner and position). A slide's title; its nodes; its place in the presentation. A document's name; its place in the library. A canvas's name. Two people changing different groups of one item both keep their change: if one moves a question while the other retypes it, it ends up moved and retyped.
+ACCT-012 — An item's fields fall into groups that save, and win, independently: a node's text; its box (position and size); its style; its type; its stacking order. An arrow's ends (nodes and anchors); its heads (direction and head end); its look (routing and style). A block's text (its marks included, [OM-044](object-model.md)); its form (kind, list type, depth); its place (owner and position). A slide's title; its nodes; its place in the presentation. A document's name; its place in the library; its frame ([FRAME-010](document-frames.md)). A canvas's name. Two people changing different groups of one item both keep their change: if one moves a question while the other retypes it, it ends up moved and retyped.
 
 ACCT-013 — Creations and deletions are saves too. A deleted item stays deleted: a write to it is refused, except the restore its deleter's own undo makes ([CANVAS-040](canvas.md)). Deleting a canvas (its owner only) deletes it for everyone; leaving a canvas removes only your membership and placement; deleting a folder updates your placements and deletes the folder. Deleting an item that was never saved is a no-op.
 
@@ -171,8 +171,8 @@ create table items (
   primary key (canvas_id, id)
 );
 create unique index one_section_per_question on items
-  (canvas_id, (data->>'ownerId'), (data->>'nodeId'))
-  where kind = 'block' and data->>'kind' = 'h1' and not deleted;     -- OM-021 across people
+  (canvas_id, (data->>'nodeId'))
+  where kind = 'block' and data->>'kind' = 'h1' and not deleted;     -- OM-021: one document per question, across people
 create unique index one_arrow_per_pair on items (canvas_id, (data->>'pairKey'))
   where kind = 'edge' and not deleted;                                -- OM-016 across people
 create index items_catch_up on items (canvas_id, ver);
@@ -199,7 +199,7 @@ ACCT-052 — Item writes go through one function, `save_items(canvas_id, writer_
 
 ACCT-053 — Five server functions run with elevated rights, each checking the caller first: `invite(canvas_id, email, role)` (owner only; makes an existing account a member at once with the first free ink, otherwise records the invite; then sends the invitation email of [COLLAB-017](collaboration.md) — this one runs where it can send mail, e.g. an edge function); `set_role(canvas_id, user_id, role)` and `remove_member(canvas_id, user_id_or_email)` (owner only); `claim_invites()` (turns the caller's pending invites, matched by their verified email, into memberships); `delete_account()` (deletes the canvases the caller owns, which cascades to their items, members and invites, then the caller's `auth.users` row, which cascades to their memberships, folders and preferences). Leaving is a plain delete of the caller's own non-owner member row.
 
-ACCT-054 — The server never interprets text, styles, positions or posture; compile, membership, deletion and conversion are the client's. It enforces exactly two structural rules — one section per question per document, one arrow per anchor pair — plus the version guard — under which a create is a write based on no version (ACCT-052) — and the roles.
+ACCT-054 — The server never interprets text, styles, positions or posture; compile, membership, deletion and conversion are the client's. It enforces exactly two structural rules — one section per question per canvas ([FRAME-001](document-frames.md)), one arrow per anchor pair — plus the version guard — under which a create is a write based on no version (ACCT-052) — and the roles.
 
 ACCT-055 — Live delivery: the `items`, `canvases`, `members` and `invites` tables are in the realtime publication, so each member receives saved rows their RLS lets them read (ACCT-018); deletions of items are updates of `deleted`, so they arrive like any change. Pointers, selections, document carets and live gestures ([COLLAB-041](collaboration.md) to [COLLAB-045](collaboration.md)) travel on one private broadcast-and-presence channel per canvas, authorized by membership, and are never stored.
 

@@ -6,7 +6,7 @@ The complete, self-contained specification of Thought Map for a team that will b
 
 ## Worked example
 
-Thought Map is a thinking tool. On an infinite canvas the user maps **questions** (yellow, peach, lilac or sage squares wearing a "?" badge) beside free **shapes** and **arrows**. Selecting questions and pressing **Compile** creates a **document**: one numbered section per question, whose header IS the question's text and whose body IS the question's one **canonical answer**, shared by every document the question appears in. The user writes answers under the headers (or pastes them back from an AI chat), adds more questions from the map by click or drag, or types `# ` on the page to mint a new question back onto the map. Many sealed **canvases** live in one-level **folders** on the **Canvases** page. Everything belongs to the user's account and saves as they work; a canvas can be shared with other people as editors or viewers, who then work in it together live, seeing each other's pointers and edits as they happen; the tagline is "Map the questions. Compile the answers."
+Thought Map is a thinking tool. On an infinite canvas the user maps **questions** (yellow, peach, lilac or sage squares wearing a "?" badge) beside free **shapes** and **arrows**. Selecting questions and pressing **Compile** creates a **document**: one numbered section per question, whose header IS the question's text and whose body IS the question's one **canonical answer**. On the map the document draws a **frame** around its questions; dropping a question into a frame adds it to that document, and a question belongs to one document at a time. The user writes answers under the headers (or pastes them back from an AI chat), adds more questions from the map by click or drag, or types `# ` on the page to mint a new question back onto the map. Many sealed **canvases** live in one-level **folders** on the **Canvases** page. Everything belongs to the user's account and saves as they work; a canvas can be shared with other people as editors or viewers, who then work in it together live, seeing each other's pointers and edits as they happen; the tagline is "Map the questions. Compile the answers."
 
 ## Map of files
 
@@ -22,9 +22,10 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/canvas-snapping.md](product/canvas-snapping.md) | Alignment guides, equal spacing, dimension matching | `SNAP-` |
 | [product/documents.md](product/documents.md) | Library and rail, library order and reorder, compile, membership and live link, open/close, page chrome, outline, block rendering, page width and the room below | `DOC-` |
 | [product/documents-editing.md](product/documents-editing.md) | Row menus, exact keyboard behavior, markdown triggers, minting, selecting across blocks, the selection bar, bold and highlight, page copy and paste, the page's undo | `EDIT-` |
+| [product/document-frames.md](product/document-frames.md) | The frame each document draws on the map, one document per question, dropping questions into a frame, merging documents by dropping one frame onto another | `FRAME-` |
 | [product/split-view.md](product/split-view.md) | Layout states, the editable map beside the document and the active side, add-to-document (toolbar chip, drag onto the page), the viewer's read-only map, member highlight | `SPLIT-` |
 | [product/presentation.md](product/presentation.md) | The canvas's presentation: slides from a selection, default titles, the presentation view, presenting full screen, PNG and PDF download | `PRES-` |
-| [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, emptied documents deleted with their last section, document/canvas/folder deletion | `DEL-` |
+| [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, emptied documents deleted with their last section, the dialog for a move that empties a document, document/canvas/folder deletion | `DEL-` |
 | [product/keyboard.md](product/keyboard.md) | Every key, the complete Esc ladder, where shortcuts are inert | `KEY-` |
 | [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, schema proposal | `ACCT-` |
 | [product/collaboration.md](product/collaboration.md) | Roles, the Share dialog, invites and joining, leaving and losing access, presence (strip, pointers, selections, caret bars), how remote changes land | `COLLAB-` |
@@ -39,7 +40,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [design/motion-and-copy.md](design/motion-and-copy.md) | Every timing and easing; every user-facing string verbatim | `MOTION-`, `COPY-` |
 | [_extraction-notes.md](_extraction-notes.md) | Spec/code disagreements, NEW decisions for the owner, what was dropped, premise questions, fixes from prototype testing | `DIS-`, `NEW-`, `PREM-`, `FIX-` |
 
-Suggested reading order for a builder: this file → object-model → account-and-data → collaboration → workspace → canvas → canvas-selection → canvas-arrows → documents → documents-editing → split-view → presentation → deletion → keyboard → the design files alongside each product file → clipboard and snapping last.
+Suggested reading order for a builder: this file → object-model → account-and-data → collaboration → workspace → canvas → canvas-selection → canvas-arrows → documents → documents-editing → document-frames → split-view → presentation → deletion → keyboard → the design files alongside each product file → clipboard and snapping last.
 
 ## Glossary
 
@@ -53,10 +54,13 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Edge / arrow** — a connection between two nodes bound to one **anchor** (left, right, top, bottom) at each end; **end A** is where the creating drag started, **end B** where it dropped.
 - **Document** — a compiled page: free blocks and section markers in order.
 - **Section** — a question's presence in a document: its **marker** (an `h1` block holding only the question's id) rendered as the question's text (the **header**) followed by its canonical answer.
-- **Canonical answer** — the single body of paragraphs and list items a question owns, rendered in every document it is in.
+- **Canonical answer** — the single body of paragraphs and list items a question owns, rendered in the one document it belongs to.
 - **Document-local block** — a paragraph or list item owned by a document itself: a **free block** above the first section, or, in documents saved before NEW-59, a frozen copy left by the retired "Keep in documents" below it.
-- **Membership** — a question's presence in a document; at most one section per question per document.
-- **Compile** — turn the selected questions into a new document in reading order.
+- **Membership** — a question's presence in a document; a question belongs to at most one document, with one section there.
+- **Frame** — the rectangle a document draws on the map around its questions, named by its **tab**; it grows to keep its questions inside and never shrinks on its own.
+- **Drop into a frame** — releasing a move with a question's center newly inside a frame, which puts the question into that frame's document.
+- **Merge** — dropping one document's frame onto another's: its sections join the other document and it is deleted.
+- **Compile** — turn the selected questions into a new document in reading order, framed on the map, taking them out of any document they were in.
 - **Mint** — create a question node from inside a document (`+ → Question` or `# `).
 - **Live link** — header text = node text; section body = canonical answer; edits anywhere show everywhere.
 - **Block selection** — whole rows of the page selected at once, tinted pale blue, acted on together ([EDIT-051](product/documents-editing.md)).
@@ -94,7 +98,7 @@ Suggested reading order for a builder: this file → object-model → account-an
 
 INV-001 — Only question nodes compile; shapes and arrows never produce anything in a document ([OM-003](product/object-model.md)).
 
-INV-002 — A document contains at most one section per question; add-to-document is idempotent — member → jump, never duplicate ([OM-021](product/object-model.md)).
+INV-002 — A question belongs to at most one document, with one section there; add-to-document is idempotent — member → jump, never duplicate — and adding a question that belongs to another document moves it ([OM-021](product/object-model.md), [FRAME-002](product/document-frames.md)).
 
 INV-003 — One node, one header string, one answer, everywhere: the header IS the node's text and the body IS the canonical answer; only plain text crosses the link ([DOC-020](product/documents.md)).
 
@@ -108,13 +112,13 @@ INV-007 — The map beside an open document is the same editable map as anywhere
 
 INV-008 — The member highlight dresses an open document's members in the selection outline and never coexists with a real selection ([SPLIT-030](product/split-view.md)).
 
-INV-009 — Undo is per person and in memory, on two kinds of stack: the canvas's, for canvas acts, and each document's own, for everything done on its page — answers, memberships and mints included; `⌘Z` picks one by layout and, in split layout, by the side you last worked on. Neither reverts a change someone else saved since, and the end-of-question dialog's acts are on neither ([CANVAS-038](product/canvas.md), [EDIT-080](product/documents-editing.md), [KEY-014](product/keyboard.md)).
+INV-009 — Undo is per person and in memory, on two kinds of stack: the canvas's, for canvas acts — a drop into a frame included, with the memberships it changes — and each document's own, for everything done on its page — answers, memberships and mints included; `⌘Z` picks one by layout and, in split layout, by the side you last worked on. Neither reverts a change someone else saved since, and the end-of-question dialog's acts are on neither ([CANVAS-038](product/canvas.md), [EDIT-080](product/documents-editing.md), [KEY-014](product/keyboard.md)).
 
 INV-010 — An account is required; signed out, only the sign-in screen renders; the browser never holds a copy of the user's world, only the changes the account has not yet confirmed, each leaving the browser once confirmed ([ACCT-001](product/account-and-data.md), [ACCT-007](product/account-and-data.md), [ACCT-070](product/account-and-data.md)).
 
 INV-011 — Every change saves automatically, item by item and field group by field group; within a group the later save wins, but never over a version its device had not received; the account is the only store, and browser storage only holds changes on their way to it; every saved change reaches everyone in the canvas live ([ACCT-010](product/account-and-data.md), [ACCT-014](product/account-and-data.md), [ACCT-018](product/account-and-data.md)).
 
-INV-012 — Row-level security, by canvas membership and role, is the privacy boundary; the server never interprets text or posture and enforces only roles, the version guard, one section per question per document, and one arrow per anchor pair; there is no telemetry anywhere ([ACCT-051](product/account-and-data.md), [ACCT-054](product/account-and-data.md)).
+INV-012 — Row-level security, by canvas membership and role, is the privacy boundary; the server never interprets text or posture and enforces only roles, the version guard, one section per question per canvas, and one arrow per anchor pair; there is no telemetry anywhere ([ACCT-051](product/account-and-data.md), [ACCT-054](product/account-and-data.md)).
 
 INV-013 — No instructional chrome, ever; the quiet hints are an exhaustive list; nothing persistent is amber; nothing is rounded outside the inventory ([GRAM-002](design/grammar.md), [GRAM-008](design/grammar.md), [GRAM-013](design/grammar.md)).
 
@@ -127,6 +131,8 @@ INV-018 — Collaboration never takes control from the person at the keyboard: a
 INV-019 — Shared content is the same for everyone in a canvas; placement, posture, folders and preferences are each person's own and never seen by anyone else ([OM-027](product/object-model.md), [ACCT-026](product/account-and-data.md)).
 
 INV-020 — A slide never owns map content: it names nodes and shows them as they are now; nothing done on a slide changes the map, and nothing done on the map changes which nodes a slide names ([OM-043](product/object-model.md), [PRES-003](product/presentation.md)).
+
+INV-021 — Every document has exactly one frame on its canvas's map, and the frame always holds its member questions inside it; it grows to do so and never shrinks on its own. A frame is not a node: it never compiles, takes no arrows, is never copied and never shows on a slide ([FRAME-010](product/document-frames.md), [FRAME-014](product/document-frames.md)).
 
 ## Edge cases
 

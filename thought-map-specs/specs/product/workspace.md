@@ -21,7 +21,7 @@ WS-003 — Entering a canvas sets `atHome: false`, `curCanvasId` to it and stamp
 
 WS-004 — The compass is the only way out of a canvas: the compass mark and the "Thought Map" title in the expanded library sidebar, and the compass tile at the top of the collapsed rail ([COMP-060](../design/components.md)). It is live in every shell state, the read-only split view included; leaving mid-document is allowed. Its tooltip is `Canvases — "Name" keeps its state` where Name is the current canvas's name.
 
-WS-005 — Leaving a canvas snapshots its full view state into its record (open document, layout, pan, zoom, library collapse, per-document states) and re-entering restores it exactly, including the open document's scroll position; re-entry does NOT re-fit the map to the document's members. The view state is the user's own: in a shared canvas, each person re-enters their own view ([ACCT-026](account-and-data.md)).
+WS-005 — Leaving a canvas snapshots its full view state into its record (open document, layout, pan, zoom, library collapse, per-document states) and re-entering restores it exactly, including the open document's scroll position; re-entry does NOT re-fit the map to the document's members. A fit still owed when the person left (`fitPending`, [DOC-033](documents.md)) is part of the snapshot and stays owed: the first switch to split or full map after re-entry or relaunch pays it. The view state is the user's own: in a shared canvas, each person re-enters their own view ([ACCT-026](account-and-data.md)).
 
 WS-006 — The undo and redo stacks reset on every canvas switch (enter or leave); they are canvas-scoped and never follow the user to another canvas.
 

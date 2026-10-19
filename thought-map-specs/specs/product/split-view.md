@@ -22,7 +22,7 @@ SPLIT-004 — Layout transitions are in-plane pane resizes over 180ms; the page'
 
 SPLIT-005 — Pane geometry: split = 46% of the shell width, min 420px, max 680px; full document = 100% of the space right of the library ([DOC-009](documents.md)); full map = 0 (the pane collapses, its border hidden). The pane's inner padding is 18px 22px 0.
 
-SPLIT-006 — Switching layout clears the node and arrow selections, resets the tool to Select, closes an in-place edit, menus, the toolbar popover, the flyout, the add popover and any pending drop target, shows the library the new layout calls for ([DOC-009](documents.md)) — expanded on entering full document unless collapsed there, the rail on leaving it — and stores the new layout in the document's remembered state.
+SPLIT-006 — Switching layout clears the node and arrow selections, resets the tool to Select, closes an in-place edit, menus, the toolbar popover, the flyout, the add popover and any pending drop target, shows the library the new layout calls for ([DOC-009](documents.md)) — expanded on entering full document unless collapsed there, the rail on leaving it — stores the new layout in the document's remembered state, and — when the new layout shows the map and a fit is owed — fits the map to the open document's members once the transition settles ([DOC-033](documents.md)).
 
 SPLIT-007 — In full map the canvas is fully editable with the document still open: tools, selection, undo, arrows, paste all work; header edits and canvas text edits stay live-linked.
 
@@ -92,6 +92,8 @@ SPLIT-038 — Dragging a question onto the page of a document it already belongs
 SPLIT-039 — A member highlight on a node that is deleted in full map simply disappears with the node.
 
 SPLIT-040 — The `[`/`]` keys and Esc are inert while a text field has focus ([KEY-001](keyboard.md)).
+
+SPLIT-041 — Document A open in split, the map fitted to A; `[` to full document; open document B from the library (it stays in full document); `]` to split: once the pane has settled, the map fits to B's members, not A's. Pan away, `[` and `]` again: the map stays where it was panned ([DOC-033](documents.md)).
 
 ## Out of scope
 

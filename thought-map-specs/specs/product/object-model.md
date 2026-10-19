@@ -73,7 +73,7 @@ OM-026 — A question's answer counts as "written" when any of its blocks holds 
 
 ### Canvas, folder, world
 
-OM-027 — A canvas is shared content plus one placement per person in it. The shared part is `{id, name, ownerId, content}` where `content = {nodes, edges, docs, answers, slides}`; it is the same for everyone in the canvas. Each person's placement is `{role: 'owner' | 'editor' | 'viewer', ink, folderId: string | null, ord, lastOpened, view}` where `view = {pan: {x, y}, zoom, openDocId, layout: 'doc' | 'split' | 'map', libCollapsed, docLibCollapsed, docStates: {[docId]: {layout?, outlineCollapsed?, scroll?, fullWidth?}}}`; it is that person's alone ([COLLAB-016](collaboration.md), [ACCT-026](account-and-data.md)).
+OM-027 — A canvas is shared content plus one placement per person in it. The shared part is `{id, name, ownerId, content}` where `content = {nodes, edges, docs, answers, slides}`; it is the same for everyone in the canvas. Each person's placement is `{role: 'owner' | 'editor' | 'viewer', ink, folderId: string | null, ord, lastOpened, view}` where `view = {pan: {x, y}, zoom, openDocId, layout: 'doc' | 'split' | 'map', libCollapsed, docLibCollapsed, fitPending, docStates: {[docId]: {layout?, outlineCollapsed?, scroll?, fullWidth?}}}`; it is that person's alone ([COLLAB-016](collaboration.md), [ACCT-026](account-and-data.md)).
 
 OM-028 — Canvas sealing: a canvas is a closed world. Its nodes, arrows, documents and canonical answers exist only within it; no act on one canvas reads or writes another; no surface aggregates content across canvases. Membership, compile, the live link and the read-only split map are all canvas-local.
 *Why:* the compile gradient assumes a map whose questions belong together; one unbounded map would erode that as the tool is used for more than one thing.
@@ -108,7 +108,7 @@ OM-037 — The minimum node size is 60×36 in canvas units; every path that sets
 
 ## Edge cases
 
-OM-038 — A fresh canvas is born empty: no nodes, edges, docs, answers or slides; `pan {60, 60}`, `zoom 0.8`, `openDocId null`, `layout 'split'`, `libCollapsed false`, `docLibCollapsed false`, `docStates {}`.
+OM-038 — A fresh canvas is born empty: no nodes, edges, docs, answers or slides; `pan {60, 60}`, `zoom 0.8`, `openDocId null`, `layout 'split'`, `libCollapsed false`, `docLibCollapsed false`, `fitPending false`, `docStates {}`.
 
 OM-039 — A document may have zero sections (every section removed) and still exist, holding only free blocks or nothing; it then shows `0 SECTIONS` in the library.
 

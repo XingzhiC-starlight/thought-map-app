@@ -32,7 +32,7 @@ MOTION-009 — Workspace page appearance: `opacity` 0 → 1 over 180ms `ease`.
 
 MOTION-010 — Folder drill-in, drill-out and root reset: the content area animates from `translateX(12px)` and opacity 0 to rest over 180ms, house easing, restarting on every drill.
 
-MOTION-011 — Deferred open on workspace tiles: 230ms after the click. Document open settle (scroll restore and map fit): 140ms after opening.
+MOTION-011 — Deferred open on workspace tiles: 230ms after the click. Document open settle (scroll restore and map fit): 140ms after opening. An owed map fit ([DOC-033](../product/documents.md)): when the 180ms layout transition that shows the map ends; the fit is a cut, like the open fit.
 
 MOTION-012 — Node shadow transition `box-shadow 1.2s ease` (the flash fade); none while selected-state changes should cut — the selection outline itself appears and disappears without animation because the transition only runs when neither minted nor highlighted and the shadow change is the flash's.
 

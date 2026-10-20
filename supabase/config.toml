@@ -420,3 +420,12 @@ project_id = "sjzxdgwedkjoteggsqpy"
 [remotes.production.auth]
 site_url = "https://thought-map-six.vercel.app"
 additional_redirect_urls = ["https://thought-map-six.vercel.app", "https://*-xingzhicheng03-3660s-projects.vercel.app"]
+
+[remotes.production.auth.email]
+enable_confirmations = true
+max_frequency = "1m0s"
+otp_length = 8
+
+[remotes.production.auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

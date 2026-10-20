@@ -53,5 +53,6 @@ Add a new file to `supabase/migrations/` with `npx supabase migration new <name>
 ## Hosting
 
 - The app runs on Vercel as the project `thought-map`, at https://thought-map-six.vercel.app. Its root directory is `apps/web`. It reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- Supabase's Vercel integration links the two projects and writes those variables into the Vercel project's Production environment, along with server-only secrets the app does not use yet. Change them in Supabase, not in Vercel. To rewrite them, open Supabase > Organization > Integrations > Vercel, then Manage > Resync environment variables.
 - The data lives in the Supabase project `thought-map` (`sjzxdgwedkjoteggsqpy`, us-east-1). The publishable key is safe in the browser, because row-level security decides what each user can read and write.
 - `save_items` is a Postgres function in that project. The browser calls it directly with the signed-in user's token. NEW-71 in the extraction notes says why.

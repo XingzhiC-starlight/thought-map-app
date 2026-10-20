@@ -15,6 +15,6 @@ if (!env.API_URL || !env.PUBLISHABLE_KEY) {
 }
 writeFileSync(
   ".env.local",
-  `NEXT_PUBLIC_SUPABASE_URL=${env.API_URL}\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${env.PUBLISHABLE_KEY}\n`,
+  `VITE_SUPABASE_URL=${env.API_URL}\nVITE_SUPABASE_PUBLISHABLE_KEY=${env.PUBLISHABLE_KEY}\n`,
 );
 console.log(`Wrote .env.local for ${env.API_URL}. Sign-in emails arrive at ${env.MAILPIT_URL}.`);

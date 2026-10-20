@@ -3,7 +3,7 @@
 Thought Map is a thinking tool. You map questions on a canvas and compile their answers into documents. This repository holds its specification and the web app.
 
 - `thought-map-specs/specs/` is the specification. Start at `index.md`. `_extraction-notes.md` records the decisions made along the way.
-- `apps/web/` is the Next.js app.
+- `apps/web/` is the web app, a single-page React app built with Vite.
 - `supabase/` holds the database migrations and the local Supabase configuration.
 
 The app so far is the walking skeleton. It has the sign-in screen, the empty Canvases page, and the `save_items` server function. It has no canvas yet.
@@ -52,7 +52,8 @@ Add a new file to `supabase/migrations/` with `npx supabase migration new <name>
 
 ## Hosting
 
-- The app runs on Vercel as the project `thought-map`, at https://thought-map-six.vercel.app. Its root directory is `apps/web`. It reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-- Both variables are set by hand in the Vercel project for Production and Preview. They hold only public values, so no Supabase secret lives in Vercel. Supabase's Vercel integration would sync them automatically, but it also copies the secret key and the database password into Vercel. Connect it when Supabase preview branches are turned on, not before.
+- The app runs on Vercel as the project `thought-map`, at https://thought-map-six.vercel.app. Its root directory is `apps/web`. Vercel builds it with the Vite framework preset and serves `dist/` as static files, with no server code.
+- The build reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` and writes their values into the JavaScript it ships. A change to either variable takes effect at the next deployment.
+- Both variables are set by hand in the Vercel project for Production and Preview. They hold only public values, so no Supabase secret lives in Vercel. Supabase's Vercel integration does not fit this app. The variables it documents use the `NEXT_PUBLIC_` names, not the `VITE_` names the app reads. It also copies the secret key and the database password into Vercel. Look at it again when Supabase preview branches are turned on.
 - The data lives in the Supabase project `thought-map` (`sjzxdgwedkjoteggsqpy`, us-east-1). The publishable key is safe in the browser, because row-level security decides what each user can read and write.
 - `save_items` is a Postgres function in that project. The browser calls it directly with the signed-in user's token. NEW-71 in the extraction notes says why.

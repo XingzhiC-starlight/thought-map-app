@@ -72,4 +72,4 @@ export async function saveItems(
 }
 
 // OM-035: ids and create keys carry at least 122 random bits.
-export const newId = () => crypto.randomUUID();
+export const newId = (): string => crypto.randomUUID();

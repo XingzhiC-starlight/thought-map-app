@@ -13,7 +13,7 @@
     "db:start": "supabase start --workdir ../..",
     "db:stop": "supabase stop --workdir ../..",
     "db:reset": "supabase db reset --workdir ../..",
-    "env": "node scripts/local-env.mjs"
+    "db:env": "node scripts/local-env.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.118.0",

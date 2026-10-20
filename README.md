@@ -1,0 +1,57 @@
+# Thought Map
+
+Thought Map is a thinking tool. You map questions on a canvas and compile their answers into documents. This repository holds its specification and the web app.
+
+- `thought-map-specs/specs/` is the specification. Start at `index.md`. `_extraction-notes.md` records the decisions made along the way.
+- `apps/web/` is the Next.js app.
+- `supabase/` holds the database migrations and the local Supabase configuration.
+
+The app so far is the walking skeleton. It has the sign-in screen, the empty Canvases page, and the `save_items` server function. It has no canvas yet.
+
+## Run it locally
+
+You need Node 24 or later and Docker Desktop, running. The first start downloads the Supabase images, about 2 GB, so it takes a few minutes. Later starts take about 20 seconds.
+
+```bash
+git clone https://github.com/XingzhiC-starlight/thought-map-app.git
+cd thought-map-app/apps/web
+npm ci
+npm run db:start
+npm run db:env
+npm run dev
+```
+
+`npm run db:start` starts Supabase in Docker and applies every migration in `supabase/migrations/`. `npm run db:env` writes `apps/web/.env.local` with the local Supabase URL and its publishable key.
+
+Open http://localhost:3000. To sign in:
+
+1. Type any email address and press Enter.
+2. Open the local mailbox at http://127.0.0.1:55324. No real email leaves your computer.
+3. Open the newest message and click its link. The app opens on the empty Canvases page.
+
+`Continue with Google` does not work locally, because the local Supabase has no Google credentials.
+
+The local Supabase uses ports 55320 to 55329, so it can run next to another Supabase project on the default ports. `npm run db:stop` stops it and keeps the data. `npm run db:reset` deletes the local data and applies the migrations again.
+
+## Checks
+
+Run these in `apps/web`. CI runs all four on every pull request.
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run test:db
+```
+
+`npm test` runs the component tests. `npm run test:db` runs `save_items` and the row-level security rules against the local Supabase, as real signed-in users. It needs `npm run db:start` first.
+
+## Change the database
+
+Add a new file to `supabase/migrations/` with `npx supabase migration new <name> --workdir ../..` in `apps/web`, then run `npm run db:reset` to apply it. Never edit a migration that the hosted project has already applied.
+
+## Hosting
+
+- The app runs on Vercel as the project `thought-map`, at https://thought-map-six.vercel.app. Its root directory is `apps/web`. It reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- The data lives in the Supabase project `thought-map` (`sjzxdgwedkjoteggsqpy`, us-east-1). The publishable key is safe in the browser, because row-level security decides what each user can read and write.
+- `save_items` is a Postgres function in that project. The browser calls it directly with the signed-in user's token. NEW-71 in the extraction notes says why.

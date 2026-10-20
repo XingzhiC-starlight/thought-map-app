@@ -201,7 +201,19 @@ NEW-70 — Arrows bend like Miro connectors (decided) ([ARROW-007](product/canva
 
 ### NEW decisions (hosting, 2026-10-19)
 
-NEW-71 — The app is hosted on Vercel (decided). The owner chose Vercel to serve the web app. Supabase stays the only store (INV-011); Vercel serves the app and holds no user data. Not yet decided: whether the server functions PREM-05 and PREM-09 call for (`delete_account()`, `save_items`, the sharing functions, the invitation email sender) run on Supabase or as Vercel functions.
+NEW-71 — The app is hosted on Vercel (decided). The owner chose Vercel to serve the web app. Supabase stays the only store (INV-011); Vercel serves the app and holds no user data. `save_items` runs in Supabase's Postgres (decided, 2026-10-19): a database function with the caller's rights, which the browser calls directly over Supabase's RPC endpoint with the signed-in user's token ([ACCT-052](product/account-and-data.md)). A database function gets ACCT-052's two requirements without extra work: the whole call is one transaction, and row-level security applies because the function runs as the caller. A Vercel function would add a network hop to every save and would need its own Postgres connection that impersonates the user to keep row-level security. In the bake-off, stack B's Vercel functions with their own Postgres connections ran out of the plan's 15-connection pool at 40 clients (NEW-72). Still not decided: where `delete_account()`, the sharing functions and the invitation email sender run.
+
+### NEW decisions (stack, 2026-10-19)
+
+NEW-72 — The app is built with Next.js on Supabase (decided). The owner chose stack A of the bake-off: Next.js for the web app, with supabase-js talking to Supabase for authentication, data, server functions and live delivery. The bake-off built one canvas twice against one Supabase project in us-east-1: A is Next.js with supabase-js; B is a Vite app with Vercel functions that use Supabase as plain Postgres. Two headless browsers measured both deployed apps; medians in milliseconds, 90th percentile in brackets, from 10 to 11 saves and about 110 pointer moves per run, three deployed runs per row:
+
+| | Save round trip | Other window sees the save | Pointer and drag stream |
+|---|---|---|---|
+| A, Supabase's default change feed | 58–84 | 282–419 (500–617) | 27–29 |
+| A, broadcast from a database trigger | 64–75 | 61–73 (109–175) | 27–30 |
+| B, Postgres notify over a streaming function | 55–64 | 60–63 (90–134) | 52–58 |
+
+The reasons: (1) B could not hold its clients. With 40 live streams opened at once, 7 connected and 33 failed with HTTP 500, because each stream holds a Postgres connection and the plan's pool holds 15. Connections from closed tabs stayed open for 57 seconds to 3 minutes, and during that time a fresh two-window run on B lost every live update. (2) A's pointer stream is about twice as fast as B's, and pointers, selections and carets travel on it ([ACCT-055](product/account-and-data.md)). (3) A's authentication and row-level security come from the same client the sign-in screen uses; B bypasses both and would need its own authorization layer for every sharing rule. Saves were a wash. A's slow default change feed is a configuration, not a limit: switching only the delivery to a trigger broadcast brought it from 282–419 to 61–73 on the same deployment, so ACCT-055 should move from the default change feed to trigger broadcasts when live delivery is built (proposed, not decided). Not tested: A beyond two clients, and cost. The bake-off also found that Next.js built a fully static page, so its server layer went unused; Next.js was chosen anyway, which keeps server rendering and routes available later at the price of a larger framework.
 
 ### Dropped, and why
 

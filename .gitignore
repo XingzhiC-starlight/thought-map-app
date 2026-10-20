@@ -1,7 +1,6 @@
 .DS_Store
 node_modules/
 .env*
-!.env.example
 
 # Throwaway experiments. Each records its result in thought-map-specs/specs/_extraction-notes.md.
 prototypes/

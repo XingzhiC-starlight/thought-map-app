@@ -252,3 +252,55 @@ describe("the session", () => {
     expect(canvas.view().item(id)?.text).toBe("Why do we sleep?");
   });
 });
+
+describe("regressions of the Phase D review", () => {
+  it("an edit in the window of an undone deletion goes with the restore and stands", async () => {
+    const made = create("node", { text: "New", x: 0, y: 0, w: 210, h: 88, style: questionStyle, type: "question", z: canvas.view().slot({ of: "stack" }, "last") });
+    canvas.act("canvas", [made]);
+    await save();
+    expect(canvas.undo("canvas").applied).toBe(true); // deletes
+    await save();
+    expect(server.items.get(made.id)?.deleted).toBe(true);
+    expect(canvas.redo("canvas").applied).toBe(true); // restores, in the window
+    canvas.act("canvas", [set(made.id, "text", { text: "Edited right after" })]);
+    await save();
+    expect(server.calls.at(-1)?.writes[0]).toMatchObject({ op: "restore", groups: { text: { fields: { text: "Edited right after" } } } });
+    expect(server.items.get(made.id)).toMatchObject({ deleted: false, data: { text: "Edited right after" } });
+    expect(canvas.view().item(made.id)?.text).toBe("Edited right after");
+    expect(sync.state().unsaved).toBe(false);
+  });
+
+  it("undo after typing over a held remote change restores theirs, not what the screen held (INV-018, CANVAS-038)", async () => {
+    const stored = server.items.get(id)!;
+    stored.vers.text = 9;
+    stored.writers.text = "tab-b";
+    stored.data.text = "Jun's title";
+    stored.ver = 9;
+    const field = canvas.focus(id, "text", { stack: "canvas", onLost: () => {} });
+    feed.push(row(id, { text: "Jun's title" }, { text: 9 }, { text: "tab-b" })); // held: the screen keeps the old text
+    expect(canvas.view().item(id)?.text).toBe("Why do we sleep?");
+    field.edit({ text: "Why do we sleep??" }); // typed after it arrived: stands (COLLAB-051)
+    await save();
+    field.release();
+    expect(server.items.get(id)?.data.text).toBe("Why do we sleep??");
+    expect(canvas.undo("canvas").applied).toBe(true);
+    await save();
+    expect(server.items.get(id)?.data.text).toBe("Jun's title");
+    expect(canvas.view().item(id)?.text).toBe("Jun's title");
+  });
+
+  it("undoing the deletion of an unsent create brings it back and leaves older steps alone (OM-035)", async () => {
+    canvas.act("canvas", [set(id, "box", { x: 77, y: 0, w: 210, h: 88 })]);
+    await save();
+    const made = create("node", { text: "X", x: 0, y: 0, w: 210, h: 88, style: questionStyle, type: "question", z: canvas.view().slot({ of: "stack" }, "last") });
+    canvas.act("canvas", [made]);
+    canvas.act("canvas", [remove(made.id)]); // in the window: dropped locally, hidden
+    expect(canvas.undo("canvas").applied).toBe(true);
+    expect(canvas.view().nodes.has(made.id)).toBe(true);
+    expect(canvas.view().item(id)?.x).toBe(77);
+    await save();
+    expect(server.items.get(made.id)).toMatchObject({ deleted: false, data: { text: "X" } });
+    expect(canvas.redo("canvas").applied).toBe(true);
+    expect(canvas.view().nodes.has(made.id)).toBe(false);
+  });
+});

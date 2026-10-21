@@ -289,7 +289,7 @@ class Session implements CanvasSession {
     return landed;
   }
   #kindOf(id: ItemId): ItemKind | undefined {
-    return this.#received.get(id)?.kind ?? this.#outbox.overlay().get(id)?.kind;
+    return this.#received.get(id)?.kind ?? this.#outbox.kindOf(id);
   }
 
   focus<K extends ItemKind, G extends GroupOf<K>>(id: ItemId<K>, group: G, options: FocusOptions): Field<K, G> {
@@ -517,9 +517,15 @@ class Session implements CanvasSession {
     for (const l of this.#listeners) l();
   }
 
-  /** What undo reads: received versions, foreignSince, and what shows now. */
+  /**
+   * What undo reads: received versions, foreignSince, and the value a step writes back. That value is this
+   * tab's unconfirmed change, else the account's copy: never the held snapshot. A held remote change was
+   * saved before the act the step records (COLLAB-051: the act stands on top of it), so the value before
+   * the act is theirs, and undoing the act restores theirs, not what the screen held (INV-018, CANVAS-038).
+   */
   #knowledge(): Knowledge {
     const view = this.view();
+    const overlay = this.#outbox.overlay();
     return {
       group: (id, group) => {
         const known = (this.#received.get(id)?.groups as Record<string, Known<unknown> | undefined> | undefined)?.[group];
@@ -527,17 +533,18 @@ class Session implements CanvasSession {
       },
       shown: (id, group) => {
         const kind = this.#kindOf(id);
-        const item = view.item(id) as Record<string, unknown> | undefined;
-        if (!kind || !item) return undefined;
+        if (!kind || !view.item(id)) return undefined;
         const codec = (SCHEMA[kind] as Record<string, GroupCodec<unknown>>)[group];
         if (!codec) return undefined;
-        const value: Record<string, unknown> = {};
-        for (const key of codec.keys) value[key] = item[key];
+        const unconfirmed = (overlay.get(id)?.groups as Record<string, unknown> | undefined)?.[group];
+        const received = (this.#received.get(id)?.groups as Record<string, Known<unknown> | undefined> | undefined)?.[group]?.value;
+        const value = unconfirmed ?? received ?? codec.fallback;
         return set(id as ItemId<"node">, group as "text", value as { text: string }) as SetChange;
       },
       item: (id) => {
         const record = this.#received.get(id);
-        if (!record && !this.#outbox.overlay().has(id)) return undefined;
+        // A deleted unsent create has a slot but no overlay entry: known, and deleted (OM-035: undo brings it back).
+        if (!record && !this.#outbox.kindOf(id)) return undefined;
         return {
           version: record ? versionOf(record) : NO_VERSION,
           foreignSince: record ? foreignSinceOf(record) : NO_VERSION,

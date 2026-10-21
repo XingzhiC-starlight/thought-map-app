@@ -211,7 +211,13 @@ export type OutgoingWrite = {
         readonly id: ItemId<K>;
         readonly groups: { readonly [G in GroupOf<K>]?: { readonly base: Version; readonly value: GroupValue<K, G> } };
       }
-    | { readonly op: "restore"; readonly kind: K; readonly id: ItemId<K> }
+    | {
+        /** Undoing a deletion, with the groups changed in the same window: save_items un-deletes, then applies them under the guard. */
+        readonly op: "restore";
+        readonly kind: K;
+        readonly id: ItemId<K>;
+        readonly groups: { readonly [G in GroupOf<K>]?: { readonly base: Version; readonly value: GroupValue<K, G> } };
+      }
     | { readonly op: "delete"; readonly kind: K; readonly id: ItemId<K> };
 }[ItemKind];
 
@@ -240,6 +246,11 @@ export type Answer =
   | { readonly kind: "forbidden" }
   /** A broken uniqueness rule (COLLAB-054). A refused create returns no row. */
   | { readonly kind: "collision"; readonly rule: Collision["rule"]; readonly row: Inbound | null }
+  /**
+   * `items_pkey`: a second send of this create overlapped a call still running (a retry, or a replay against a
+   * dead tab's send); the row is the landed create. Re-send with the same key: the matching-key path (ACCT-052).
+   */
+  | { readonly kind: "raced"; readonly row: Inbound | null }
   /** `invalid` or an unknown constraint: a client bug; drop and log. */
   | { readonly kind: "invalid"; readonly detail: string };
 
@@ -263,16 +274,15 @@ function encodeWrite(write: OutgoingWrite): ItemWrite {
       }
       return { op: "create", id, kind, createKey: write.createKey, groups };
     }
-    case "update": {
+    case "update":
+    case "restore": {
       const groups: Record<string, Based> = {};
       for (const [group, based] of Object.entries(write.groups)) {
         if (based === undefined) continue;
         groups[group] = { base: based.base, fields: codecOf(kind, group)!.encode(based.value) };
       }
-      return { op: "update", id, kind, groups };
+      return { op: write.op, id, kind, groups };
     }
-    case "restore":
-      return { op: "restore", id, kind, groups: {} };
     case "delete":
       return { op: "delete", id, kind };
   }
@@ -297,7 +307,8 @@ function classify(result: WriteResult): Answer {
     return { kind: "idTaken", row };
   }
   if (reason === "deleted" || reason === "missing") return { kind: "gone", row };
-  if (reason in COLLISION_INDEXES) return { kind: "collision", rule: COLLISION_INDEXES[reason as keyof typeof COLLISION_INDEXES], row };
+  if (reason === "items_pkey") return { kind: "raced", row };
+  if (Object.hasOwn(COLLISION_INDEXES, reason)) return { kind: "collision", rule: COLLISION_INDEXES[reason as keyof typeof COLLISION_INDEXES], row };
   return { kind: "invalid", detail: reason };
 }
 

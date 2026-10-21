@@ -368,7 +368,7 @@ export type WorldChange =
   | { readonly op: "deleteCanvas"; readonly canvas: CanvasId }
   | { readonly op: "leaveCanvas"; readonly canvas: CanvasId };
 export type RecordAnswer =
-  /** `nameVersion` comes back for a rename: the base of the next one. */
+  /** `nameVersion` comes back for a rename and for a create: the base of the next rename. */
   | { readonly kind: "accepted"; readonly nameVersion?: Version }
   /** A rename refused because another writer renamed since (ACCT-014, ACCT-016): adopt theirs. */
   | { readonly kind: "conflict"; readonly name: string; readonly nameVersion: Version }
@@ -426,11 +426,21 @@ export async function sendWorldChange(client: SupabaseClient, writer: WriterId, 
         return outcomeOf(error, status, null);
       }
       case "createCanvas": {
-        const inserted = await client.from("canvases").insert({ id: change.canvas });
-        if (inserted.error && inserted.error.code !== "23505") return outcomeOf(inserted.error, inserted.status, null);
+        // The insert stamps name_ver (and no name_writer), so the first rename needs that version as its base.
+        const inserted = await client.from("canvases").insert({ id: change.canvas }).select("name_ver").single();
+        let nameVersion: Version | null = isNum(inserted.data?.name_ver) ? (inserted.data!.name_ver as Version) : null;
+        if (inserted.error) {
+          if (inserted.error.code !== "23505") return outcomeOf(inserted.error, inserted.status, null);
+          // Already inserted (a replay or a retry): read the version it has.
+          const again = await client.from("canvases").select("name_ver").eq("id", change.canvas).maybeSingle();
+          if (again.error) return outcomeOf(again.error, again.status, null);
+          nameVersion = isNum(again.data?.name_ver) ? (again.data!.name_ver as Version) : null;
+        }
         const columns = placementColumns(change.placement);
         const { data, error, status } = await client.from("members").update(columns).eq("canvas_id", change.canvas).select("canvas_id");
-        return outcomeOf(error, status, data?.length ?? 0);
+        const outcome = outcomeOf(error, status, data?.length ?? 0);
+        if (outcome.ok && outcome.answer.kind === "accepted" && nameVersion !== null) return { ok: true, answer: { kind: "accepted", nameVersion } };
+        return outcome;
       }
       case "renameCanvas": {
         const { data, error, status } = await client.rpc("rename_canvas", {

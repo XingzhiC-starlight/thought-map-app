@@ -76,10 +76,22 @@ describe("the workspace boundary", () => {
     expect(world.canvases.find((c) => c.id === mine)).toMatchObject({ shared: false, questionCount: 0 });
   });
 
+  it("a canvas created through sendWorldChange returns its name version, and a rename based on it lands", async () => {
+    const fresh = newCanvasId();
+    const created = await sendWorldChange(owner.client, me, { op: "createCanvas", canvas: fresh, placement: { folderId: null, ord: 0, lastOpened: 0, view: FRESH_POSTURE } }, null);
+    expect(created).toMatchObject({ ok: true, answer: { kind: "accepted", nameVersion: expect.any(Number) } });
+    const base = created.ok && created.answer.kind === "accepted" ? created.answer.nameVersion! : (0 as never);
+    // The insert stamps name_ver with no writer, so a rename based on 0 would be refused; the returned version is the base.
+    expect(await sendWorldChange(owner.client, me, { op: "renameCanvas", canvas: fresh, name: "Named at once" }, 0 as never)).toMatchObject({ ok: true, answer: { kind: "conflict" } });
+    expect(await sendWorldChange(owner.client, me, { op: "renameCanvas", canvas: fresh, name: "Named at once" }, base)).toMatchObject({ ok: true, answer: { kind: "accepted" } });
+    expect((await loadWorld(owner.client, owner.id)).canvases.find((c) => c.id === fresh)?.name).toBe("Named at once");
+    await sendWorldChange(owner.client, me, { op: "deleteCanvas", canvas: fresh }, null);
+  });
+
   it("creates, leaves and deletes canvases, and a write to a canvas that is not yours is gone", async () => {
     const fresh = newCanvasId();
     const created = await sendWorldChange(owner.client, me, { op: "createCanvas", canvas: fresh, placement: { folderId: null, ord: -10, lastOpened: 5, view: FRESH_POSTURE } }, null);
-    expect(created).toEqual({ ok: true, answer: { kind: "accepted" } });
+    expect(created).toEqual({ ok: true, answer: { kind: "accepted", nameVersion: expect.any(Number) } });
     expect((await loadWorld(owner.client, owner.id)).canvases.find((c) => c.id === fresh)).toMatchObject({ role: "owner", placement: { ord: -10, lastOpened: 5 } });
 
     expect(await sendWorldChange(editor.client, me, { op: "deleteCanvas", canvas: fresh }, null)).toEqual({ ok: true, answer: { kind: "gone" } });

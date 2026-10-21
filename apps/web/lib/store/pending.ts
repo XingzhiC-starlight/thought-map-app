@@ -200,6 +200,47 @@ export class MemoryStore implements PendingStore {
   close(): void {}
 }
 
+/**
+ * ACCT-076 after opening: the first failure of the store (quota exceeded, a dropped or closed connection)
+ * moves the engine to memory for the rest of the session, as if the store had been refused at the start.
+ * The failed call is retried on the memory store, so a send is never left half-applied. `durable` turns
+ * false, which arms the leave-page prompt for every pending change (ACCT-042).
+ */
+export function degrading(store: PendingStore): PendingStore {
+  let inner = store;
+  const degrade = (cause: unknown) => {
+    if (inner instanceof MemoryStore) return;
+    console.error("The pending store failed; changes wait in memory from here on", cause);
+    try {
+      inner.close();
+    } catch {
+      // closing a broken connection may itself throw; nothing to do
+    }
+    inner = new MemoryStore();
+  };
+  const guarded = <A extends unknown[], R>(call: (s: PendingStore, ...args: A) => Promise<R>) => {
+    return async (...args: A): Promise<R> => {
+      try {
+        return await call(inner, ...args);
+      } catch (cause) {
+        degrade(cause);
+        return call(inner, ...args);
+      }
+    };
+  };
+  return {
+    get durable() {
+      return inner.durable;
+    },
+    load: guarded((s, user: UserId, scope?: CanvasId | "world") => s.load(user, scope)),
+    write: guarded((s, puts: readonly PendingEntry[], removes: readonly SentMark[]) => s.write(puts, removes)),
+    clear: guarded((s, sent: readonly SentMark[]) => s.clear(sent)),
+    remove: guarded((s, entries: readonly PendingEntry[]) => s.remove(entries)),
+    purge: guarded((s, keep: UserId | null) => s.purge(keep)),
+    close: () => inner.close(),
+  };
+}
+
 /** Opens IndexedDB, or falls back to memory when it is missing or refused (ACCT-076). Never throws. */
 export async function openPendingStore(name = DB_NAME): Promise<PendingStore> {
   if (typeof indexedDB === "undefined") return new MemoryStore();

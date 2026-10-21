@@ -26,7 +26,7 @@ import {
 } from "@/lib/model";
 import { sendWorldChange, type RecordAnswer, type World, type WorldChange } from "@/lib/world";
 import { memoryFeed, type LiveFeed, type LiveState } from "./live";
-import { MemoryStore, openPendingStore, type PendingEntry, type PendingStore, type SentMark, type Seq } from "./pending";
+import { MemoryStore, degrading, openPendingStore, type PendingEntry, type PendingStore, type SentMark, type Seq } from "./pending";
 
 // The per-tab engine. Public: Sync, SyncDeps, Clock, Notice, SaveState, StatusWord, statusWord,
 // startSync. Store-internal: internals, SyncInternals, CanvasOutbox, RecordOutbox, OutboxSink,
@@ -177,6 +177,8 @@ export interface OutboxSink {
 export interface CanvasOutbox {
   readonly canvas: CanvasId;
   overlay(): ReadonlyMap<ItemId, Unconfirmed>;
+  /** The kind of an item this outbox holds a slot for, shown or not: a deleted unsent create is hidden but known (OM-035). */
+  kindOf(id: ItemId): ItemKind | undefined;
   /** One act (ACCT-011). Updates the overlay synchronously; gives every item one shared 350 ms deadline (ACCT-010). */
   put(writes: readonly LocalWrite[]): Promise<ActOutcome>;
   /** Pauses sending (not recording) until the returned function runs: loads and catch-ups (ACCT-017). */
@@ -190,7 +192,7 @@ export interface CanvasOutbox {
   flushNow(): Promise<void>;
   /** ACCT-043: move debounce windows into the pending store without sending. */
   stash(): Promise<void>;
-  /** ACCT-042: a change sits in a debounce window, which the pending store does not hold yet. */
+  /** ACCT-042: a change the pending store does not hold yet (its deadline has not written it). */
   readonly inWindow: boolean;
   /** ACCT-017: the catch-up, then the backlog with a drain. */
   reconnect(): Promise<void>;
@@ -239,6 +241,8 @@ interface Wave {
   drain: DrainImpl | null;
   /** Whether this writer's create has been sent at least once (a delete of a never-sent create is dropped, ACCT-013). */
   sent: boolean;
+  /** ACCT-042, ACCT-071: this state is not in the pending store yet. Cleared when its entries are written. */
+  dirty: boolean;
   outcome: ActWaiter[];
 }
 interface Flight {
@@ -313,24 +317,37 @@ class CanvasOutboxImpl implements CanvasOutbox {
     return this.#retryAt !== null;
   }
   get inWindow(): boolean {
-    for (const slot of this.#slots.values()) if (!slot.flight && slot.waves.some((w) => w.dueAt !== null)) return true;
+    for (const slot of this.#slots.values()) if (slot.waves.some((w) => w.dueAt !== null && w.dirty)) return true;
     return false;
   }
 
-  async stash(): Promise<void> {
+  /** ACCT-043: every waiting wave into the pending store, due or not. */
+  stash(): Promise<void> {
+    return this.#persist(true);
+  }
+  /**
+   * ACCT-071, ACCT-042: the pending entries of every due wave the store does not hold yet, whether or
+   * not a call can go now (offline, backing off, blocked behind a flight or a sibling, sends held).
+   */
+  async #persist(all: boolean): Promise<void> {
+    const now = this.engine.clock.now();
     const puts: PendingEntry[] = [];
     const removes: SentMark[] = [];
     for (const slot of this.#slots.values()) {
       for (const wave of slot.waves) {
-        if (wave.dueAt === null) continue;
+        if (!wave.dirty || wave.dueAt === null || (!all && wave.dueAt > now)) continue;
         const entries = this.#entriesOf(slot, { wave, groups: new Map(wave.groups) });
         puts.push(...entries.puts);
         removes.push(...entries.removes);
+        wave.dirty = false;
       }
     }
     if (puts.length > 0) await this.engine.pending.write(puts, removes);
   }
 
+  kindOf(id: ItemId): ItemKind | undefined {
+    return this.#slots.get(id)?.kind;
+  }
   overlay(): ReadonlyMap<ItemId, Unconfirmed> {
     const out = new Map<ItemId, Unconfirmed>();
     for (const slot of this.#slots.values()) {
@@ -390,16 +407,21 @@ class CanvasOutboxImpl implements CanvasOutbox {
     if (!slot) this.#slots.set(id, (slot = { id, kind, waves: [], flight: null }));
     return slot;
   }
-  /** The wave a local change joins: the last one when it is this tab's, else a new one behind it. */
-  #myWave(slot: Slot, act: number): Wave {
+  /**
+   * The wave a local change joins: the last one when it is this tab's, else a new one behind it. Joining
+   * a wave of an earlier act merges the two acts (`merged`), so the earlier act's other items still go
+   * in the same call (ACCT-011).
+   */
+  #myWave(slot: Slot, act: number, merged: Set<number>): Wave {
     const last = slot.waves.at(-1);
     if (last && last.writer === this.engine.writer) {
+      if (last.act !== act) merged.add(last.act);
       last.act = act;
       return last;
     }
     const wave: Wave = {
       writer: this.engine.writer, op: "update", createKey: null, groups: new Map(), seq: this.engine.nextSeq(),
-      dueAt: null, act, drain: null, sent: false, outcome: [],
+      dueAt: null, act, drain: null, sent: false, dirty: true, outcome: [],
     };
     // A create confirmed in an earlier wave, then edited: an update. A never-sent create carries on in the new wave.
     slot.waves.push(wave);
@@ -410,9 +432,10 @@ class CanvasOutboxImpl implements CanvasOutbox {
     const act = this.#nextAct++;
     const now = this.engine.clock.now();
     const touched = new Set<Wave>();
+    const merged = new Set<number>();
     for (const { kind, edit } of writes) {
       const slot = this.#slot(edit.id, kind);
-      const wave = this.#myWave(slot, act);
+      const wave = this.#myWave(slot, act, merged);
       touched.add(wave);
       switch (edit.op) {
         case "set": {
@@ -432,19 +455,25 @@ class CanvasOutboxImpl implements CanvasOutbox {
           break;
         }
         case "delete":
-          // A never-sent create is dropped locally (ACCT-013); its groups and key are kept for a restore (OM-035).
+          // A never-sent create is dropped locally (ACCT-013). The groups stay with the wave: a restore in the
+          // same window carries them (OM-035), and the wire ignores them on a delete.
           wave.op = "delete";
-          if (!(wave.createKey !== null && !wave.sent)) wave.groups = new Map();
           break;
         case "restore":
           wave.op = wave.createKey !== null && !wave.sent ? "create" : "restore";
           break;
       }
     }
+    // ACCT-011: the waves of an act this act joined share its deadline and go in its call.
+    if (merged.size > 0) {
+      for (const slot of this.#slots.values()) for (const wave of slot.waves) if (merged.has(wave.act)) touched.add(wave);
+    }
     const waiter: ActWaiter = { pending: touched.size, collisions: [], resolve: () => {} };
     const landed = new Promise<ActOutcome>((resolve) => (waiter.resolve = resolve));
     for (const wave of touched) {
+      wave.act = act;
       wave.dueAt = now + DEBOUNCE_MS;
+      wave.dirty = true;
       wave.outcome.push(waiter);
     }
     if (touched.size === 0) waiter.resolve({ collisions: [] });
@@ -464,10 +493,11 @@ class CanvasOutboxImpl implements CanvasOutbox {
       const writer = group[0].writer;
       const seq = Math.max(...group.map((e) => e.seq)) as Seq;
       // Idempotent: a wave of this writer that already holds this state, or a newer one, stands.
-      if (slot.waves.some((w) => w.writer === writer && w.seq >= seq) || (slot.flight && slot.flight.wave.writer === writer && slot.flight.wave.seq >= seq)) continue;
+      const newest = (w: Wave) => Math.max(w.seq, ...[...w.groups.values()].map((g) => g.seq));
+      if (slot.waves.some((w) => w.writer === writer && newest(w) >= seq) || (slot.flight && slot.flight.wave.writer === writer && newest(slot.flight.wave) >= seq)) continue;
       const wave: Wave = {
         writer, op: "update", createKey: null, groups: new Map(), seq,
-        dueAt: this.engine.clock.now(), act, drain: drain as DrainImpl | null, sent: true, outcome: [],
+        dueAt: this.engine.clock.now(), act, drain: drain as DrainImpl | null, sent: true, dirty: false, outcome: [],
       };
       for (const entry of group) {
         const body = entry.body;
@@ -491,6 +521,14 @@ class CanvasOutboxImpl implements CanvasOutbox {
           wave.op = "restore";
         }
       }
+      if (wave.op === "update" && wave.groups.size === 0) {
+        // Entries no codec of this build can read: the server would get nothing, and a wave with nothing to
+        // send would block the item for good. Dropped, and removed so the next boot does not find them again.
+        console.error("Dropped pending entries this build cannot read", item, group.map((e) => e.group));
+        void this.engine.pending.remove(group);
+        if (slot.waves.length === 0 && !slot.flight) this.#slots.delete(slot.id);
+        continue;
+      }
       // An adopted wave goes behind what is already queued; a wave of this tab behind it waits for it.
       const mine = slot.waves.findIndex((w) => w.writer === this.engine.writer);
       if (mine >= 0) slot.waves.splice(mine, 0, wave);
@@ -503,8 +541,7 @@ class CanvasOutboxImpl implements CanvasOutbox {
 
   discard(): void {
     for (const slot of this.#slots.values()) {
-      for (const wave of slot.waves) for (const w of wave.outcome) settleWaiter(w, []);
-      slot.waves = [];
+      this.#dropQueued(slot);
       if (!slot.flight) this.#slots.delete(slot.id);
     }
     this.#sink?.changed();
@@ -538,16 +575,46 @@ class CanvasOutboxImpl implements CanvasOutbox {
     }
   }
 
+  /** Drops every queued wave of a slot, settling the acts that waited on them (ACCT-011). */
+  #dropQueued(slot: Slot): void {
+    for (const wave of slot.waves) {
+      for (const w of wave.outcome) settleWaiter(w, []);
+      wave.outcome = [];
+    }
+    slot.waves = [];
+  }
+
+  /** ACCT-011: the acts that cannot go now: one of their items is in flight, or sits behind another wave. */
+  #blocked(): Set<number> {
+    const blocked = new Set<number>();
+    for (const slot of this.#slots.values()) {
+      const first = slot.waves[0];
+      if (first && slot.flight) blocked.add(first.act);
+      for (const later of slot.waves.slice(1)) blocked.add(later.act);
+    }
+    return blocked;
+  }
+
+  /**
+   * The next moment the tick has work: the latest deadline among an unblocked act's waves, the retry, or
+   * the deadline of a wave the pending store does not hold yet (ACCT-071: written when due, blocked or not).
+   * A blocked act with nothing to persist arms nothing; the flight's answer reschedules it.
+   */
   #schedule(): void {
     this.#timer?.();
     this.#timer = null;
     if (this.engine.halted || this.#holds > 0) return;
     let next: number | null = this.#retryAt;
     if (next === null) {
+      const blocked = this.#blocked();
+      const deadlines = new Map<number, number>();
       for (const slot of this.#slots.values()) {
-        if (slot.flight) continue;
-        for (const wave of slot.waves) if (wave.dueAt !== null && (next === null || wave.dueAt < next)) next = wave.dueAt;
+        for (const wave of slot.waves) if (wave.dirty && wave.dueAt !== null && (next === null || wave.dueAt < next)) next = wave.dueAt;
+        const wave = slot.waves[0];
+        if (!wave || slot.flight || wave.dueAt === null || blocked.has(wave.act)) continue;
+        deadlines.set(wave.act, Math.max(deadlines.get(wave.act) ?? wave.dueAt, wave.dueAt));
       }
+      for (const deadline of deadlines.values()) if (next === null || deadline < next) next = deadline;
     }
     if (next === null) return;
     const delay = Math.max(0, next - this.engine.clock.now());
@@ -559,7 +626,10 @@ class CanvasOutboxImpl implements CanvasOutbox {
 
   /** The debounce tick: pending entries, then one call per act and writer (ACCT-010, ACCT-011, ACCT-071). */
   async #tick(force: boolean): Promise<void> {
-    if (this.engine.halted || this.#holds > 0) return;
+    if (this.engine.halted) return;
+    // ACCT-071, ACCT-042: what is due is in the pending store before anything else is decided.
+    await this.#persist(force);
+    if (this.#holds > 0) return;
     if (!force && (this.#retryAt !== null && this.#retryAt > this.engine.clock.now())) return this.#schedule();
     if (!force && !this.engine.online) return;
     this.#retryAt = null;
@@ -567,15 +637,10 @@ class CanvasOutboxImpl implements CanvasOutbox {
     // Due: the first wave of every slot with no flight. Waves of one act go together; an act with an
     // item in flight, or whose later wave sits behind another writer's, waits (ACCT-011).
     const due = new Map<string, { writer: WriterId; waves: { slot: Slot; wave: Wave }[] }>();
-    const blocked = new Set<number>();
+    const blocked = this.#blocked();
     for (const slot of this.#slots.values()) {
       const wave = slot.waves[0];
-      if (!wave) continue;
-      if (slot.flight) {
-        blocked.add(wave.act);
-        continue;
-      }
-      for (const later of slot.waves.slice(1)) blocked.add(later.act);
+      if (!wave || slot.flight) continue;
       if (wave.dueAt === null || wave.dueAt > now) {
         if (wave.dueAt !== null) blocked.add(wave.act);
         continue;
@@ -617,6 +682,7 @@ class CanvasOutboxImpl implements CanvasOutbox {
       slot.flight = flight;
       wave.dueAt = null;
       wave.sent = true;
+      wave.dirty = false;
       flights.push(flight);
       const entries = this.#entriesOf(slot, flight);
       puts.push(...entries.puts);
@@ -662,21 +728,20 @@ class CanvasOutboxImpl implements CanvasOutbox {
           marks: [{ ...base, group: "*", seq: wave.seq }],
         };
       }
-      case "update": {
-        if (groups.size === 0) return null;
+      case "update":
+      case "restore": {
+        if (wave.op === "update" && groups.size === 0) return null;
         const based: Record<string, { base: Version; value: unknown }> = {};
         for (const [g, group] of groups) based[g] = { base: group.base, value: group.value };
-        return {
-          wave, groups,
-          write: { op: "update", kind, id, groups: based } as OutgoingWrite,
-          marks: [...groups].map(([g, group]) => ({ ...base, group: g, seq: group.seq })),
-        };
+        const marks = [...groups].map(([g, group]) => ({ ...base, group: g, seq: group.seq }));
+        // A restore carries the groups changed in its window (an edit right after an undo of a deletion):
+        // save_items un-deletes, then applies them under the guard.
+        if (wave.op === "restore") marks.unshift({ ...base, group: "*", seq: wave.seq });
+        return { wave, groups, write: { op: wave.op, kind, id, groups: based } as OutgoingWrite, marks };
       }
       case "delete":
         if (wave.createKey !== null && !wave.sent) return null;
         return { wave, groups: new Map(), write: { op: "delete", kind, id } as OutgoingWrite, marks: [{ ...base, group: "*", seq: wave.seq }] };
-      case "restore":
-        return { wave, groups: new Map(), write: { op: "restore", kind, id } as OutgoingWrite, marks: [{ ...base, group: "*", seq: wave.seq }] };
     }
   }
 
@@ -699,16 +764,16 @@ class CanvasOutboxImpl implements CanvasOutbox {
         };
       }
       case "update":
-        return {
-          puts: [...flight.groups].map(([g, group]) => ({
-            ...head, group: g, seq: group.seq, body: { op: "update", kind, base: group.base, value: encode(g, group.value) },
-          })),
-          removes: [],
-        };
+      case "restore": {
+        const puts: PendingEntry[] = [...flight.groups].map(([g, group]) => ({
+          ...head, group: g, seq: group.seq, body: { op: "update", kind, base: group.base, value: encode(g, group.value) },
+        }));
+        if (wave.op === "update") return { puts, removes: [] };
+        // The whole-item entry replaces the item's group entries, then this window's groups are put back.
+        return { puts: [{ ...head, group: "*", seq: wave.seq, body: { op: "restore", kind } }, ...puts], removes: this.#allMarks(slot, wave) };
+      }
       case "delete":
         return { puts: [{ ...head, group: "*", seq: wave.seq, body: { op: "delete", kind } }], removes: this.#allMarks(slot, wave) };
-      case "restore":
-        return { puts: [{ ...head, group: "*", seq: wave.seq, body: { op: "restore", kind } }], removes: this.#allMarks(slot, wave) };
     }
   }
   #allMarks(slot: Slot, wave: Wave): SentMark[] {
@@ -780,31 +845,40 @@ class CanvasOutboxImpl implements CanvasOutbox {
         wave.drain?.answered();
         confirmed();
         if (resend.size > 0) {
-          const again: Wave = { ...wave, op: "update", createKey: null, groups: resend, seq: this.engine.nextSeq(), dueAt: this.engine.clock.now(), sent: true, outcome: wave.outcome };
+          const again: Wave = { ...wave, op: "update", createKey: null, groups: resend, seq: this.engine.nextSeq(), dueAt: this.engine.clock.now(), sent: true, dirty: true, outcome: wave.outcome };
           wave.outcome = [];
           slot.waves.unshift(again);
         } else settleWave([]);
         finish();
         return;
       }
+      case "raced":
+        // Two sends of this create overlapped (a retry or a replay against a call still running): the row is
+        // the landed create. Back to the head of the queue, state intact, so the next tick re-sends it with the
+        // same key and save_items takes the matching-key path (ACCT-052).
+        if (answer.row) rows.push(answer.row);
+        wave.drain?.answered();
+        wave.dueAt = this.engine.clock.now();
+        slot.waves.unshift(wave);
+        return;
       case "idTaken":
         console.error("A create reused an id the canvas already holds (ACCT-052)", id);
         rows.push(answer.row);
-        slot.waves = [];
+        this.#dropQueued(slot);
         drop();
         return;
       case "gone":
         if (answer.row) rows.push(answer.row);
-        slot.waves = [];
+        this.#dropQueued(slot);
         drop();
         return;
       case "forbidden":
-        slot.waves = [];
+        this.#dropQueued(slot);
         drop();
         return;
       case "collision":
         if (answer.row) rows.push(answer.row);
-        slot.waves = [];
+        this.#dropQueued(slot);
         wave.drain?.answered();
         confirmed();
         settleWave([{ id, rule: answer.rule }]);
@@ -812,7 +886,7 @@ class CanvasOutboxImpl implements CanvasOutbox {
         return;
       case "invalid":
         console.error("The server refused a write as invalid", id, answer.detail);
-        slot.waves = [];
+        this.#dropQueued(slot);
         drop();
         return;
     }
@@ -834,8 +908,21 @@ function codecs(kind: ItemKind): [string, GroupCodec<unknown>][] {
 
 // ---- workspace records ----
 
-type RecordSlot = { key: string; change: WorldChange; seq: Seq; writer: WriterId; dueAt: number | null; drain: DrainImpl | null; flight: { change: WorldChange; seq: Seq; writer: WriterId } | null };
+type RecordSlot = {
+  readonly key: string;
+  change: WorldChange;
+  seq: Seq;
+  writer: WriterId;
+  dueAt: number | null;
+  /** The base a replayed entry was stored with (ACCT-073); undefined: read from the sink at send time. */
+  base: Version | null | undefined;
+  drain: DrainImpl | null;
+  /** ACCT-042: this state is not in the pending store yet. */
+  dirty: boolean;
+  flight: { change: WorldChange; seq: Seq; writer: WriterId; base: Version | null } | null;
+};
 
+/** One slot per record. A canvas's create has its own key, so a rename in the same window never replaces it. */
 const recordKey = (change: WorldChange): string => {
   switch (change.op) {
     case "preferences":
@@ -846,6 +933,8 @@ const recordKey = (change: WorldChange): string => {
       return `folder:${change.folder.id}`;
     case "deleteFolder":
       return `folder:${change.folder}`;
+    case "createCanvas":
+      return `create:${change.canvas}`;
     default:
       return `canvas:${change.canvas}`;
   }
@@ -867,17 +956,28 @@ class RecordOutboxImpl implements RecordOutbox {
     return this.#retryAt !== null;
   }
   get inWindow(): boolean {
-    for (const slot of this.#slots.values()) if (slot.dueAt !== null) return true;
+    for (const slot of this.#slots.values()) if (slot.dueAt !== null && slot.dirty) return true;
     return false;
   }
-  async stash(): Promise<void> {
+  stash(): Promise<void> {
+    return this.#persist(true);
+  }
+  /** ACCT-071, ACCT-042: every due slot the store does not hold yet, whether or not it can send now. */
+  async #persist(all: boolean): Promise<void> {
+    const now = this.engine.clock.now();
     const puts: PendingEntry[] = [];
     for (const slot of this.#slots.values()) {
-      if (slot.dueAt === null) continue;
-      const base = this.#sink?.base(slot.change) ?? null;
-      puts.push({ user: this.engine.user, scope: "world", item: slot.key, group: "*", writer: slot.writer, seq: slot.seq, body: { op: "record", change: slot.change as unknown as JsonObject, base } });
+      if (!slot.dirty || slot.dueAt === null || (!all && slot.dueAt > now)) continue;
+      puts.push(this.#entryOf(slot, slot.change, slot.seq, slot.writer, this.#baseOf(slot)));
+      slot.dirty = false;
     }
     if (puts.length > 0) await this.engine.pending.write(puts, []);
+  }
+  #baseOf(slot: RecordSlot): Version | null {
+    return slot.base !== undefined ? slot.base : (this.#sink?.base(slot.change) ?? null);
+  }
+  #entryOf(slot: RecordSlot, change: WorldChange, seq: Seq, writer: WriterId, base: Version | null): PendingEntry {
+    return { user: this.engine.user, scope: "world", item: slot.key, group: "*", writer, seq, body: { op: "record", change: change as unknown as JsonObject, base } };
   }
   overlay(): readonly WorldChange[] {
     const out: WorldChange[] = [];
@@ -893,13 +993,22 @@ class RecordOutboxImpl implements RecordOutbox {
       if (this.#sink === sink) this.#sink = null;
     };
   }
+  /** One mutable slot per key: a change made while the slot's flight is out waits in the same slot. */
   put(changes: readonly WorldChange[]): void {
     const now = this.engine.clock.now();
     for (const change of changes) {
       const key = recordKey(change);
       const prior = this.#slots.get(key);
-      const merged = prior && prior.dueAt !== null ? mergeRecord(prior.change, change) : change;
-      this.#slots.set(key, { key, change: merged, seq: this.engine.nextSeq(), writer: this.engine.writer, dueAt: now + DEBOUNCE_MS, drain: null, flight: prior?.flight ?? null });
+      if (prior) {
+        prior.change = prior.dueAt !== null ? mergeRecord(prior.change, change) : change;
+        prior.seq = this.engine.nextSeq();
+        prior.writer = this.engine.writer;
+        prior.dueAt = now + DEBOUNCE_MS;
+        prior.base = undefined;
+        prior.dirty = true;
+      } else {
+        this.#slots.set(key, { key, change, seq: this.engine.nextSeq(), writer: this.engine.writer, dueAt: now + DEBOUNCE_MS, base: undefined, drain: null, dirty: true, flight: null });
+      }
     }
     this.#schedule();
     this.engine.emit();
@@ -907,12 +1016,10 @@ class RecordOutboxImpl implements RecordOutbox {
   adopt(entries: readonly PendingEntry[], drain: Drain | null): void {
     for (const entry of entries) {
       if (entry.body.op !== "record") continue;
-      const prior = this.#slots.get(entry.item);
-      if (prior && prior.writer === entry.writer && prior.seq >= entry.seq) continue;
-      if (prior && prior.dueAt !== null) continue;
+      if (this.#slots.has(entry.item)) continue; // a live change or flight of this tab stands (ACCT-044)
       this.#slots.set(entry.item, {
         key: entry.item, change: entry.body.change as unknown as WorldChange, seq: entry.seq, writer: entry.writer,
-        dueAt: this.engine.clock.now(), drain: drain as DrainImpl | null, flight: prior?.flight ?? null,
+        dueAt: this.engine.clock.now(), base: entry.body.base, drain: drain as DrainImpl | null, dirty: false, flight: null,
       });
     }
     this.#schedule();
@@ -924,12 +1031,28 @@ class RecordOutboxImpl implements RecordOutbox {
     this.#retryAt = null;
     await this.#tick(true);
   }
+  /** A canvas's rename or placement waits for its pending create: the server knows the canvas only after the insert. */
+  #waits(slot: RecordSlot): boolean {
+    const i = slot.key.indexOf(":");
+    if (i < 0) return false;
+    const prefix = slot.key.slice(0, i);
+    return (prefix === "canvas" || prefix === "placement") && this.#slots.has(`create:${slot.key.slice(i + 1)}`);
+  }
+  #ready(slot: RecordSlot, now: number): boolean {
+    return !slot.flight && slot.dueAt !== null && slot.dueAt <= now && !this.#waits(slot);
+  }
   #schedule(): void {
     this.#timer?.();
     this.#timer = null;
     if (this.engine.halted) return;
     let next: number | null = this.#retryAt;
-    if (next === null) for (const slot of this.#slots.values()) if (!slot.flight && slot.dueAt !== null && (next === null || slot.dueAt < next)) next = slot.dueAt;
+    if (next === null) {
+      for (const slot of this.#slots.values()) {
+        if (slot.dueAt === null) continue;
+        // A due slot that can send, or one the pending store does not hold yet (persisted at its deadline, flight or not).
+        if ((slot.dirty || (!slot.flight && !this.#waits(slot))) && (next === null || slot.dueAt < next)) next = slot.dueAt;
+      }
+    }
     if (next === null) return;
     this.#timer = this.engine.clock.after(Math.max(0, next - this.engine.clock.now()), () => {
       this.#timer = null;
@@ -938,11 +1061,12 @@ class RecordOutboxImpl implements RecordOutbox {
   }
   async #tick(force: boolean): Promise<void> {
     if (this.engine.halted) return;
+    await this.#persist(force);
     if (!force && this.#retryAt !== null && this.#retryAt > this.engine.clock.now()) return this.#schedule();
     if (!force && !this.engine.online) return;
     this.#retryAt = null;
     const now = this.engine.clock.now();
-    const due = [...this.#slots.values()].filter((s) => !s.flight && s.dueAt !== null && s.dueAt <= now);
+    const due = [...this.#slots.values()].filter((s) => this.#ready(s, now));
     if (due.length === 0) return this.#schedule();
     const results = await Promise.all(due.map((slot) => this.#send(slot)));
     if (results.includes("session")) return this.engine.sessionLost();
@@ -955,26 +1079,31 @@ class RecordOutboxImpl implements RecordOutbox {
   }
   async #send(slot: RecordSlot): Promise<SendResult> {
     const { change, seq, writer } = slot;
-    const base = this.#sink?.base(change) ?? null;
-    slot.flight = { change, seq, writer };
+    const base = this.#baseOf(slot);
+    slot.flight = { change, seq, writer, base };
     slot.dueAt = null;
+    slot.dirty = false;
     const mark: SentMark = { user: this.engine.user, scope: "world", item: slot.key, group: "*", writer, seq };
-    await this.engine.pending.write([{ ...mark, body: { op: "record", change: change as unknown as JsonObject, base } }], []);
+    await this.engine.pending.write([this.#entryOf(slot, change, seq, writer, base)], []);
     slot.drain?.take();
     const outcome = await sendWorldChange(this.engine.client, writer, change, base);
+    // ACCT-017, ACCT-073: a replayed rename someone else beat counts toward the toast like any refused group.
+    if (outcome.ok && outcome.answer.kind === "conflict") slot.drain?.discarded(slot.key);
     slot.drain?.answered();
+    slot.flight = null;
     if (!outcome.ok) {
-      slot.flight = null;
+      // Back into the slot, ahead of nothing newer: a change made meanwhile is laid over the failed one (ACCT-041).
       if (slot.dueAt === null) {
         slot.change = change;
         slot.seq = seq;
         slot.writer = writer;
-        slot.dueAt = this.engine.clock.now();
-      }
+        slot.base = base;
+      } else slot.change = mergeRecord(change, slot.change);
+      slot.dueAt = this.engine.clock.now();
+      slot.dirty = true;
       return outcome.failure === "session" ? "session" : "failed";
     }
     this.#sink?.settle(change, outcome.answer);
-    slot.flight = null;
     if (slot.dueAt === null) this.#slots.delete(slot.key);
     await this.engine.pending.clear([mark]);
     this.engine.emit();
@@ -1005,6 +1134,8 @@ class Engine implements SyncInternals {
   readonly #adopted = new Set<WriterId>();
   readonly #listeners = new Set<() => void>();
   readonly #cleanups: (() => void)[] = [];
+  /** The Web Lock releases: this tab's writer and every writer it adopted. Released on stop, and when saving halts. */
+  readonly #locks: (() => void)[] = [];
   #seq = 0;
   #live: LiveState | null = null;
   #current: { token: symbol; close: () => void } | null = null;
@@ -1022,7 +1153,8 @@ class Engine implements SyncInternals {
 
   async start(given: PendingStore | undefined): Promise<void> {
     await this.#holdLock(this.writer);
-    this.pending = given ?? (await openPendingStore());
+    // ACCT-076: a store that fails later (quota, a dropped connection) degrades to memory and saving goes on.
+    this.pending = degrading(given ?? (await openPendingStore()));
     await this.pending.purge(this.user); // ACCT-061, ACCT-074
     if (typeof window !== "undefined") {
       this.online = navigator.onLine;
@@ -1071,9 +1203,21 @@ class Engine implements SyncInternals {
     await new Promise<void>((granted) => {
       void locks.request(`writer:${name}`, () => {
         granted();
-        return new Promise<void>((release) => this.#cleanups.push(release));
+        return new Promise<void>((release) => this.#keepLock(release));
       });
     });
+  }
+  /** Holds a lock's release until the tab stops or halts; a lock granted after that is released at once. */
+  #keepLock(release: () => void): void {
+    if (this.#stopped || this.halted) release();
+    else this.#locks.push(release);
+  }
+  /**
+   * ACCT-043, ACCT-073: a halted tab sends nothing more, so its writer locks are released: the tab the user
+   * signs in on next (a magic link opens a new one) can adopt the kept entries.
+   */
+  #releaseLocks(): void {
+    for (const release of this.#locks.splice(0)) release();
   }
   /** ACCT-073: the lock of a dead tab's writer is free; taking it makes its entries this tab's. */
   async #adoptWriter(writer: WriterId): Promise<boolean> {
@@ -1086,7 +1230,7 @@ class Engine implements SyncInternals {
           return;
         }
         decide(true);
-        return new Promise<void>((release) => this.#cleanups.push(release));
+        return new Promise<void>((release) => this.#keepLock(release));
       });
     });
   }
@@ -1109,14 +1253,17 @@ class Engine implements SyncInternals {
     return new DrainImpl(this);
   }
 
-  /** Entries this tab may send: its own, and those of writers whose lock it could take. */
+  /**
+   * Entries this tab may send: those of writers whose lock it could take. Its own entries are already in
+   * its outboxes (a flight, a retry, a stashed window), so adopting them again would send them twice.
+   */
   async #adoptable(entries: readonly PendingEntry[]): Promise<PendingEntry[]> {
     const writers = new Set(entries.map((e) => e.writer));
     for (const writer of writers) {
       if (this.mine(writer)) continue;
       if (await this.#adoptWriter(writer)) this.#adopted.add(writer);
     }
-    return entries.filter((e) => this.mine(e.writer));
+    return entries.filter((e) => e.writer !== this.writer && this.mine(e.writer));
   }
 
   async adoptFor(canvas: CanvasId): Promise<void> {
@@ -1187,9 +1334,9 @@ class Engine implements SyncInternals {
     if (this.halted) return;
     const unsaved = this.state().unsaved;
     this.halted = true;
-    // What sat in a debounce window goes into the store too, so signing in again replays it (ACCT-043).
-    void this.#records.stash();
-    for (const outbox of this.#outboxes.values()) void outbox.stash();
+    // What sat in a debounce window goes into the store too, so signing in again replays it (ACCT-043);
+    // then the writer locks go, so the next tab can adopt it all.
+    void Promise.allSettled([this.#records.stash(), ...[...this.#outboxes.values()].map((o) => o.stash())]).then(() => this.#releaseLocks());
     this.emit();
     this.notify({ kind: "sessionLost", pending: !unsaved ? "none" : this.pending.durable ? "kept" : "lost" });
   }
@@ -1197,6 +1344,7 @@ class Engine implements SyncInternals {
   async signOut(): Promise<void> {
     this.#signingOut = true;
     this.halted = true;
+    this.#releaseLocks();
     await this.pending.purge(null);
     await this.client.auth.signOut({ scope: "local" });
     this.emit();
@@ -1208,6 +1356,7 @@ class Engine implements SyncInternals {
     this.halted = true;
     this.#current?.close();
     for (const cleanup of this.#cleanups.splice(0)) cleanup();
+    this.#releaseLocks();
     this.pending.close();
     this.emit();
   }

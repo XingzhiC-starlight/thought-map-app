@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { failureOf } from "./failure";
-import { parseItemRow, type Inbound } from "./items";
+import { parseItemRow, sendAct, type Inbound } from "./items";
+import type { CanvasId, CreateKey, NodeId, WriterId } from "./model";
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: "n1",
@@ -55,5 +56,18 @@ describe("failureOf", () => {
     expect(failureOf(new TypeError("Failed to fetch"))).toBe("retry");
     expect(failureOf({ code: "40P01", message: "deadlock detected" })).toBe("retry");
     expect(failureOf(undefined)).toBe("retry");
+  });
+});
+
+describe("sendAct", () => {
+  it("classifies items_pkey as a raced create carrying the landed row, so the outbox re-sends it", async () => {
+    const stored = { id: "n1", kind: "node", data: { text: "Raced" }, vers: { text: 4 }, writers: { text: "tab-a" }, ver: 4, deleted: false };
+    const client = {
+      rpc: async () => ({ data: [{ id: "n1", accepted: {}, refused: [], reason: "items_pkey", row: stored }], error: null, status: 200 }),
+    } as unknown as Parameters<typeof sendAct>[0];
+    const outcome = await sendAct(client, "c1" as CanvasId, "tab-a" as WriterId, [
+      { op: "create", kind: "node", id: "n1" as NodeId, createKey: "k1" as CreateKey, groups: { text: { text: "Raced" } } },
+    ]);
+    expect(outcome.ok && outcome.answers[0]).toMatchObject({ kind: "raced", row: { id: "n1", groups: { text: { value: { text: "Raced" }, version: 4 } } } });
   });
 });

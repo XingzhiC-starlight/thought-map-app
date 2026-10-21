@@ -70,7 +70,7 @@ class WorldHolder implements WorldStore {
       settle: (change, answer) => {
         if (answer.kind === "accepted") {
           this.#loaded = applyWorldChange(this.#loaded, change);
-          if (change.op === "renameCanvas" && answer.nameVersion !== undefined) {
+          if ((change.op === "renameCanvas" || change.op === "createCanvas") && answer.nameVersion !== undefined) {
             this.#loaded = {
               ...this.#loaded,
               canvases: this.#loaded.canvases.map((c) => (c.id === change.canvas ? { ...c, nameVersion: answer.nameVersion! } : c)),

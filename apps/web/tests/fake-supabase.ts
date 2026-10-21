@@ -33,6 +33,8 @@ export interface FakeSupabase {
   failure: "retry" | "session" | null;
   /** While true, save_items calls wait until `release()` answers them or `drop()` loses their replies. */
   hold: boolean;
+  /** While true, the next create write lands but answers `items_pkey` with the row, as two overlapping sends do. */
+  raceNext: boolean;
   release(): void;
   drop(): void;
   /** Fires the auth listener. */
@@ -61,6 +63,7 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
     user,
     failure: null,
     hold: false,
+    raceNext: false,
     release() {
       const w = waiting;
       waiting = [];
@@ -97,6 +100,20 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
       if (fake.role === "viewer") {
         reason = "forbidden";
         r = undefined;
+      } else if (w.op === "create" && fake.raceNext) {
+        // The other send of this create committed first: the insert hits items_pkey; core.sql re-selects the row.
+        fake.raceNext = false;
+        if (!stored) {
+          const v = nextval();
+          r = { canvas_id: canvas, id, kind: w.kind as string, data: {}, vers: {}, writers: {}, ver: v, create_key: w.createKey as string, create_ver: v, deleted: false, updated_by: fake.user };
+          for (const [g, gw] of Object.entries(groups)) {
+            Object.assign(r.data, gw.fields ?? {});
+            r.vers[g] = v;
+            r.writers[g] = writer;
+          }
+          items.set(id, r);
+        }
+        reason = "items_pkey";
       } else if (w.op === "create" && !stored) {
         const v = nextval();
         r = { canvas_id: canvas, id, kind: w.kind as string, data: {}, vers: {}, writers: {}, ver: v, create_key: w.createKey as string, create_ver: v, deleted: false, updated_by: fake.user };
@@ -220,8 +237,19 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
         const existing = (tables[table] ?? []).find((r) => r[key] === (q.payload![key] ?? fake.user));
         if (existing && q.op === "insert") return { data: null, error: { code: "23505", message: "duplicate" }, status: 409 };
         if (existing) Object.assign(existing, q.payload);
-        else (tables[table] ??= []).push({ [key]: fake.user, ...q.payload });
-        rows = [q.payload!];
+        else {
+          const stored: Row = { [key]: fake.user, ...q.payload };
+          if (table === "canvases") {
+            // The schema's defaults and the canvases_add_owner trigger.
+            stored.name ??= "Untitled canvas";
+            stored.name_ver = nextval();
+            stored.name_writer = null;
+            (tables.members ??= []).push({ canvas_id: stored.id, user_id: fake.user, role: "owner", ink: 0, folder_id: null, ord: 0, last_opened: 0, view: {}, canvases: { id: stored.id, name: stored.name, name_ver: stored.name_ver } });
+          }
+          (tables[table] ??= []).push(stored);
+          rows = [stored];
+        }
+        if (existing) rows = [existing];
       }
       if (q.order) rows = [...rows].sort((a, b) => (String(a[q.order!]) < String(b[q.order!]) ? -1 : 1));
       if (q.limit !== null) rows = rows.slice(0, q.limit);

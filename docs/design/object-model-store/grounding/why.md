@@ -110,7 +110,7 @@ The reasons behind per-group saves, the create key, the rejected per-canvas row,
 
 **Preserve**
 - Saves per field group, with a base version per group, sent in each write (ACCT-012, ACCT-014). This is the owner's premise.
-- One writer id per tab, minted fresh on each load and never stored (ACCT-044, FIX-05).
+- One writer id per tab, minted fresh on each load (ACCT-044, FIX-05). Stored only inside pending entries, as the writer of each unconfirmed change (decided after this run, NEW-73).
 - Create keys: minted with the item, kept in the pending entry, and re-sent unchanged. Creates carry no base (ACCT-071, ACCT-052).
 - One act is one `saveItems` call, in one transaction (ACCT-011).
 - Client-minted ids with at least 122 random bits, never reused. Restore is the only way an id comes back, and only by the writer that deleted it (OM-035).

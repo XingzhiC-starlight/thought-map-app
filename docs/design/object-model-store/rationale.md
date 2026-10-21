@@ -96,15 +96,17 @@ What shows is unconfirmed, else held, else received. The pending store is derive
 
 ## Open questions and risks
 
-1. May a pending entry keep the writer id of the tab that made it, so a replay after a reload goes out under that writer? why.md records writer ids as "never stored". This design stores them only there. All three candidates made the same call.
-2. CANVAS-038 says a step records "the version your action saved". This design records the version the act was *based on*, and undo skips a group when another writer's version exceeds it. The two agree whenever another writer is involved, and only this reading survives the user's own later undos without updating steps when saves land. Does CANVAS-038's wording change to say so?
+Decided by the owner on 2026-10-20 (NEW-73): a pending entry stores the writer id that made it and replay sends under it; CANVAS-038 now reads "the version your action was based on"; a doomed pending entry is laid over and sent, and the server decides; catch-up is a full re-read with no cursor. Questions 1, 2, 4 and 9 below are closed and kept for the record.
+
+1. Decided. A pending entry keeps the writer id of the tab that made it, and a replay after a reload goes out under that writer. All three candidates made the same call.
+2. Decided. CANVAS-038 now says a step records the version the act was based on; undo skips a group when another writer's version exceeds it.
 3. Is Web Locks acceptable as the signal that a tab is alive, with "replay everything" as the fallback where it is missing?
-4. Is a full re-read of the open canvas acceptable as the catch-up after every reconnect, given that deleted rows accumulate forever? This design reads deleted rows as stamps only. Should deleted items ever be purged? (All three candidates chose the re-read.)
+4. Decided. The catch-up is a full keyset re-read of the open canvas; deleted rows are read as stamps only. Still open: whether deleted items are ever purged once a canvas grows past tens of thousands of rows.
 5. Should ACCT-012's prose put `nodeId` in the block's `form` group, as the db test already does, state owner and position as one `place` group, and give a document's `createdAt` to `place`?
 6. Should online refusals ever count toward the discarded-edits toast? Here only refusals during a reconnect or a replay count.
 7. Preferences are one jsonb column, so two devices that change different settings overwrite each other's. Is a whole-record upsert acceptable, or should a small `patch_preferences` function merge keys on the server? The same applies to `members.view`.
 8. Do you approve the additive migration: `rename_canvas` (security definer with an explicit `can_edit` check) and the `canvas_stats` view (security invoker) for the question count and the shared flag?
-9. At load, should a pending entry whose base the loaded `vers` and `writers` would refuse be laid over and sent anyway, so the server decides and the value flashes for a moment (this design), or dropped before the first render by a client mirror of the server's staleness test (candidates B and C)? The cross-judge preferred the former as the cleaner boundary.
+9. Decided. A pending entry whose base the loaded `vers` and `writers` would refuse is laid over and sent anyway; the server decides and the value flashes for a moment. The client keeps no mirror of the staleness test.
 10. Which live transport: the ACCT-055 publication, or NEW-72's trigger broadcast? A broadcast per statement could deliver one act's rows together and remove the DEL-027 settle window.
 11. Should a race that leaves a question's style outside the palette be repaired on read only, as here, or written back too?
 12. Should `save_items` gain a guarded delete, so that undoing a creation never deletes an item another person edited a moment ago?

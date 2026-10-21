@@ -16,6 +16,10 @@ export default defineConfig({
         extends: true,
         test: { name: "db", environment: "node", include: ["tests/db/**/*.test.ts"], testTimeout: 20000 },
       },
+      {
+        extends: true,
+        test: { name: "store", environment: "node", include: ["lib/**/*.test.ts"], setupFiles: ["tests/store-setup.ts"] },
+      },
     ],
   },
 });

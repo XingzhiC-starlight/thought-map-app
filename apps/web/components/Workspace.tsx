@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from "react";
+import type { CanvasId } from "@/lib/model";
+import { useStatusWord, useWorld } from "@/lib/store";
 import { Brand } from "./Brand";
+import { StatusWord } from "./StatusWord";
 
-type Props = { email: string; signOut: () => void };
+type Props = { email: string; signOut: () => void; enter: (id: CanvasId) => void };
 
-// WS-002 and WS-009: the Canvases page of an account with nothing in it yet.
-// Creating a canvas, the tiles, the view toggle and the status word arrive with the canvas.
-export function Workspace({ email, signOut }: Props) {
+// WS-002 and WS-009: the Canvases page. Tiles, create and rename arrive with their own features;
+// until then each canvas the world holds is a plain row that enters it.
+export function Workspace({ email, signOut, enter }: Props) {
+  const canvases = useWorld((world) => world.canvases);
+  const word = useStatusWord("workspace");
   return (
     <main className="workspace">
       <header className="workspace-header">
         <Brand />
+        <StatusWord word={word} />
         <AccountMenu email={email} signOut={signOut} />
       </header>
       <section className="workspace-content">
@@ -19,6 +25,11 @@ export function Workspace({ email, signOut }: Props) {
               <path d="M7 1 V13 M1 7 H13" stroke="#9A7B4F" strokeWidth="1.5" />
             </svg>
           </div>
+          {canvases.map((canvas) => (
+            <button key={canvas.id} className="create-tile" onClick={() => enter(canvas.id)}>
+              {canvas.name}
+            </button>
+          ))}
         </div>
       </section>
     </main>
@@ -26,7 +37,7 @@ export function Workspace({ email, signOut }: Props) {
 }
 
 // ACCT-030 and CWS-005. `Delete account…` arrives with delete_account().
-function AccountMenu({ email, signOut }: Props) {
+function AccountMenu({ email, signOut }: { email: string; signOut: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 

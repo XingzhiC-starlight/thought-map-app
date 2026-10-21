@@ -1,63 +1,127 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CanvasId } from "@/lib/model";
+import { isSuperseded, openCanvas, openWorld, startSync, type CanvasSession, type Notice, type Sync, type WorldStore, StoreProvider } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
-import { loadWorld, type World } from "@/lib/world";
+import { Canvas } from "./Canvas";
 import { SignIn } from "./SignIn";
 import { Toast, useToast } from "./Toast";
 import { Workspace } from "./Workspace";
 
-// ACCT-020 and ACCT-021: what the frame shows.
+// ACCT-020, ACCT-021, ACCT-027, ACCT-028: what the frame shows.
 type Screen =
   | { kind: "loading" }
-  | { kind: "signedOut" }
+  | { kind: "signedOut"; note: string | null }
   | { kind: "failed" }
-  | { kind: "workspace"; email: string; world: World };
+  | { kind: "workspace"; email: string; sync: Sync; world: WorldStore }
+  | { kind: "canvas"; email: string; sync: Sync; world: WorldStore; id: CanvasId; canvas: "loading" | CanvasSession | "failed" };
+
+// ACCT-043: which sign-in note to show.
+const SESSION_NOTES = {
+  kept: "Your session expired. Sign in again to save your recent changes.",
+  lost: "Your session expired — anything not yet saved was lost.",
+  none: "Your session expired.",
+} as const;
+
+// ACCT-017.
+const discardedToast = (n: number) =>
+  n === 1 ? "1 offline edit discarded — someone changed it first" : `${n} offline edits discarded — someone changed those first`;
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
   const { state: toastState, show: showToast } = useToast();
+  const [signOutDialog, setSignOutDialog] = useState(false);
+  const booted = useRef<{ sync: Sync; world: WorldStore; email: string } | null>(null);
+
+  const showNotice = useCallback(
+    (notice: Notice) => {
+      if (notice.kind === "discarded") showToast(discardedToast(notice.items));
+      else setScreen({ kind: "signedOut", note: SESSION_NOTES[notice.pending] }); // ACCT-043: saving has stopped, the store is kept
+    },
+    [showToast],
+  );
 
   useEffect(() => {
     // ACCT-006: only an arrival from a link or from Google toasts.
     const arrived = window.location.hash.includes("access_token=");
     let live = true;
+    let sync: Sync | null = null;
 
     (async () => {
       const { data, error } = await supabase.auth.getSession();
       if (!live) return;
       const session = data.session;
-      if (error || !session) return setScreen({ kind: "signedOut" });
+      if (error || !session) return setScreen({ kind: "signedOut", note: null });
+      // Mints this tab's writer id and holds its lock (ACCT-044), opens the pending store or falls back
+      // to memory (ACCT-076), and discards every other user's entries (ACCT-061, ACCT-074).
+      sync = await startSync({ client: supabase, session, notify: showNotice });
+      // Seam: claim_invites() runs here once sharing exists (ACCT-020, COLLAB-015).
       try {
-        const world = await loadWorld(supabase, session.user.id);
+        const { world, landing } = await openWorld(sync); // load, then replay every canvas but `landing`
         if (!live) return;
         const email = session.user.email ?? "";
-        setScreen({ kind: "workspace", email, world });
+        booted.current = { sync, world, email };
+        setScreen({ kind: "workspace", email, sync, world });
         if (arrived) showToast(`Signed in as ${email}`);
+        if (landing) void enter(landing); // WS-001; its entries replay inside openCanvas, after its catch-up
       } catch (cause) {
         console.error("Thought Map couldn't load the account's world", cause);
-        if (live) setScreen({ kind: "failed" });
+        if (live) setScreen({ kind: "failed" }); // ACCT-021; ACCT-075: the pending store is untouched
       }
     })();
 
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") setScreen({ kind: "signedOut" });
-    });
     return () => {
       live = false;
-      data.subscription.unsubscribe();
+      void sync?.stop(); // StrictMode runs this effect twice; stop keeps the pending store and is idempotent
     };
-  }, [showToast]);
+  }, [showNotice, showToast]);
 
+  async function enter(id: CanvasId) {
+    const boot = booted.current;
+    if (!boot) return;
+    setScreen({ kind: "canvas", ...boot, id, canvas: "loading" }); // ACCT-027: the bare canvas surface, nothing on it
+    try {
+      // One open canvas per tab: a newer enter() supersedes this one inside the store, which also
+      // covers StrictMode's double effect. No AbortController in the app.
+      const canvas = await openCanvas(boot.world, id);
+      setScreen({ kind: "canvas", ...boot, id, canvas });
+    } catch (cause) {
+      if (isSuperseded(cause)) return;
+      console.error("Thought Map couldn't load the canvas", cause);
+      setScreen({ kind: "canvas", ...boot, id, canvas: "failed" }); // ACCT-028
+    }
+  }
+
+  function leave(canvas: CanvasSession | "loading" | "failed") {
+    if (typeof canvas !== "string") canvas.close(); // ACCT-027: stops live changes; the undo stacks go with the session (WS-006)
+    const boot = booted.current;
+    if (boot) setScreen({ kind: "workspace", ...boot }); // its unconfirmed changes keep draining in the background
+  }
+
+  // ACCT-031: with a save pending or failed, Sign out asks first.
+  function requestSignOut() {
+    const boot = booted.current;
+    if (!boot) return;
+    if (boot.sync.state().unsaved) setSignOutDialog(true);
+    else void signOut();
+  }
   async function signOut() {
-    // ACCT-031: this browser only.
-    await supabase.auth.signOut({ scope: "local" });
-    setScreen({ kind: "signedOut" });
+    const boot = booted.current;
+    setSignOutDialog(false);
+    if (screen.kind === "canvas" && typeof screen.canvas !== "string") screen.canvas.close();
+    // ACCT-031, ACCT-074: this browser only; empties this user's pending store, then signs out.
+    await boot?.sync.signOut();
+    booted.current = null;
+    setScreen({ kind: "signedOut", note: null });
     showToast("Signed out");
   }
+
+  const signedIn = screen.kind === "workspace" || screen.kind === "canvas" ? screen : null;
 
   return (
     <>
       {screen.kind === "signedOut" && (
         <SignIn
+          note={screen.note}
           sendLink={async (email) => {
             const { error } = await supabase.auth.signInWithOtp({
               email,
@@ -77,7 +141,30 @@ export default function App() {
       {screen.kind === "failed" && (
         <div className="failure">Thought Map couldn&apos;t reach your canvases. Reload to try again.</div>
       )}
-      {screen.kind === "workspace" && <Workspace email={screen.email} signOut={() => void signOut()} />}
+      {signedIn && (
+        <StoreProvider sync={signedIn.sync} world={signedIn.world} canvas={signedIn.kind === "canvas" && typeof signedIn.canvas !== "string" ? signedIn.canvas : null}>
+          {signedIn.kind === "workspace" && <Workspace email={signedIn.email} signOut={requestSignOut} enter={(id) => void enter(id)} />}
+          {signedIn.kind === "canvas" && <Canvas state={signedIn.canvas} leave={() => leave(signedIn.canvas)} />}
+        </StoreProvider>
+      )}
+      {signOutDialog && (
+        <div className="dialog-backdrop">
+          <div className="dialog dark" role="dialog" aria-labelledby="signout-title">
+            <div className="dialog-title" id="signout-title">
+              Sign out?
+            </div>
+            <div className="dialog-body">Some changes haven&apos;t been saved yet. Signing out now loses them.</div>
+            <div className="dialog-actions">
+              <button className="button" onClick={() => setSignOutDialog(false)}>
+                Cancel
+              </button>
+              <button className="button dark" onClick={() => void signOut()}>
+                Sign out anyway
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <Toast state={toastState} />
     </>
   );

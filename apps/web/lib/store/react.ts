@@ -1,4 +1,4 @@
-import { createContext, createElement, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, createElement, useCallback, useContext, useSyncExternalStore, type ReactNode } from "react";
 import type { CanvasView, ItemId, ItemKind, ItemOf } from "@/lib/model";
 import type { World } from "@/lib/world";
 import type { CanvasSession } from "./canvas";
@@ -29,7 +29,8 @@ export function useSync(): Sync {
 }
 export function useWorld<T>(select: (world: World) => T): T {
   const { world } = useStore();
-  return useSyncExternalStore(world.subscribe, () => select(world.view()));
+  const subscribe = useCallback((l: () => void) => world.subscribe(l), [world]);
+  return useSyncExternalStore(subscribe, () => select(world.view()));
 }
 export function useCanvas(): CanvasSession {
   const { canvas } = useStore();
@@ -38,7 +39,8 @@ export function useCanvas(): CanvasSession {
 }
 export function useCanvasView<T>(select: (view: CanvasView) => T): T {
   const canvas = useCanvas();
-  return useSyncExternalStore(canvas.subscribe, () => select(canvas.view()));
+  const subscribe = useCallback((l: () => void) => canvas.subscribe(l), [canvas]);
+  return useSyncExternalStore(subscribe, () => select(canvas.view()));
 }
 export function useItem<K extends ItemKind>(id: ItemId<K>): ItemOf<K> | undefined {
   return useCanvasView((view) => view.item(id));
@@ -46,5 +48,6 @@ export function useItem<K extends ItemKind>(id: ItemId<K>): ItemOf<K> | undefine
 /** ACCT-040: the canvas level folds in the open canvas's live connection. */
 export function useStatusWord(level: "workspace" | "canvas"): StatusWord {
   const { sync } = useStore();
-  return useSyncExternalStore(sync.subscribe, () => statusWord(sync.state(), level === "canvas" ? liveStateOf(sync) : null));
+  const subscribe = useCallback((l: () => void) => sync.subscribe(l), [sync]);
+  return useSyncExternalStore(subscribe, () => statusWord(sync.state(), level === "canvas" ? liveStateOf(sync) : null));
 }

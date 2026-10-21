@@ -6,10 +6,12 @@ type Step = { kind: "form"; failed: boolean } | { kind: "sent"; address: string 
 type Props = {
   sendLink: (email: string) => Promise<{ ok: boolean }>;
   continueWithGoogle: () => void;
+  /** ACCT-043: what happened to unsaved work when the session was lost. */
+  note?: string | null;
 };
 
 // ACCT-001 to ACCT-004, CDLG-020 and CDLG-021.
-export function SignIn({ sendLink, continueWithGoogle }: Props) {
+export function SignIn({ sendLink, continueWithGoogle, note = null }: Props) {
   const [email, setEmail] = useState("");
   const [step, setStep] = useState<Step>({ kind: "form", failed: false });
   const canSend = email.includes("@");
@@ -44,6 +46,7 @@ export function SignIn({ sendLink, continueWithGoogle }: Props) {
             <div className="dialog-body">
               Your canvases live in your account and open on every device signed into it.
             </div>
+            {note && <div className="dialog-note">{note}</div>}
             {step.failed && <div className="dialog-note">Couldn&apos;t send the link — try again in a minute.</div>}
             <input
               className="dialog-field"

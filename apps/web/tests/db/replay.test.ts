@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { newId, saveItems, type ItemWrite } from "@/lib/items";
+import type { Version } from "@/lib/model";
 import { deleteTestUsers, newCanvas, signedInUser, type TestUser } from "./harness";
 
 // The server facts the store's replay builds on (rationale.md, decision 3 and NEW-73). If one of
@@ -25,7 +26,7 @@ const createNode = (id = newId(), createKey = newId(), text = "Why do we sleep?"
   groups: { text: { fields: { text } }, box: { fields: { x: 0, y: 0, w: 210, h: 88 } } },
 });
 
-const textUpdate = (id: string, base: number, text: string): ItemWrite<"node"> => ({
+const textUpdate = (id: string, base: Version, text: string): ItemWrite<"node"> => ({
   op: "update",
   id,
   kind: "node",

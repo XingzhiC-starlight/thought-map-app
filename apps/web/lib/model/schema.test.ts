@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { NodeId } from "./ids";
 import type { PositionKey } from "./position";
-import { FIELD_GROUPS, ITEM_KINDS, PALETTE, SCHEMA, isMalformed, pairKey, sameValue, type GroupCodec, type ItemKind } from "./schema";
+import { FIELD_GROUPS, ITEM_KINDS, PALETTE, SCHEMA, isMalformed, pairKey, sameValue, splitFields, type GroupCodec, type ItemKind } from "./schema";
 
 const codecs = (kind: ItemKind) => Object.entries(SCHEMA[kind]) as [string, GroupCodec<unknown>][];
 
@@ -65,6 +65,19 @@ describe("the schema", () => {
     const text = { text: "bold", marks: [{ start: 0, end: 4, kind: "bold" as const }] };
     expect(SCHEMA.block.text.parse(SCHEMA.block.text.encode(text))).toEqual(text);
     expect(SCHEMA.block.place.parse({ owner: {} })).toMatchObject({ malformed: expect.stringContaining("owner") });
+  });
+
+  it("splitFields puts each flat field in its group, by the codecs' keys", () => {
+    const fields = { text: "", marks: [], kind: "li" as const, list: "ul" as const, depth: 1 as const, owner: { doc: "d" as never }, pos: "V" as PositionKey };
+    expect(splitFields("block", fields)).toEqual({
+      text: { text: "", marks: [] },
+      form: { kind: "li", list: "ul", depth: 1 },
+      place: { owner: { doc: "d" }, pos: "V" },
+    });
+    for (const kind of ITEM_KINDS) {
+      const keys = codecs(kind).flatMap(([, c]) => c.keys);
+      expect(new Set(keys).size, kind).toBe(keys.length);
+    }
   });
 
   it("sameValue compares by encoding and the palette holds the four fills", () => {

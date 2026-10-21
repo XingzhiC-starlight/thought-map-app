@@ -177,6 +177,8 @@ export interface GroupCodec<V> {
    * ends are not both shown nodes is not shown (CLIP-011).
    */
   readonly fallback: V;
+  /** The flat `data` keys the group owns (every variant's), so flat fields split into groups. */
+  readonly keys: readonly string[];
   /** Picks this group's keys out of a flat `data` object and defaults missing ones (ACCT-024). */
   parse(data: JsonObject): V | Malformed;
   /**
@@ -307,6 +309,7 @@ const marks: Check<readonly Mark[]> = withFallback<readonly Mark[]>([], (v, at) 
 
 const blockForm: GroupCodec<BlockForm> = {
   fallback: { kind: "p" },
+  keys: ["kind", "nodeId", "list", "depth"],
   parse(data) {
     const kind = oneOf(["h1", "p", "li"] as const, "p")(data.kind, "form.kind");
     if (isMalformed(kind)) return kind;
@@ -345,6 +348,7 @@ const nodeIds: Check<readonly NodeId[]> = withFallback<readonly NodeId[]>([], (v
 function flat<V extends object>(fallback: V, shape: { readonly [P in keyof V]: Check<V[P]> }, extra?: (value: V) => JsonObject): GroupCodec<V> {
   return {
     fallback,
+    keys: Object.keys(shape),
     parse: (data) => fields<V>(data, "", shape),
     encode: (value) => {
       const out: Record<string, Json> = {};
@@ -361,6 +365,7 @@ export const SCHEMA: Schema = {
     text: flat<G<"node", "text">>({ text: "" }, { text: str("") }),
     box: {
       fallback: { x: 0, y: 0, w: 210, h: 88 },
+      keys: ["x", "y", "w", "h"],
       parse: (data) => rect({ x: 0, y: 0, w: 210, h: 88 }, MIN_NODE.w, MIN_NODE.h)(data, "box"),
       encode: (value) => ({ x: value.x, y: value.y, w: value.w, h: value.h }),
     },
@@ -408,6 +413,18 @@ export const FIELD_GROUPS: { readonly [K in ItemKind]: readonly GroupOf<K>[] } =
   block: Object.keys(SCHEMA.block) as GroupOf<"block">[],
   slide: Object.keys(SCHEMA.slide) as GroupOf<"slide">[],
 };
+
+/** Splits an item's flat fields (ItemFields) into its groups, by each codec's keys. */
+export function splitFields<K extends ItemKind>(kind: K, flat: ItemFields<K>): { readonly [G in GroupOf<K>]: GroupValue<K, G> } {
+  const out: Record<string, Record<string, unknown>> = {};
+  const source = flat as Record<string, unknown>;
+  for (const [group, codec] of Object.entries(SCHEMA[kind]) as [string, GroupCodec<unknown>][]) {
+    const value: Record<string, unknown> = {};
+    for (const key of codec.keys) if (key in source) value[key] = source[key];
+    out[group] = value;
+  }
+  return out as { readonly [G in GroupOf<K>]: GroupValue<K, G> };
+}
 
 export function isItemKind(value: unknown): value is ItemKind {
   return typeof value === "string" && (ITEM_KINDS as readonly string[]).includes(value);

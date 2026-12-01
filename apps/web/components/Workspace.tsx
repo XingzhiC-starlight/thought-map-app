@@ -4,8 +4,10 @@ import { newCanvasId, newFolderId, type CanvasId, type FolderId } from "@/lib/mo
 import { useStatusWord, useWorld, type WorldChange, type WorldStore } from "@/lib/store";
 import type { CanvasEntry, Folder, World } from "@/lib/world";
 import { FRESH_POSTURE } from "@/lib/world";
+import { paint } from "@/lib/paint";
 import { Compass } from "./Brand";
 import { StatusWord } from "./StatusWord";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 // WS-001 to WS-034, WSO-001 to WSO-024, CWS-001 to CWS-044: the Canvases page.
 
@@ -42,11 +44,11 @@ const firstSlot = (items: readonly Item[], except?: string) => {
 const metaOf = (i: Item, w: World) => {
   if (i.kind === "folder") {
     const n = w.canvases.filter((c) => c.placement.folderId === i.f.id).length;
-    return n === 1 ? "1 CANVAS" : `${n} CANVASES`;
+    return n === 1 ? "1 canvas" : `${n} canvases`;
   }
   const q = i.c.questionCount;
-  const base = q === 1 ? "1 QUESTION" : `${q} QUESTIONS`;
-  return i.c.role === "viewer" ? `${base} · VIEW ONLY` : i.c.shared ? `${base} · SHARED` : base;
+  const base = q === 1 ? "1 question" : `${q} questions`;
+  return i.c.role === "viewer" ? `${base} · View only` : i.c.shared ? `${base} · Shared` : base;
 };
 
 export function Workspace({ world, email, signOut, deleteAccount, enter, toast }: Props) {
@@ -212,6 +214,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
           <button className="menu-row" onClick={() => (setMenu(null), setRenaming(i.f.id))}>
             Rename <span className="menu-hint">or double-click</span>
           </button>
+          <div className="menu-divider" />
           <button className="menu-row danger" onClick={() => requestDelete(i)}>
             Delete…
           </button>
@@ -244,12 +247,14 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
                     {f.name.trim() || "Untitled folder"}
                   </button>
                 ))}
+                <div className="menu-divider" />
                 <button className="menu-row new-folder" onClick={() => newFolder(i.c)}>
                   New folder
                 </button>
               </div>
             )}
           </div>
+          <div className="menu-divider" />
           <button className="menu-row danger" onClick={() => requestDelete(i)}>
             {i.c.role === "owner" ? "Delete…" : "Leave…"}
           </button>
@@ -296,7 +301,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
   return (
     <main className="workspace">
       <header className="workspace-header">
-        <div className="compass" onClick={goRoot} style={{ cursor: "pointer" }}>
+        <div className="compass" onClick={goRoot}>
           <Compass />
         </div>
         <div className="brand-text">
@@ -335,6 +340,9 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
           {account && (
             <div className="menu" role="menu">
               <div className="menu-email">{email}</div>
+              <div className="menu-label">Appearance</div>
+              <ThemeSwitch />
+              {(signOut || deleteAccount) && <div className="menu-divider" />}
               {signOut && (
                 <button className="menu-row" role="menuitem" onClick={signOut}>
                   Sign out
@@ -349,34 +357,37 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
           )}
         </div>
       </header>
-      {folder && (
-        <div className="folder-header">
-          <button className="folder-back" title="Back to Canvases" onClick={goRoot}>
-            ⟨
-          </button>
-          {renaming === folder.id ? (
-            <InlineRename className="folder-name rename" initial={folder.name} commit={(n) => rename({ kind: "folder", f: folder }, n)} />
-          ) : (
-            <div className="folder-name" title="Double-click to rename" onDoubleClick={() => setRenaming(folder.id)}>
-              {folder.name.trim() || "Untitled folder"}
-            </div>
-          )}
-          <div className="folder-meta">{metaOf({ kind: "folder", f: folder }, w)}</div>
-        </div>
-      )}
       <section className="workspace-content">
+        {folder ? (
+          <div className="folder-header">
+            <button className="folder-back" title="Back to Canvases" onClick={goRoot}>
+              ⟨
+            </button>
+            {renaming === folder.id ? (
+              <InlineRename className="folder-name rename" initial={folder.name} commit={(n) => rename({ kind: "folder", f: folder }, n)} />
+            ) : (
+              <div className="folder-name" title="Double-click to rename" onDoubleClick={() => setRenaming(folder.id)}>
+                {folder.name.trim() || "Untitled folder"}
+              </div>
+            )}
+            <div className="folder-meta">{metaOf({ kind: "folder", f: folder }, w)}</div>
+          </div>
+        ) : (
+          <h1 className="page-heading">Canvases</h1>
+        )}
         <div key={drillKey} className={grid ? "grid drill" : "list drill"} ref={content}>
           {grid ? (
-            <div className="create-tile" title="New canvas" onClick={create}>
-              <svg width="15" height="15" viewBox="0 0 14 14" aria-hidden="true">
-                <path d="M7 1 V13 M1 7 H13" stroke="#9A7B4F" strokeWidth="1.5" />
+            <div className="create-tile" onClick={create}>
+              <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M7 1.5 V12.5 M1.5 7 H12.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
               </svg>
+              New canvas
             </div>
           ) : (
             <div className="create-row" onClick={create}>
               <span className="row-icon">
                 <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">
-                  <path d="M7 1 V13 M1 7 H13" stroke="#9A7B4F" strokeWidth="1.5" />
+                  <path d="M7 1.5 V12.5 M1.5 7 H12.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
                 </svg>
               </span>
               <span className="create-label">New canvas</span>
@@ -536,7 +547,7 @@ function useWorkspaceDrag(
       if (!lifted && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
       lifted = true;
       compute(ev.clientX, ev.clientY);
-      setChip({ name, meta: folderTarget ? `RELEASE — MOVES INTO "${folderTarget.name.trim() || "Untitled folder"}"` : meta, x: ev.clientX, y: ev.clientY, back: null });
+      setChip({ name, meta: folderTarget ? `Release to move into "${folderTarget.name.trim() || "Untitled folder"}"` : meta, x: ev.clientX, y: ev.clientY, back: null });
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
@@ -613,26 +624,26 @@ function InlineRename({ initial, commit, className }: { initial: string; commit:
 function Motif() {
   return (
     <svg className="motif" viewBox="0 0 200 82" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <path d="M 71 23 L 130 31.5 M 71 23 L 79 54.5 M 130 31.5 L 141 60" stroke="#BFA37A" strokeWidth="1.2" fill="none" />
-      <rect x="52" y="15" width="38" height="16" fill="#F7D774" stroke="rgba(58,42,20,0.28)" strokeWidth="0.8" />
-      <rect x="112" y="24" width="36" height="15" fill="#FCE7DA" stroke="rgba(58,42,20,0.28)" strokeWidth="0.8" />
-      <rect x="62" y="47" width="34" height="15" fill="#DDEFE7" stroke="rgba(58,42,20,0.28)" strokeWidth="0.8" />
-      <rect x="122" y="52" width="38" height="16" fill="#F7D774" stroke="rgba(58,42,20,0.28)" strokeWidth="0.8" />
+      <path d="M 71 23 L 130 31.5 M 71 23 L 79 54.5 M 130 31.5 L 141 60" stroke={paint("#9A7B4F", "stroke")} strokeWidth="1" fill="none" />
+      <rect x="52" y="15" width="38" height="16" rx="2" fill={paint("#F7D774", "fill")} />
+      <rect x="112" y="24" width="36" height="15" rx="2" fill={paint("#FCE7DA", "fill")} />
+      <rect x="62" y="47" width="34" height="15" rx="2" fill={paint("#DDEFE7", "fill")} />
+      <rect x="122" y="52" width="38" height="16" rx="2" fill={paint("#F7D774", "fill")} />
     </svg>
   );
 }
 function FolderIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M2 13 V3.5 H6.8 L8.4 5.6 H14 V13 Z" stroke="#9A7B4F" strokeWidth="1.3" fill="none" />
+      <path d="M2 13 V3.5 H6.8 L8.4 5.6 H14 V13 Z" stroke="currentColor" strokeWidth="1.3" fill="none" />
     </svg>
   );
 }
 function CanvasIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M2 3.5 H14 V12.5 H2 Z" stroke="#9A7B4F" strokeWidth="1.3" fill="none" />
-      <path d="M7 3.5 V12.5 M2 8.4 H14" stroke="#9A7B4F" strokeWidth="0.8" opacity="0.5" />
+      <path d="M2 3.5 H14 V12.5 H2 Z" stroke="currentColor" strokeWidth="1.3" fill="none" />
+      <path d="M7 3.5 V12.5 M2 8.4 H14" stroke="currentColor" strokeWidth="0.8" opacity="0.5" />
     </svg>
   );
 }

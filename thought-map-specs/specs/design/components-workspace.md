@@ -4,9 +4,11 @@
 
 Exact styles for the Canvases page: the header with compass, title, status word, view toggle and account `⋮`; the folder drill-in header; the grid and list; the create tile and row; canvas and folder tiles and rows; the item menus; the in-place rename field; and the drag chip with its marks. Behavior is in [workspace.md](../product/workspace.md) and [workspace-organize.md](../product/workspace-organize.md). IDs: `CWS-`.
 
+The visual layer follows the Quiet Ink system in [system.md](system.md), [grammar.md](grammar.md) and [tokens.json](tokens.json): colors, faces, type sizes and weights, radii, shadows, and the size of chrome controls. Where a literal value below disagrees, those files and the stylesheets that implement them win ([SYS-050](system.md)). Layout and behavior here stand: positions, offsets, hit areas, slide units, and every rule about what happens.
+
 ## Worked example
 
-The page fades in on the sand frame. Top-left, the compass (19px, ink `#3F3020`) and "Thought Map" in Manrope 800 19px over the tagline in Lexend Deca 11px muted. Top-right, `● SAVED`, then a white two-segment toggle with a hairline border and a dark Tiles segment, then an 18px `⋮`. Below, five tiles per row: a dashed create tile, then "Human memory" — a 105px sand face with a faint 24px grid, four tiny colored rectangles joined by thin lines, a `⋮` in its corner, the name in Manrope 700 12.5px and `13 QUESTIONS` in Lexend Exa 8px beneath.
+The page fades in on the white `bg-app`. Top left sit the compass (22px, `text`) and "Thought Map" in Inter 650 15px over the tagline at 12.5px in `text-3`. Top right sit the status word `Saved` with its green dot, a two-segment toggle in a sunken 8px trough whose active segment is raised on `shadow.float`, and a `⋮`. Below the 32px heading `Canvases`, tiles fill a grid of columns at least 200px wide. First comes a create tile with a 1px `line-strong` ring that reads `+ New canvas`. Then comes "Human memory": a 120px dot-grid face with 8px corners holding four small paint-filled rectangles joined by thin lines, with its name in Inter 550 14px and `13 questions` at 12.5px in `text-3` beneath. On hover the face lifts 1px and its `⋮` appears.
 
 ## Behaviors
 

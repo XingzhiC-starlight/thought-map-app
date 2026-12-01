@@ -1,27 +1,224 @@
+/*
+ * Thought Map design system — "Quiet Ink". The token sheet is thought-map-specs/specs/design/tokens.json;
+ * this file is its CSS form. Three layers: neutral ink and paper for chrome, one Signal accent for every
+ * system mark, and the paint table for what the user puts on the canvas. Light is the default; dark follows
+ * the OS unless the html element carries data-theme.
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-app: #ffffff;
+  --bg-sidebar: #f7f7f5;
+  --canvas: #fafaf9;
+  --canvas-dot: rgba(28, 28, 26, 0.13);
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f4f4f2;
+  --hover: rgba(28, 28, 26, 0.045);
+  --active: rgba(28, 28, 26, 0.08);
+  --line: #ececea;
+  --line-strong: #dddcd8;
+
+  --text: #1c1c1a;
+  --text-2: #55534e;
+  --text-3: #8b8984;
+  --text-4: #b7b5b0;
+
+  --ink: #1c1c1a;
+  --ink-hover: #3a3936;
+  --on-ink: #ffffff;
+
+  --accent: #3e63dd;
+  --accent-hover: #3557c7;
+  --accent-text: #3451c0;
+  --accent-soft: rgba(62, 99, 221, 0.1);
+  --accent-line: rgba(62, 99, 221, 0.55);
+
+  --danger: #d1453b;
+  --success: #2f9e6f;
+  --text-selection: rgba(62, 99, 221, 0.18);
+  --highlight: #fbe7a1;
+  --scrim: rgba(20, 20, 18, 0.32);
+
+  --shadow-node: 0 0 0 1px rgba(28, 28, 26, 0.04), 0 1px 2px rgba(28, 28, 26, 0.06), 0 2px 8px rgba(28, 28, 26, 0.04);
+  --shadow-float: 0 0 0 1px rgba(28, 28, 26, 0.06), 0 2px 4px rgba(28, 28, 26, 0.04), 0 6px 16px rgba(28, 28, 26, 0.06);
+  --shadow-pop: 0 0 0 1px rgba(28, 28, 26, 0.07), 0 4px 10px rgba(28, 28, 26, 0.06), 0 12px 32px rgba(28, 28, 26, 0.1);
+  --shadow-modal: 0 0 0 1px rgba(28, 28, 26, 0.06), 0 12px 28px rgba(28, 28, 26, 0.12), 0 32px 80px rgba(28, 28, 26, 0.18);
+
+  /* The paint table: what stored user colors look like. lib/paint.ts maps a stored hex to one of these. */
+  --paint-fill-yellow: #fbe6a2;
+  --paint-fill-peach: #fbded0;
+  --paint-fill-lilac: #e6e0f6;
+  --paint-fill-sage: #d7ecdf;
+  --paint-fill-white: #ffffff;
+  --paint-fill-mist: #f1f1ef;
+  --paint-fill-coral: #ee8f78;
+  --paint-fill-teal: #79c4ae;
+  --paint-fill-mauve: #b2a6d4;
+  --paint-fill-ink: #2a2a28;
+  --paint-stroke-ink: #2a2a28;
+  --paint-stroke-line: #d3d1cc;
+  --paint-stroke-edge: #a3a19c;
+  --paint-stroke-deep: #55534e;
+  --paint-stroke-coral: #e07a62;
+  --paint-stroke-teal: #4fae93;
+  --paint-stroke-gray: #b7b5b0;
+  --paint-text-ink: #1c1c1a;
+  --paint-text-gray: #8b8984;
+  --paint-text-sepia: #8a6a43;
+  --paint-text-white: #ffffff;
+  --paint-text-coral: #d0604a;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: #191918;
+  --bg-sidebar: #1f1f1e;
+  --canvas: #1c1c1b;
+  --canvas-dot: rgba(255, 255, 255, 0.085);
+  --surface: #1f1f1e;
+  --surface-raised: #282827;
+  --surface-sunken: #171716;
+  --hover: rgba(255, 255, 255, 0.055);
+  --active: rgba(255, 255, 255, 0.095);
+  --line: #2e2e2c;
+  --line-strong: #3c3c3a;
+
+  --text: #ededeb;
+  --text-2: #b8b6b1;
+  --text-3: #8a8884;
+  --text-4: #5d5c58;
+
+  --ink: #ededeb;
+  --ink-hover: #ffffff;
+  --on-ink: #191918;
+
+  --accent: #7b93f5;
+  --accent-hover: #93a7f8;
+  --accent-text: #a2b4ff;
+  --accent-soft: rgba(123, 147, 245, 0.16);
+  --accent-line: rgba(123, 147, 245, 0.6);
+
+  --danger: #f0766d;
+  --success: #4cc38a;
+  --text-selection: rgba(123, 147, 245, 0.32);
+  --highlight: #5a4a17;
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  --shadow-node: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 10px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 36px rgba(0, 0, 0, 0.4), 0 40px 96px rgba(0, 0, 0, 0.55);
+
+  --paint-fill-yellow: #544618;
+  --paint-fill-peach: #55352a;
+  --paint-fill-lilac: #3d3658;
+  --paint-fill-sage: #233f30;
+  --paint-fill-white: #2c2c2b;
+  --paint-fill-mist: #252524;
+  --paint-fill-coral: #a9533f;
+  --paint-fill-teal: #2c7764;
+  --paint-fill-mauve: #5f5385;
+  --paint-fill-ink: #e6e6e3;
+  --paint-stroke-ink: #d9d8d4;
+  --paint-stroke-line: #4a4946;
+  --paint-stroke-edge: #73716c;
+  --paint-stroke-deep: #b8b6b1;
+  --paint-stroke-coral: #e9846c;
+  --paint-stroke-teal: #5cbca0;
+  --paint-stroke-gray: #5d5c58;
+  --paint-text-ink: #ededeb;
+  --paint-text-gray: #8a8884;
+  --paint-text-sepia: #c9a47a;
+  --paint-text-white: #191918;
+  --paint-text-coral: #f08a73;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg-app: #191918;
+    --bg-sidebar: #1f1f1e;
+    --canvas: #1c1c1b;
+    --canvas-dot: rgba(255, 255, 255, 0.085);
+    --surface: #1f1f1e;
+    --surface-raised: #282827;
+    --surface-sunken: #171716;
+    --hover: rgba(255, 255, 255, 0.055);
+    --active: rgba(255, 255, 255, 0.095);
+    --line: #2e2e2c;
+    --line-strong: #3c3c3a;
+
+    --text: #ededeb;
+    --text-2: #b8b6b1;
+    --text-3: #8a8884;
+    --text-4: #5d5c58;
+
+    --ink: #ededeb;
+    --ink-hover: #ffffff;
+    --on-ink: #191918;
+
+    --accent: #7b93f5;
+    --accent-hover: #93a7f8;
+    --accent-text: #a2b4ff;
+    --accent-soft: rgba(123, 147, 245, 0.16);
+    --accent-line: rgba(123, 147, 245, 0.6);
+
+    --danger: #f0766d;
+    --success: #4cc38a;
+    --text-selection: rgba(123, 147, 245, 0.32);
+    --highlight: #5a4a17;
+    --scrim: rgba(0, 0, 0, 0.55);
+
+    --shadow-node: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
+    --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 10px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
+    --shadow-modal: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 36px rgba(0, 0, 0, 0.4), 0 40px 96px rgba(0, 0, 0, 0.55);
+
+    --paint-fill-yellow: #544618;
+    --paint-fill-peach: #55352a;
+    --paint-fill-lilac: #3d3658;
+    --paint-fill-sage: #233f30;
+    --paint-fill-white: #2c2c2b;
+    --paint-fill-mist: #252524;
+    --paint-fill-coral: #a9533f;
+    --paint-fill-teal: #2c7764;
+    --paint-fill-mauve: #5f5385;
+    --paint-fill-ink: #e6e6e3;
+    --paint-stroke-ink: #d9d8d4;
+    --paint-stroke-line: #4a4946;
+    --paint-stroke-edge: #73716c;
+    --paint-stroke-deep: #b8b6b1;
+    --paint-stroke-coral: #e9846c;
+    --paint-stroke-teal: #5cbca0;
+    --paint-stroke-gray: #5d5c58;
+    --paint-text-ink: #ededeb;
+    --paint-text-gray: #8a8884;
+    --paint-text-sepia: #c9a47a;
+    --paint-text-white: #191918;
+    --paint-text-coral: #f08a73;
+  }
+}
+
 :root {
-  --font-heading: "Manrope";
-  --font-body: "Lexend Deca";
-  --bg: #e5dcc8;
-  --primary-50: #fbf8f2;
-  --primary-100: #f6f1e7;
-  --primary-200: #eee6d7;
-  --hairline: #9a7b4f;
-  --heading: #3f3020;
-  --action: #3a2a14;
-  --text: #2d2d2d;
-  --text-muted: #8a8a8a;
-  --input: #d6c8ae;
-  --placeholder: #bfa37a;
-  --destructive: #f4845f;
-  --wash: rgba(154, 123, 79, 0.15);
-  --shadow-hover: 0 24px 56px rgba(58, 42, 20, 0.18), 0 6px 16px rgba(58, 42, 20, 0.08);
-  --font-label: "Lexend Exa";
-  --font-thought: "Libre Baskerville";
-  --primary-25: #fefcf8;
-  --amber: #a97415;
-  --teal: #7bc8b2;
-  --ink-800: #5e452c;
-  --shadow-rest: 0 18px 44px rgba(58, 42, 20, 0.14), 0 4px 12px rgba(58, 42, 20, 0.06);
+  --font-ui: "Inter Variable", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-prose: "Source Serif 4 Variable", "Source Serif 4", "Songti SC", "Noto Serif SC", Georgia, serif;
+
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-strip: 10px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 280ms;
 }
 
 * {
@@ -32,13 +229,31 @@ html,
 body {
   margin: 0;
   height: 100%;
-  background: var(--bg);
+  background: var(--bg-app);
   color: var(--text);
-  font-family: var(--font-body), "PingFang SC", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-button {
+::selection {
+  background: var(--text-selection);
+}
+
+button,
+input,
+textarea {
   font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -50,7 +265,38 @@ button {
   }
 }
 
-/* CDLG-020: the sign-in screen and the brand header. */
+/* The wordmark: the compass and the name. */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.compass {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.title {
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.tagline {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* CDLG-020: the sign-in screen. */
 
 .signin {
   min-height: 100vh;
@@ -58,95 +304,82 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-}
-
-.brand {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.compass {
-  width: 24px;
-  height: 24px;
-  margin-top: 1px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--heading);
-}
-
-.title {
-  font-family: var(--font-heading), sans-serif;
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-  color: var(--heading);
-}
-
-.tagline {
-  font-size: 11px;
-  line-height: 1.5;
-  margin-top: 2px;
-  color: var(--text-muted);
+  background: var(--bg-sidebar);
 }
 
 .signin .brand {
   width: 430px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
+  align-items: flex-start;
 }
 
 /* CDLG-001 to CDLG-005: the dialog shell. */
 
 .dialog {
   width: 430px;
-  background: #fff;
-  box-shadow: var(--shadow-hover);
-  padding: 22px 24px;
-  border: 1px solid var(--hairline);
+  background: var(--surface-raised);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-modal);
+  padding: 22px 24px 20px;
+  animation: dialog-in var(--dur) var(--ease);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .dialog-title {
-  font-family: var(--font-heading), sans-serif;
-  font-weight: 800;
-  font-size: 17px;
-  color: var(--heading);
+  font-weight: 650;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--text);
   margin-bottom: 8px;
 }
 
 .dialog-body {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.6;
-  color: var(--text-muted);
+  color: var(--text-2);
 }
 
 .dialog-note {
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--destructive);
-  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--danger);
+  margin-top: 6px;
 }
 
 .dialog-field {
   display: block;
   width: 100%;
-  margin-top: 12px;
-  padding: 8px 10px;
-  border: 1px solid var(--input);
-  border-radius: 0;
+  height: 36px;
+  margin-top: 14px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
   outline: none;
-  background: #fff;
-  font: 12.5px var(--font-body), sans-serif;
+  background: var(--surface);
+  font: 13.5px var(--font-ui);
   color: var(--text);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
 .dialog-field:focus {
-  border-color: var(--hairline);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .dialog-field::placeholder {
-  color: var(--placeholder);
+  color: var(--text-4);
 }
 
 .dialog-actions {
@@ -154,30 +387,40 @@ button {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 .button {
-  padding: 9px 14px;
-  font-family: var(--font-heading), sans-serif;
-  font-weight: 800;
-  font-size: 12px;
+  height: 32px;
+  padding: 0 14px;
+  font-weight: 550;
+  font-size: 13px;
   cursor: pointer;
   user-select: none;
-  border-radius: 0;
-  background: #fff;
-  color: var(--action);
-  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.button:hover {
+  background: var(--hover);
 }
 
 .button.dark {
-  background: var(--action);
-  color: #fff;
-  border-color: var(--action);
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: none;
+}
+
+.button.dark:hover {
+  background: var(--ink-hover);
 }
 
 .button.dark:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: default;
 }
 
@@ -187,7 +430,7 @@ button {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  animation: fade 180ms ease;
+  animation: fade var(--dur) var(--ease);
 }
 
 @keyframes fade {
@@ -201,9 +444,9 @@ button {
 
 .workspace-header {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 30px 46px 0;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 56px 0;
 }
 
 .workspace-header .brand {
@@ -218,42 +461,57 @@ button {
 
 .account {
   position: relative;
-  margin-top: 6px;
 }
 
 .icon-button {
-  width: 18px;
-  height: 18px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: none;
+  border-radius: var(--r-sm);
   background: transparent;
-  color: var(--heading);
-  font-size: 12px;
+  color: var(--text-2);
+  font-size: 14px;
   cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
 }
 
 .icon-button:hover {
-  background: var(--wash);
+  background: var(--hover);
+  color: var(--text);
 }
 
 .menu {
   position: absolute;
   right: 0;
-  top: 22px;
-  width: 170px;
-  background: #fff;
-  border: 1px solid var(--hairline);
-  box-shadow: var(--shadow-hover);
+  top: 32px;
+  width: 200px;
+  padding: 4px;
+  background: var(--surface-raised);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-pop);
   z-index: 60;
+  animation: pop-in var(--dur-fast) var(--ease);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .menu-email {
-  padding: 8px 12px 2px;
-  font-size: 10.5px;
-  color: var(--text-muted);
+  padding: 6px 8px 4px;
+  font-size: 12px;
+  color: var(--text-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -264,50 +522,60 @@ button {
   display: block;
   width: 100%;
   text-align: left;
-  padding: 8px 12px;
-  font-size: 11.5px;
-  color: var(--heading);
+  padding: 6px 8px;
+  border-radius: var(--r-xs);
+  font-size: 13px;
+  color: var(--text);
   background: none;
   border: none;
   cursor: pointer;
 }
 
 .menu-row:hover {
-  background: var(--primary-50);
+  background: var(--hover);
 }
 
 .workspace-content {
   flex: 1;
   overflow-y: auto;
-  padding: 24px 46px 60px 80px;
+  padding: 28px 56px 72px;
   min-height: 0;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(5, 17%);
-  justify-content: space-between;
-  row-gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 28px 20px;
   align-content: start;
+  max-width: 1280px;
 }
 
 .create-tile {
   cursor: pointer;
   user-select: none;
-  height: 105px;
-  margin-top: 8px;
-  border: 1.5px dashed var(--hairline);
+  height: 120px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
   background: transparent;
+  color: var(--text-3);
   display: flex;
+  flex-direction: column;
+  gap: 8px;
   align-items: center;
   justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .create-tile:hover {
-  background: var(--primary-200);
+  background: var(--hover);
+  color: var(--text);
 }
 
-/* ACCT-031: the sign-out dialog over the page. */
+/* ACCT-031: dialogs over the page. */
 
 .dialog-backdrop {
   position: fixed;
@@ -315,25 +583,37 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(63, 48, 32, 0.25);
+  background: var(--scrim);
   z-index: 80;
+  animation: fade var(--dur) var(--ease);
 }
 
 /* CDLG-030: the save-status word. */
 
 .status-word {
-  font-size: 8px;
-  letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
   white-space: nowrap;
   user-select: none;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 
-.status-word.saved {
-  color: #4e9b84;
+.status-word::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
-/* ACCT-027: the bare canvas surface until the content arrives; the compass leads back (WS-004). */
+.status-word.saved::before {
+  background: var(--success);
+  box-shadow: none;
+}
+
+/* ACCT-027: the bare canvas surface until the content arrives. */
 
 .canvas-shell {
   min-height: 100vh;
@@ -350,7 +630,7 @@ button {
 
 .canvas-surface {
   flex: 1;
-  background: var(--primary-50);
+  background: var(--canvas);
 }
 
 /* CDLG-031 and CDLG-032. */
@@ -360,24 +640,26 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12.5px;
-  color: var(--text-muted);
+  font-size: 13.5px;
+  color: var(--text-3);
   user-select: none;
 }
 
 .toast {
   position: fixed;
-  bottom: 24px;
+  bottom: 28px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--heading);
-  color: var(--primary-50);
-  padding: 10px 18px;
-  font-size: 12.5px;
-  box-shadow: var(--shadow-hover);
+  background: var(--ink);
+  color: var(--on-ink);
+  padding: 9px 16px;
+  border-radius: var(--r-md);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-pop);
   white-space: nowrap;
   z-index: 90;
-  animation: toast-in 180ms ease;
+  animation: toast-in var(--dur-slow) var(--ease);
 }
 
 @keyframes toast-in {
@@ -389,4 +671,49 @@ button {
     opacity: 1;
     transform: translate(-50%, 0);
   }
+}
+
+/* The appearance switch: System, Light, Dark. */
+
+.theme-switch {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.theme-switch button {
+  flex: 1;
+  height: 24px;
+  border: none;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.theme-switch button:hover {
+  color: var(--text);
+}
+
+.theme-switch button.active {
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-float);
+}
+
+.menu .theme-switch {
+  margin: 4px 4px 6px;
+}
+
+.menu-label {
+  padding: 8px 8px 2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-3);
+  user-select: none;
 }

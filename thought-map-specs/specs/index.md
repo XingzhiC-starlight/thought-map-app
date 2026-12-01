@@ -29,8 +29,9 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/keyboard.md](product/keyboard.md) | Every key, the complete Esc ladder, where shortcuts are inert | `KEY-` |
 | [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, schema proposal | `ACCT-` |
 | [product/collaboration.md](product/collaboration.md) | Roles, the Share dialog, invites and joining, leaving and losing access, presence (strip, pointers, selections, caret bars), how remote changes land | `COLLAB-` |
-| [design/tokens.json](design/tokens.json) | Every color, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
-| [design/grammar.md](design/grammar.md) | Radius inventory, chrome families, banned chrome, color reservations, typography roles, copy conventions | `GRAM-` |
+| [design/system.md](design/system.md) | Quiet Ink: the design principles, the three color layers, type, elevation, the canvas | `SYS-` |
+| [design/tokens.json](design/tokens.json) | Every color (light and dark), paint swatch, collaborator ink, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
+| [design/grammar.md](design/grammar.md) | Radius inventory, the floating-chrome family, banned chrome, Signal and paint reservations, typography roles, copy conventions | `GRAM-` |
 | [design/components.md](design/components.md) | Canvas and canvas chrome with exact styles; shape silhouettes; icon paths | `COMP-` |
 | [design/components-document.md](design/components-document.md) | Library, rail, document pane, outline, block rows, menus, selected rows, the selection bar, marks, the Full width switch, layout control | `CDOC-` |
 | [design/components-workspace.md](design/components-workspace.md) | Workspace header, toggle, tiles, rows, menus, chip, marks | `CWS-` |
@@ -72,7 +73,7 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Member highlight** — the selection-outline treatment on an open document's member questions; a highlight, not a selection.
 - **Split layout** — an open document beside the map, both editable.
 - **Active side** — in split layout, the map or the page, whichever you last worked on; undo and the other keys reach it.
-- **Read-only map** — the map a viewer sees in every layout: pan and zoom only, marked by the `VIEWING MAP` pill.
+- **Read-only map** — the map a viewer sees in every layout: pan and zoom only, marked by the `Viewing map` pill.
 - **Presentation** — a canvas's one ordered list of slides, for showing its thinking step by step.
 - **Slide** — one page of the presentation: a title over a chosen set of nodes and the arrows between them, always drawn as the map has them now.
 - **Default title** — a slide's title while none is typed: its first question in reading order.
@@ -80,11 +81,11 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Stacking order** — which node draws on top of which; changed by creation, paste, Bring to front and Send to back.
 - **End-of-question dialog** — the one dialog for deleting a question or converting it to a shape; it names every section, answer and emptied document the act destroys.
 - **Emptied document** — a document whose last section an act removes; it is deleted with that section ([DEL-025](product/deletion.md)).
-- **Transient amber** — `#A97415`, used only for marks that live inside a gesture.
+- **Transient mark** — a mark that lives only inside a gesture. It is drawn in Signal blue (`accent` or `accent-line`) and told apart from persistent marks by dash and strength ([GRAM-013](design/grammar.md)). Older product files call it transient amber.
 - **Screen-fixed** — a mark whose size is specified in screen pixels and divided by the zoom when drawn in the canvas.
-- **Hairline** — the 1px `#9A7B4F` border of floating panels.
-- **Icon strip** — the dock, its flyouts, the floating toolbar and the page's selection bar: the one chrome family with rounded corners.
-- **Status word** — `● SAVED` / `○ SAVING` / `○ OFFLINE` (and `○ VIEW ONLY` for a viewer), the only persistent trace of saving.
+- **Hairline** — the 1px ring inside every `shadow.*` step that edges floating chrome. It is never a CSS border.
+- **Icon strip** — the dock, its flyouts, the floating toolbar and the page's selection bar. They share the one floating-chrome family ([GRAM-003](design/grammar.md)).
+- **Status word** — `Saved` / `Saving…` / `Offline` (and `View only` for a viewer) after a small status dot, the only persistent trace of saving.
 - **Owner / editor / viewer** — the three roles in a canvas: its one creator; a member who may change it; a member who may only look.
 - **Shared / private** — a canvas with / without members or pending invites besides its owner.
 - **Placement** — one person's own filing and view of a canvas: folder, order, last opened, posture. Never shared.
@@ -120,7 +121,7 @@ INV-011 — Every change saves automatically, item by item and field group by fi
 
 INV-012 — Row-level security, by canvas membership and role, is the privacy boundary; the server never interprets text or posture and enforces only roles, the version guard with its create key, one section per question per canvas, and one arrow per anchor pair; there is no telemetry anywhere ([ACCT-051](product/account-and-data.md), [ACCT-054](product/account-and-data.md)).
 
-INV-013 — No instructional chrome, ever; the quiet hints are an exhaustive list; nothing persistent is amber; nothing is rounded outside the inventory ([GRAM-002](design/grammar.md), [GRAM-008](design/grammar.md), [GRAM-013](design/grammar.md)).
+INV-013 — No instructional chrome, ever; the quiet hints are an exhaustive list; Signal blue marks system state only and never user content; nothing takes a radius outside the inventory ([GRAM-002](design/grammar.md), [GRAM-008](design/grammar.md), [GRAM-013](design/grammar.md)).
 
 INV-014 — Every count, name and sentence the user sees is in [motion-and-copy.md](design/motion-and-copy.md) verbatim; "Canvases", never "homepage".
 

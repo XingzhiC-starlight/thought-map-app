@@ -130,7 +130,7 @@ function SectionChip() {
         <span className="section-chip-ordinal">{String(g.ordinal).padStart(2, "0")}</span>
         <span className={text.trim() ? "section-chip-text" : "section-chip-text untitled"}>{text.trim() || "Untitled question"}</span>
       </div>
-      {g.member && <div className="section-chip-note">{g.over ? "ALREADY IN THIS DOCUMENT · RELEASE TO JUMP" : "ALREADY IN THIS DOCUMENT"}</div>}
+      {g.member && <div className="section-chip-note">{g.over ? "Already in this document · release to jump" : "Already in this document"}</div>}
     </div>
   );
 }

@@ -4,9 +4,11 @@
 
 Exact styles for the one modal shell every dialog uses, its title, body, note, email field, document rows and buttons; the sign-in screen built from it; the save-status word; the failure sentence; and the toast. Behavior is in [deletion.md](../product/deletion.md) and [account-and-data.md](../product/account-and-data.md). IDs: `CDLG-`.
 
+The visual layer follows the Quiet Ink system in [system.md](system.md), [grammar.md](grammar.md) and [tokens.json](tokens.json): colors, faces, type sizes and weights, radii, shadows, and the size of chrome controls. Where a literal value below disagrees, those files and the stylesheets that implement them win ([SYS-050](system.md)). Layout and behavior here stand: positions, offsets, hit areas, slide units, and every rule about what happens.
+
 ## Worked example
 
-Over a dimmed canvas a 430px white box with a 1px `#9A7B4F` hairline asks `Delete this question?` in Manrope 800 17px. The body is Lexend Deca 12.5px muted. Two sand-tinted rows list the affected documents with `1 SECTION · WRITTEN` in tiny letterspaced caps. Two buttons sit at the right: `Cancel` white with a hairline border, `Delete everywhere` dark. At the bottom of the screen a dark toast slides up: `Deleted everywhere`.
+Over a canvas dimmed by `scrim`, a 430px `surface-raised` box with 12px corners and `shadow.modal` asks `Delete this question?` in Inter 650 16px. The body is 13.5px in `text-2`. Two `surface-sunken` rows with 6px corners list the affected documents, each with the meta `1 section · written`. Two buttons sit at the right: `Cancel` on `surface` with a 1px `line-strong` ring, and `Delete everywhere` in ink. At the bottom of the screen an ink toast with 8px corners slides up: `Deleted everywhere`.
 
 ## Behaviors
 

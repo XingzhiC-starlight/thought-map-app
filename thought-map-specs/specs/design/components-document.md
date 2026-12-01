@@ -4,9 +4,11 @@
 
 Exact styles for the library sidebar and rail (with the presentation section and tile), the in-place rename, the library reorder chip and line, the document pane and its title row, the outline rail, block rows with their hover controls and menus, the insertion line, the page's editing surface, the room below, the full-document column, selected rows, the selection bar, bold and highlight, the Full width switch, and the layout control. Behavior is in [documents.md](../product/documents.md), [documents-editing.md](../product/documents-editing.md) and [split-view.md](../product/split-view.md). IDs: `CDOC-`.
 
+The visual layer follows the Quiet Ink system in [system.md](system.md), [grammar.md](grammar.md) and [tokens.json](tokens.json): colors, faces, type sizes and weights, radii, shadows, and the size of chrome controls. Where a literal value below disagrees, those files and the stylesheets that implement them win ([SYS-050](system.md)). Layout and behavior here stand: positions, offsets, hit areas, slide units, and every rule about what happens.
+
 ## Worked example
 
-The open document "Retrieval notes" sits in a white pane 46% of the shell wide, bordered right by a 1px `#EEE6D7` line. Its title is a borderless Manrope 800 21px input; beside it the green `● SAVED`. The outline rail at the left is 172px wide, each row `01  Can a memory be edited…` in Lexend Deca 10.5px. In the page, the header "Can a memory be edited after the fact?" renders in Manrope 800 19px with `01` in Lexend Exa 9px `#BFA37A` in a 40px gutter; the paragraph below it is Libre Baskerville 13.5px/1.75 `#3F3020`, and a bullet `•` sits right-aligned in a 16px marker column before the next line.
+The open document "Retrieval notes" sits in a `surface` pane 46% of the shell wide, divided from the map by a 1px `line`. Its title is a borderless Inter 700 26px input. Beside it the status word reads `Saved` after a small green dot. The outline rail at the left lists rows such as `01  Can a memory be edited…` in Inter 13px `text-2`. In the page, the header "Can a memory be edited after the fact?" is Inter 650 20px, with its ordinal `01` in tabular figures in the gutter. The paragraph below it is Source Serif 4 16.5px/1.7 in `text`, and a bullet `•` sits right-aligned in the marker column before the next line.
 
 ## Behaviors
 

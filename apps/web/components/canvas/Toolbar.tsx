@@ -5,6 +5,7 @@ import { COLOR_NAMES, SLASH, ShapeGlyph, useOutside } from "./Chrome";
 import { useCtl, type Controller } from "./controller";
 import { SHAPE_NAMES, SHAPE_ORDER, boxOf, edgeGeometry, unionBox } from "./geometry";
 import { docOf, members } from "./ops";
+import { paint, type PaintRole } from "@/lib/paint";
 import { useShell, type ShellState } from "./shell";
 
 // SEL-019 to SEL-037, ARROW-011 to ARROW-020, FRAME-024, SPLIT-015 to SPLIT-018.
@@ -110,11 +111,11 @@ function Trigger({ ctl, s, id, title, children, className = "tool-button" }: { c
     </button>
   );
 }
-function Swatches({ colors, current, cols, pick }: { colors: readonly string[]; current: string | null; cols: number; pick: (c: string) => void }) {
+function Swatches({ colors, role, current, cols, pick }: { colors: readonly string[]; role: PaintRole; current: string | null; cols: number; pick: (c: string) => void }) {
   return (
     <div className="swatch-grid" style={{ gridTemplateColumns: `repeat(${cols}, 22px)` }}>
       {colors.map((c) => (
-        <button key={c} className={current === c ? "swatch active" : "swatch"} style={{ background: c === "none" ? SLASH : c }} title={swatchTitle(c)} onClick={() => pick(c)} />
+        <button key={c} className={current === c ? "swatch active" : "swatch"} style={{ background: c === "none" ? SLASH : paint(c, role) }} title={swatchTitle(c)} onClick={() => pick(c)} />
       ))}
     </div>
   );
@@ -146,7 +147,7 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
           <Trigger ctl={ctl} s={s} id="section" title="In the open document — jump to it or remove it" className="chip trigger">
             Section {two(ordinal)} ▾
           </Trigger>
-          <Popover id="section" s={s} title={`IN THIS DOCUMENT · SECTION ${two(ordinal)}`} flip={flip} width={236}>
+          <Popover id="section" s={s} title={`In this document · Section ${two(ordinal)}`} flip={flip} width={236}>
             <button
               className="popover-action"
               onClick={() => {
@@ -176,16 +177,16 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
     <>
       <span className="popover-anchor">
         <Trigger ctl={ctl} s={s} id="fill" title={pureShapes ? "Fill color" : "Question fill — palette only"}>
-          <span className="fill-swatch" style={{ background: st.fill === "none" ? "#FFFFFF" : st.fill }} />
+          <span className="fill-swatch" style={{ background: st.fill === "none" ? SLASH : paint(st.fill, "fill") }} />
         </Trigger>
-        <Popover id="fill" s={s} flip={flip} title={pureShapes ? "FILL" : "QUESTION FILL — THE FOUR PALETTE COLORS"}>
+        <Popover id="fill" s={s} flip={flip} title={pureShapes ? "Fill" : "Question fill · the four palette colors"}>
           {pureShapes ? (
             <>
-              <Swatches colors={SHAPE_FILLS} current={st.fill} cols={6} pick={(c) => ctl.applyStyle({ fill: c })} />
+              <Swatches colors={SHAPE_FILLS} role="fill" current={st.fill} cols={6} pick={(c) => ctl.applyStyle({ fill: c })} />
               <OpacitySlider ctl={ctl} value={s.opacityPreview ?? st.opacity} />
             </>
           ) : (
-            <Swatches colors={QUESTION_FILLS} current={st.fill} cols={4} pick={(c) => ctl.applyStyle({ fill: c })} />
+            <Swatches colors={QUESTION_FILLS} role="fill" current={st.fill} cols={4} pick={(c) => ctl.applyStyle({ fill: c })} />
           )}
         </Popover>
       </span>
@@ -194,12 +195,13 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
           <Trigger ctl={ctl} s={s} id="border" title="Border">
             <span
               className="border-preview"
-              style={{ border: st.borderColor === "none" || st.borderStyle === "none" ? "2px dashed rgba(63,48,32,0.25)" : `2px ${st.borderStyle} ${st.borderColor}` }}
+              style={{ border: st.borderColor === "none" || st.borderStyle === "none" ? "1.5px dashed var(--line-strong)" : `2px ${st.borderStyle} ${paint(st.borderColor, "stroke")}` }}
             />
           </Trigger>
-          <Popover id="border" s={s} flip={flip} title="BORDER">
+          <Popover id="border" s={s} flip={flip} title="Border">
             <Swatches
               colors={BORDERS}
+              role="stroke"
               current={st.borderColor}
               cols={6}
               pick={(c) => ctl.applyStyle(c === "none" ? { borderColor: "none" } : { borderColor: c, borderStyle: st.borderStyle === "none" ? "solid" : st.borderStyle })}
@@ -207,7 +209,7 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
             <div className="chips-row">
               {(["solid", "dashed", "none"] as const).map((b) => (
                 <button key={b} className={st.borderStyle === b ? "pchip active" : "pchip"} onClick={() => ctl.applyStyle({ borderStyle: b })}>
-                  {b.toUpperCase()}
+                  {b[0].toUpperCase() + b.slice(1)}
                 </button>
               ))}
             </div>
@@ -216,12 +218,12 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
       )}
       <span className="popover-anchor">
         <Trigger ctl={ctl} s={s} id="text" title="Text color & size">
-          <span className="text-glyph" style={{ color: st.textColor === "#FFFFFF" ? "#8A8A8A" : st.textColor }}>
+          <span className="text-glyph" style={{ color: st.textColor === "#FFFFFF" ? "var(--text-3)" : paint(st.textColor, "text") }}>
             A
           </span>
         </Trigger>
-        <Popover id="text" s={s} flip={flip} title="TEXT">
-          <Swatches colors={TEXT_COLORS} current={st.textColor} cols={5} pick={(c) => ctl.applyStyle({ textColor: c })} />
+        <Popover id="text" s={s} flip={flip} title="Text">
+          <Swatches colors={TEXT_COLORS} role="text" current={st.textColor} cols={5} pick={(c) => ctl.applyStyle({ textColor: c })} />
           <div className="chips-row">
             {SIZES.map(([label, size]) => (
               <button key={label} className={st.textSize === size ? "pchip active" : "pchip"} onClick={() => ctl.applyStyle({ textSize: size })}>
@@ -244,13 +246,13 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
       {pureShapes && (
         <span className="popover-anchor">
           <Trigger ctl={ctl} s={s} id="shape" title="Shape">
-            <ShapeGlyph kind={st.shape} size={16} stroke="#5E452C" width={1.6} />
+            <ShapeGlyph kind={st.shape} size={16} width={1.6} />
           </Trigger>
-          <Popover id="shape" s={s} flip={flip} title="SHAPE">
+          <Popover id="shape" s={s} flip={flip} title="Shape">
             <div className="shape-grid">
               {SHAPE_ORDER.map((k) => (
                 <button key={k} className={st.shape === k ? "shape-cell active" : "shape-cell"} title={SHAPE_NAMES[k]} onClick={() => ctl.applyStyle({ shape: k })}>
-                  <ShapeGlyph kind={k} stroke="#3F3020" />
+                  <ShapeGlyph kind={k} />
                 </button>
               ))}
             </div>
@@ -287,7 +289,7 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
           <Trigger ctl={ctl} s={s} id="convert" title="Convert — mixed selection" className="chip trigger">
             Convert ▾
           </Trigger>
-          <Popover id="convert" s={s} flip={flip} title="CONVERT — APPLIES TO THE MATCHING NODES">
+          <Popover id="convert" s={s} flip={flip} title="Convert · applies to the matching nodes">
             <div className="chips-row">
               <button
                 className="pchip"
@@ -296,7 +298,7 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
                   ctl.toQuestions(shapes.map((n) => n.id));
                 }}
               >
-                SHAPES → QUESTIONS ({shapes.length})
+                Shapes → questions ({shapes.length})
               </button>
               <button
                 className="pchip"
@@ -305,7 +307,7 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
                   ctl.requestToShapes(questions.map((n) => n.id));
                 }}
               >
-                QUESTIONS → SHAPES ({questions.length})
+                Questions → shapes ({questions.length})
               </button>
             </div>
           </Popover>
@@ -348,7 +350,7 @@ function OpacitySlider({ ctl, value }: { ctl: Controller; value: number }) {
   return (
     <div className="opacity-block">
       <div className="opacity-head">
-        <span>OPACITY</span>
+        <span>Opacity</span>
         <span className="opacity-readout">{value}%</span>
       </div>
       <div className="opacity-track">
@@ -406,7 +408,7 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
     const on = state(end === "a" ? headA : headB);
     return (
       <div className="icon-row">
-        <span className="icon-row-label">{end === "a" ? "END A" : "END B"}</span>
+        <span className="icon-row-label">{end === "a" ? "End A" : "End B"}</span>
         <button className={on === "arrowhead" ? "tool-button active" : "tool-button"} title="Arrowhead" onClick={() => setEnd(end, true)}>
           <Glyph d={end === "a" ? "M4 9 H15 M4 9 L7.5 6.2 M4 9 L7.5 11.8" : "M3 9 H14 M14 9 L10.5 6.2 M14 9 L10.5 11.8"} />
         </button>
@@ -423,7 +425,7 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
           <Glyph d={headA(first) ? "M4 9 H15 M4 9 L7.5 6.2 M4 9 L7.5 11.8" : "M3 9 H15"} />
           <span className="end-label">A ▾</span>
         </Trigger>
-        <Popover id="endA" s={s} flip={flip} title="END A — THE END THE DRAG STARTED FROM">
+        <Popover id="endA" s={s} flip={flip} title="End A · where the drag started">
           {endRow("a")}
         </Popover>
       </span>
@@ -439,7 +441,7 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
           <Glyph d={headB(first) ? "M3 9 H14 M14 9 L10.5 6.2 M14 9 L10.5 11.8" : "M3 9 H15"} />
           <span className="end-label">B ▾</span>
         </Trigger>
-        <Popover id="endB" s={s} flip={flip} title="END B — THE END THE DRAG DROPPED ON">
+        <Popover id="endB" s={s} flip={flip} title="End B · where the drag dropped">
           {endRow("b")}
         </Popover>
       </span>
@@ -447,13 +449,13 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
       <span className="popover-anchor">
         <Trigger ctl={ctl} s={s} id="type" title="Type — routing and dash" className="tool-button end">
           <Glyph d={ROUTE_GLYPH[routing ?? "curved"]} />
-          <span className="end-label" style={{ fontSize: 8 }}>
+          <span className="end-label">
             ▾
           </span>
         </Trigger>
-        <Popover id="type" s={s} flip={flip} title="TYPE — APPLIES LIVE">
+        <Popover id="type" s={s} flip={flip} title="Type">
           <div className="icon-row">
-            <span className="icon-row-label">ROUTING</span>
+            <span className="icon-row-label">Routing</span>
             {(
               [
                 ["straight", "Straight"],
@@ -467,7 +469,7 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
             ))}
           </div>
           <div className="icon-row" style={{ marginTop: 6 }}>
-            <span className="icon-row-label">DASH</span>
+            <span className="icon-row-label">Dash</span>
             {(
               [
                 ["solid", "Solid (default)", undefined],
@@ -490,9 +492,9 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
             <path d="M3 9 H15" stroke="currentColor" strokeWidth={Math.min(4.5, Math.max(1, first.style.thickness))} />
           </svg>
         </Trigger>
-        <Popover id="thickness" s={s} flip={flip} title="THICKNESS">
+        <Popover id="thickness" s={s} flip={flip} title="Thickness">
           <div className="icon-row">
-            <span className="icon-row-label">WEIGHT</span>
+            <span className="icon-row-label">Weight</span>
             {([1, 1.5, 2, 3, 4.5] as const).map((t) => (
               <button key={t} className={thickness === t ? "tool-button active" : "tool-button"} title={`${t} px`} onClick={() => ctl.editEdges((e) => ({ style: { ...e.style, thickness: t } }))}>
                 <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
@@ -505,10 +507,10 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
       </span>
       <span className="popover-anchor">
         <Trigger ctl={ctl} s={s} id="color" title="Arrow color">
-          <span className="fill-swatch" style={{ background: first.style.color }} />
+          <span className="fill-swatch" style={{ background: paint(first.style.color, "stroke") }} />
         </Trigger>
-        <Popover id="color" s={s} flip={flip} title="ARROW COLOR">
-          <Swatches colors={ARROW_COLORS} current={color} cols={5} pick={(c) => ctl.editEdges((e) => ({ style: { ...e.style, color: c } }))} />
+        <Popover id="color" s={s} flip={flip} title="Arrow color">
+          <Swatches colors={ARROW_COLORS} role="stroke" current={color} cols={5} pick={(c) => ctl.editEdges((e) => ({ style: { ...e.style, color: c } }))} />
         </Popover>
       </span>
       <Divider />
@@ -518,11 +520,11 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
             <Trigger ctl={ctl} s={s} id="insert" title="Insert a shape — splits this arrow into A → shape → B">
               <Glyph d="M3 7 H10 V14 H3 Z M13.5 3.5 V9.5 M10.5 6.5 H16.5" />
             </Trigger>
-            <Popover id="insert" s={s} flip={flip} title="INSERT SHAPE — SPLITS THE ARROW">
+            <Popover id="insert" s={s} flip={flip} title="Insert shape · splits the arrow">
               <div className="shape-grid">
                 {SHAPE_ORDER.map((k) => (
                   <button key={k} className="shape-cell" title={SHAPE_NAMES[k]} onClick={() => ctl.insertShape(k)}>
-                    <ShapeGlyph kind={k} stroke="#3F3020" />
+                    <ShapeGlyph kind={k} />
                   </button>
                 ))}
               </div>

@@ -3,6 +3,7 @@ import { remove, set, type CanvasView, type Slide, type SlideId } from "@/lib/mo
 import { useCanvasView, useWorld } from "@/lib/store";
 import { useCtl } from "./controller";
 import { boxOf, edgeGeometry, readingOrder, unionBox } from "./geometry";
+import { paint } from "@/lib/paint";
 import { NodeView } from "./NodeView";
 import { jpegsToPdf } from "./pdf";
 
@@ -61,7 +62,7 @@ export function SlidePage({ slide, view, badge, titleSlot, editingTitle }: { sli
     fit = { s, x: area.x + (area.w - bw * s) / 2 - (box.x - 24) * s, y: area.y + (area.h - bh * s) / 2 - (box.y - 24) * s };
   }
   return (
-    <div className="slide-page">
+    <div className="slide-page" data-theme="light">
       <div ref={titleEl} className={`slide-title${title.fallback ? " fallback" : ""}${editingTitle ? " editing" : ""}`}>
         {title.text}
         {titleSlot}
@@ -76,9 +77,9 @@ export function SlidePage({ slide, view, badge, titleSlot, editingTitle }: { sli
             const dash = e.style.dash === "dashed" ? `${3.2 * t} ${2.4 * t}` : e.style.dash === "dotted" ? `0.1 ${Math.max(5, 2.8 * t)}` : undefined;
             return (
               <g key={e.id}>
-                <path d={geo.d} fill="none" stroke={e.style.color} strokeWidth={t} strokeDasharray={dash} strokeLinecap={e.style.dash === "dotted" ? "round" : "butt"} />
+                <path d={geo.d} fill="none" stroke={paint(e.style.color, "stroke")} strokeWidth={t} strokeDasharray={dash} strokeLinecap={e.style.dash === "dashed" ? "butt" : "round"} />
                 {geo.heads.map((h, i) => (
-                  <path key={i} d={h} fill={e.style.color} />
+                  <path key={i} d={h} fill={paint(e.style.color, "stroke")} stroke={paint(e.style.color, "stroke")} strokeWidth={1} strokeLinejoin="round" />
                 ))}
               </g>
             );
@@ -273,7 +274,7 @@ export function PresentationView() {
         <button className="pres-back" title="Back to the map — Esc" onClick={() => ctl.closePresentation()}>
           ⟨
         </button>
-        <span className="pres-eyebrow">PRESENTATION</span>
+        <span className="pres-eyebrow">Presentation</span>
         <span className="pres-name">{name.trim() || "Untitled canvas"}</span>
         <button className={preparing ? "pres-pdf preparing" : "pres-pdf"} title="Download every slide as one PDF" onClick={() => void downloadPdf()}>
           {preparing ? "Preparing…" : "Download PDF"}

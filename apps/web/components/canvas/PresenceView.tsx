@@ -131,7 +131,7 @@ export function RemoteMarks({ zoom }: { zoom: number }) {
         p.pointer ? (
           <div key={`ptr-${p.tab}`} className="remote-pointer" style={{ transform: `translate(${p.pointer.x}px, ${p.pointer.y}px) scale(${k})` }}>
             <svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true">
-              <path d="M1 1 L1 15 L5 11.5 L8 17 L10.5 16 L7.6 10.4 L13 10.4 Z" fill={p.ink} stroke="#FFFFFF" strokeWidth="1.2" />
+              <path d="M1 1 L1 15 L5 11.5 L8 17 L10.5 16 L7.6 10.4 L13 10.4 Z" fill={p.ink} stroke="var(--surface)" strokeWidth="1.2" />
             </svg>
             <span className="remote-tag" style={{ background: p.ink }}>
               {p.name}

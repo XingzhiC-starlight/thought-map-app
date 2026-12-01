@@ -4,9 +4,11 @@
 
 Every surface that renders on or over the canvas, with exact dimensions and styles: the frame and grid, nodes and their silhouettes, badge, selection marks, arrows and previews, guide marks, the tool dock and flyouts, the floating toolbar and its popovers, the zoom widget and MAP SETTINGS, the `VIEWING MAP` pill, the section popover, the section chip, document frames and their tabs, the compass, and every icon path. Document-pane and library surfaces are in [components-document.md](components-document.md); the workspace page in [components-workspace.md](components-workspace.md); dialogs, toast and status word in [components-dialogs.md](components-dialogs.md). Colors and sizes reference [tokens.json](tokens.json) by name where useful; literal values are given so nothing needs lookup. IDs: `COMP-`.
 
+The visual layer follows the Quiet Ink system in [system.md](system.md), [grammar.md](grammar.md) and [tokens.json](tokens.json): colors, faces, type sizes and weights, radii, shadows, and the size of chrome controls. Where a literal value below disagrees, those files and the stylesheets that implement them win ([SYS-050](system.md)). Layout and behavior here stand: positions, offsets, hit areas, slide units, and every rule about what happens.
+
 ## Worked example
 
-At 80% zoom a selected 210×88 yellow question renders as a box with a 2px transparent border, radius 0, fill `#F7D774`, the resting node shadow, a `?` badge 16 units square at (−7, −7) scaled up to 11 screen px, text in Lexend Deca 500 14px centered, and a selection outline 2.5 canvas units wide (2 screen px). Four 10×10 screen-px white corner squares with 1.5px hairline borders sit on its corners; four 7px teal dots sit 14 screen px outside each edge midpoint. The toolbar floats 48px above it: white, 6px radius, 1px `#EEE6D7` border, hover shadow, 5px 6px padding, 26×26 buttons with 4px corners.
+At 80% zoom a selected 210×88 yellow question renders as a card with 4px corners, filled with `paint.fill.yellow` and lifted by `shadow.node`. Its text is Inter 500 14px, centered, in `paint.text.ink`. An 18px ink `?` disc sits on its top-left corner, ringed in the canvas color. A 2px Signal outline (2.5 canvas units at this zoom) traces its edge. Four 10×10 screen-px handles sit on its corners, white with a 1.5px Signal ring and 2px corners, and four 7px Signal dots sit 14 screen px outside each edge midpoint. The toolbar floats 48px above it on `surface-raised`, with 10px corners, `shadow.pop`, 4px padding, and 28×28 cells with 6px corners.
 
 ## Behaviors
 

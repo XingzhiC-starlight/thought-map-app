@@ -15,6 +15,13 @@
   --destructive: #f4845f;
   --wash: rgba(154, 123, 79, 0.15);
   --shadow-hover: 0 24px 56px rgba(58, 42, 20, 0.18), 0 6px 16px rgba(58, 42, 20, 0.08);
+  --font-label: "Lexend Exa";
+  --font-thought: "Libre Baskerville";
+  --primary-25: #fefcf8;
+  --amber: #a97415;
+  --teal: #7bc8b2;
+  --ink-800: #5e452c;
+  --shadow-rest: 0 18px 44px rgba(58, 42, 20, 0.14), 0 4px 12px rgba(58, 42, 20, 0.06);
 }
 
 * {

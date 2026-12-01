@@ -8,7 +8,7 @@ import type { Shell } from "./shell";
 // hold. One Realtime channel per canvas: presence carries each tab's state, broadcast its pointer.
 
 /** GRAM-033, in token order. */
-export const INKS = ["#2F6690", "#8C3D6B", "#4F7A28", "#5A4FA3", "#A3324B", "#22707A"] as const;
+export const INKS = ["#C2570C", "#B8336A", "#2E7D32", "#0E7C86", "#7A4FC2", "#8A5A2B"] as const;
 
 interface TabState {
   readonly tab: string;

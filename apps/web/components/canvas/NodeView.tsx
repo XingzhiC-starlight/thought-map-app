@@ -1,13 +1,7 @@
 import { memo } from "react";
 import type { CanvasNode } from "@/lib/model";
+import { paint, paintFill } from "@/lib/paint";
 import { isSilhouette, silhouettePath, textPadding } from "./geometry";
-
-/** CANVAS-022: the fill color at the fill opacity. */
-export function fillColor(fill: string, opacity: number): string {
-  if (fill === "none") return "transparent";
-  const n = parseInt(fill.slice(1), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${opacity / 100})`;
-}
 
 type Props = {
   node: CanvasNode;
@@ -36,17 +30,17 @@ export const NodeView = memo(function NodeView({ node, x, y, w, h, zoom, selecte
   const outline = 2 / zoom;
   // COMP-012: the emphasis states, in precedence.
   const shadow = selected
-    ? `0 0 0 ${outline}px #5E452C`
+    ? `0 0 0 ${outline}px var(--accent)`
     : minted
-      ? "0 0 0 2px #FFFFFF, 0 0 0 4px #7BC8B2"
+      ? "0 0 0 2px var(--canvas), 0 0 0 4px var(--accent)"
       : target
-        ? "0 0 0 2px #A97415"
+        ? "0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft)"
         : highlighted
-          ? `0 0 0 ${outline}px #5E452C`
+          ? `0 0 0 ${outline}px var(--accent-line)`
           : flat
             ? "none"
-            : "0 2px 10px rgba(58,42,20,0.10)";
-  const radius = style.shape === "rounded" ? 10 : style.shape === "circle" || style.shape === "oval" ? "50%" : 0;
+            : "var(--shadow-node)";
+  const radius = style.shape === "rounded" ? 14 : style.shape === "circle" || style.shape === "oval" ? "50%" : 4;
   return (
     <div
       className="node"
@@ -57,8 +51,8 @@ export const NodeView = memo(function NodeView({ node, x, y, w, h, zoom, selecte
         top: y,
         width: w,
         height: h,
-        background: silhouette ? "transparent" : fillColor(style.fill, op),
-        border: !silhouette && bordered ? `2px ${style.borderStyle} ${style.borderColor}` : "2px solid transparent",
+        background: silhouette ? "transparent" : paintFill(style.fill, op),
+        border: !silhouette && bordered ? `2px ${style.borderStyle} ${paint(style.borderColor, "stroke")}` : "2px solid transparent",
         borderRadius: silhouette ? 0 : radius,
         padding: textPadding(style.shape, w, h),
         boxShadow: shadow,
@@ -70,9 +64,9 @@ export const NodeView = memo(function NodeView({ node, x, y, w, h, zoom, selecte
         <svg className="node-silhouette" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
           <path
             d={silhouettePath(style.shape, w, h)}
-            fill={style.shape === "brace" || style.shape === "braceR" || style.fill === "none" ? "none" : style.fill}
+            fill={style.shape === "brace" || style.shape === "braceR" || style.fill === "none" ? "none" : paint(style.fill, "fill")}
             fillOpacity={op / 100}
-            stroke={bordered ? style.borderColor : "none"}
+            stroke={bordered ? paint(style.borderColor, "stroke") : "none"}
             strokeWidth={2}
             strokeDasharray={style.borderStyle === "dashed" ? "7 5" : undefined}
           />
@@ -83,7 +77,7 @@ export const NodeView = memo(function NodeView({ node, x, y, w, h, zoom, selecte
         style={{
           fontSize: style.textSize,
           fontWeight: style.bold ? 700 : 500,
-          color: style.textColor,
+          color: paint(style.textColor, "text"),
           textAlign: style.align,
           visibility: editing ? "hidden" : undefined,
         }}

@@ -4,9 +4,11 @@
 
 Exact styles for the presentation view (top bar, slide sorter, stage), the slide page itself in slide units, the title field, presenting full screen, and the downloaded PNG and PDF. The library's presentation section and rail tile are in [components-document.md](components-document.md) ([CDOC-009](components-document.md), [CDOC-012](components-document.md)). Behavior is in [presentation.md](../product/presentation.md). IDs: `CPRS-`.
 
+The visual layer follows the Quiet Ink system in [system.md](system.md), [grammar.md](grammar.md) and [tokens.json](tokens.json): colors, faces, type sizes and weights, radii, shadows, and the size of chrome controls. Where a literal value below disagrees, those files and the stylesheets that implement them win ([SYS-050](system.md)). Layout and behavior here stand: positions, offsets, hit areas, slide units, and every rule about what happens.
+
 ## Worked example
 
-The view fills the frame. A white 52px top bar holds `⟨`, the eyebrow `PRESENTATION`, the muted canvas name "Human memory", an outlined `Download PDF` and a dark `Present`. Below, a 232px sand sorter lists `01` and `02`, each over a 192 × 108 thumbnail and a two-line title in Manrope 700 11.5px; `02` is the white active card. The stage is canvas sand with the slide centered on it, white, with a 1px `#EEE6D7` border and the resting shadow. On the slide, at 1280 × 720 slide units, the title "Emotion and memory" sits 64 units in and 56 down in Manrope 800 40px, and the four nodes fill the area below at 1.4×.
+The view fills the frame. A 52px `surface` top bar holds `⟨`, the label `Presentation`, the canvas name "Human memory" in `text-3`, a ringed `Download PDF` and an ink `Present`. Below it, a 248px sorter on `bg-sidebar` lists `01` and `02`, each over a 192 × 108 thumbnail and a two-line title in Inter 550 13px. `02` is the active row, washed in `active`. The stage is `canvas`, with the slide centered on it with 8px corners and `shadow.float`. The slide is always light. On it, at 1280 × 720 slide units, the title "Emotion and memory" sits 64 units in and 56 down in Inter 700 44px, and the four nodes fill the area below at 1.4×.
 
 ## Behaviors
 

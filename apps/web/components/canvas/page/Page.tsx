@@ -968,7 +968,7 @@ const RowView = memo(function RowView({ row, first, marker, selected, flashing, 
         )}
         {header && badge && (
           <div className="new-badge" contentEditable={false}>
-            NEW QUESTION · ADDED TO THE MAP
+            New question · added to the map
           </div>
         )}
         {children}
@@ -1001,7 +1001,7 @@ function InsertMenu({ onPick }: { onPick: (what: "p" | "ul" | "ol" | "question")
     <div className="page-menu insert-menu" onMouseDown={(e) => e.preventDefault()}>
       <button className="insert-question" onClick={() => onPick("question")}>
         <span className="insert-question-word">Question</span>
-        <span className="insert-badge">NEW QUESTION · ADDS TO MAP</span>
+        <span className="insert-badge">New question · adds to map</span>
       </button>
       <button className="insert-list" onClick={() => onPick("ul")}>
         <span className="insert-lead">•</span>Bullet list

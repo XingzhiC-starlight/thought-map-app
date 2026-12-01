@@ -4,9 +4,11 @@
 
 Exact styles for everything collaboration puts on screen: the presence strip with its initials squares and `Share` button, remote pointers and their name tags, remote selection outlines and halos, the editing tag, the document caret bar, the library row's initials, and the Share dialog's invite row, people list and role menu. Behavior is in [collaboration.md](../product/collaboration.md); the inks are `color.collab` in [tokens.json](tokens.json) under [GRAM-033](grammar.md). IDs: `CCOL-`.
 
+The visual layer follows the Quiet Ink system in [system.md](system.md), [grammar.md](grammar.md) and [tokens.json](tokens.json): colors, faces, type sizes and weights, radii, shadows, and the size of chrome controls. Where a literal value below disagrees, those files and the stylesheets that implement them win ([SYS-050](system.md)). Layout and behavior here stand: positions, offsets, hit areas, slide units, and every rule about what happens.
+
 ## Worked example
 
-Top right of the map, left of the layout control, two 24px squares overlap slightly — a plum `JU` and a moss `AR`, each ringed in white — then a white `Share` button with a hairline border. Over the map a small plum arrow with a square plum tag reading "jun" drifts toward a question; the question already wears a thin plum outline, 3px outside its own edge, because Jun has it selected. On the page beside it, a 2px moss bar runs down the left edge of the gutter next to the paragraph Ari is typing in.
+Top right of the map, left of the layout control, two 26px circles overlap slightly: a Violet `JU` and a Forest `AR`, each ringed in the canvas color. The ink `Share` button follows. Over the map a small Violet arrow with a Violet tag reading "jun" drifts toward a question. The question already wears a thin Violet outline, 3px outside its own edge, because Jun has it selected. On the page beside it, a 2px Forest bar runs down the left edge of the gutter next to the paragraph Ari is typing in.
 
 ## Behaviors
 

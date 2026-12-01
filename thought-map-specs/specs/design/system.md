@@ -1,0 +1,73 @@
+# Design system: Quiet Ink
+
+## Purpose
+
+Thought Map is a thinking canvas: you lay questions out on a map, connect them, compile them into a document, write the answers, and present the result. The design system exists so that the thinking stays in front and the tool stays behind it. This file states the principles, the three layers of color, the type system, and how elevation, shape and motion follow from them. The rules every surface obeys are in [grammar.md](grammar.md). The tokens are in [tokens.json](tokens.json), and `apps/web/globals.css` is their CSS form (a test keeps the two equal). IDs: `SYS-`.
+
+## Worked example
+
+A yellow question on the light canvas: a 4px-radius card filled with `paint.fill.yellow #FBE6A2`, lifted by `shadow.node` (a 1px ring plus a soft 2px and 8px blur), its text Inter 500 14px in `paint.text.ink`. A small ink disc with a white `?` sits on its corner. Selected, it gains a 2px Signal-blue `#3E63DD` outline, four 2px-radius white handles ringed in Signal, and four Signal connection dots. Its toolbar floats above: white, 10px radius, `shadow.pop`, 28px cells with 6px radius. In dark mode the same node is `#544618` with `#EDEDEB` text on a `#1C1C1B` canvas, and the same Signal, lifted to `#7B93F5`, draws the same marks. Nothing else on screen is blue.
+
+## Principles
+
+SYS-001 — **The thought is the loudest thing on screen.** User content (question fills, shapes, arrows, prose) carries the only saturated color a resting screen shows. Chrome is neutral ink on paper, and it never competes with a node.
+
+SYS-002 — **One signal.** A single accent, Signal blue, marks every state the system produces: selection, handles, connection dots, armed tools, guides, insertion lines, drop targets, focus rings, checked boxes. If it is blue, the system is telling you something; if it is not, it is yours. Transient marks are told apart from persistent ones by dash and strength (`accent-line`), not by a second hue.
+
+SYS-003 — **Typography does the structure.** Hierarchy comes from size, weight and spacing in one family (Inter), not from boxes, borders or color. The document reads in a serif (Source Serif 4), so writing an answer feels like writing, not filling a form.
+
+SYS-004 — **Elevation by ring and blur, never by border.** Floating things float: a 1px hairline ring and a soft shadow, in three steps (float, pop, modal). Panes sit flat and are divided by a single 1px line.
+
+SYS-005 — **Soft, not round.** Chrome corners are small and consistent (4, 6, 8, 10, 12), so the canvas reads as precise. Circles are reserved for marks (dots, handles, the badge, avatars) and for the user's own circle and oval shapes.
+
+SYS-006 — **Calm motion.** Feedback within 120ms, things that appear within 180ms, all on one easing curve, and nothing moves that the user did not cause. With reduced motion, nothing moves at all.
+
+SYS-007 — **Two themes, one system.** Every color has a light and a dark value. Dark mode follows the system unless the person pins a choice (System, Light, Dark in the account menu and MAP SETTINGS). Slides and their exports are always light, because they leave the app.
+
+SYS-008 — **Stored color is a name.** A node stores the hex of the swatch it was given; the paint table decides how that swatch looks in each theme ([tokens.json](tokens.json) `paint`, `lib/paint.ts`). So the design can change without touching anyone's data, and a hex outside the table still renders as itself.
+
+## Behaviors
+
+### Color layers
+
+SYS-010 — Neutral layer: paper (`bg-app`, `bg-sidebar`, `canvas`, `surface`, `surface-raised`, `surface-sunken`), lines (`line`, `line-strong`), washes (`hover`, `active`), and four text steps (`text`, `text-2`, `text-3`, `text-4`). Ink (`ink`, `on-ink`) is the darkest neutral and is the only fill a primary action wears: dark buttons, the badge, the pill, the toast, the Share button, the current document tile.
+
+SYS-011 — Signal layer: `accent`, `accent-text`, `accent-soft`, `accent-line`, plus the two state colors with one job each: `danger` (destructive rows and failure notes) and `success` (the Saved dot).
+
+SYS-012 — Paint layer: the closed question palette (Yellow, Peach, Lilac, Sage), the extra shape fills (White, Mist, Coral, Teal, Mauve, Ink), the stroke colors for borders and arrows, and the text colors. Light fills are soft pastels that hold `paint.text.ink` at better than 10:1; dark fills are deep tints of the same hue that hold the light text at better than 8:1.
+
+SYS-013 — Collaborator inks (six, [GRAM-033](grammar.md)) sit outside all three layers: deep, distinct from Signal blue and from every palette fill, and used for presence only.
+
+### Type
+
+SYS-020 — One UI family, Inter (variable, optical sizes on), with CJK falling back to PingFang SC, Hiragino Sans GB, Noto Sans SC or Microsoft YaHei. Prose is Source Serif 4 (variable, optical sizes on), falling back to Songti SC or Noto Serif SC.
+
+SYS-021 — The scale, in px: 12 labels and metas, 12.5 secondary lines, 13 menus, buttons and chips, 13.5 names, 14 the root, 16.5 prose, 20 a question header on the page, 26 the document title, 32 page headings, 44 the slide title. Weights: 400 prose, 500 body UI, 550 names and buttons, 600 labels and strong text, 650 titles, 700 display.
+
+SYS-022 — Labels are sentence case at 12px 600 in `text-3`; nothing in the UI is set in letterspaced capitals. Numbers that line up (ordinals, zoom, opacity) use tabular figures.
+
+SYS-023 — Large type tightens: −0.012em at 15px, −0.014em to −0.022em from 20 to 26px, −0.026em at 32px and up.
+
+### Elevation and shape
+
+SYS-030 — Three elevations: `shadow.float` (dock, zoom widget, segmented controls' thumb, the Share button), `shadow.pop` (toolbar, popovers, flyouts, menus, chips, toast), `shadow.modal` (dialogs). `shadow.node` lifts a filled node off the canvas; flat nodes carry none.
+
+SYS-031 — The radius inventory is in [tokens.json](tokens.json) `radius` and [GRAM-002](grammar.md).
+
+### The canvas
+
+SYS-040 — The canvas is a dot grid, not a line grid: dots at 24 × 4^L canvas units, fading in by screen spacing, so the surface reads as paper with a faint registration, never as graph paper ([COMP-002](components.md)).
+
+SYS-041 — Arrows default to a quiet warm gray (`paint.stroke.edge`) with round caps; a selected arrow turns Signal, with a soft Signal halo.
+
+SYS-042 — Document frames are an 8px-radius wash with a 1px `line-strong` ring and a borderless 12.5px 600 name above them.
+
+## Edge cases
+
+SYS-050 — Where a token and a literal value in an older component file disagree, the token and [grammar.md](grammar.md) win. Component files keep their layout and behaviors. Their colors, faces, type sizes, radii, shadows and control sizes follow this file and the stylesheets that implement it.
+
+SYS-051 — Exports (PNG, PDF) render the slide in the light theme whatever the app's theme is.
+
+## Out of scope
+
+Per-component dimensions ([components.md](components.md) and siblings) and exact strings ([motion-and-copy.md](motion-and-copy.md)).

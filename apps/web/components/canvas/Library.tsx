@@ -21,7 +21,7 @@ export function Compass({ size = 17 }: { size?: number }) {
 export function PresentationGlyph() {
   return (
     <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M2.5 3.5 H15.5 V12 H2.5 Z M9 12 V14.5 M6 15 H12" fill="none" stroke="#5E452C" strokeWidth="1.5" />
+      <path d="M2.5 3.5 H15.5 V12 H2.5 Z M9 12 V14.5 M6 15 H12" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -107,7 +107,7 @@ function Sidebar() {
         <span className="canvas-name">{name}</span>
         <StatusWord word={viewer ? "viewOnly" : word} />
       </div>
-      <div className="eyebrow library-eyebrow">LIBRARY</div>
+      <div className="eyebrow library-eyebrow">Library</div>
       <div className="library-rows" ref={list}>
         {rows.length === 0 && <div className="library-empty">No documents yet — select questions on the map and press Compile.</div>}
         {rows.map((d) => (
@@ -142,7 +142,7 @@ function Sidebar() {
                 ) : (
                   <div className="library-row-name">{d.name || "Untitled"}</div>
                 )}
-                <div className="library-row-meta">{sectionCount(view, d.id)} SECTIONS</div>
+                <div className="library-row-meta">{sectionCount(view, d.id)} sections</div>
               </div>
               {!viewer && (
                 <button className="row-more" title="Document actions" onClick={() => setMenu(menu === d.id ? null : d.id)}>
@@ -176,13 +176,13 @@ function Sidebar() {
         {drag.line !== null && <div className="library-line" style={{ top: drag.line }} />}
       </div>
       <div className="presentation-section">
-        <div className="eyebrow library-eyebrow">PRESENTATION</div>
+        <div className="eyebrow library-eyebrow">Presentation</div>
         {slides === 0 ? (
           <div className="library-empty">No slides yet — select nodes on the map and press Add slide.</div>
         ) : (
           <div className="library-row presentation-row" onClick={() => ctl.openPresentation()}>
             <div className="library-row-name">Presentation</div>
-            <div className="library-row-meta">{slides === 1 ? "1 SLIDE" : `${slides} SLIDES`}</div>
+            <div className="library-row-meta">{slides === 1 ? "1 slide" : `${slides} slides`}</div>
           </div>
         )}
       </div>
@@ -331,7 +331,7 @@ function useLibraryDrag(list: React.RefObject<HTMLDivElement | null>, docs: Read
       style={state.back ? { left: state.back.x + 14, top: state.back.y + 12 } : { left: state.x + 14, top: state.y + 12 }}
     >
       <div className="drag-chip-name">{state.doc.name || "Untitled"}</div>
-      <div className="drag-chip-meta">{state.sections} SECTIONS</div>
+      <div className="drag-chip-meta">{state.sections} sections</div>
     </div>
   );
   return { arm, chip, line, consumedClick: () => clicked.current };

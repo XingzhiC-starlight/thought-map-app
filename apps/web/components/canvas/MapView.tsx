@@ -21,6 +21,7 @@ import {
   unbentMid,
   type Point,
 } from "./geometry";
+import { paint } from "@/lib/paint";
 import { NodeView } from "./NodeView";
 import { framesInOrder, members } from "./ops";
 import { useShell, type Gesture, type ShellState } from "./shell";
@@ -38,7 +39,7 @@ function gridStyle(pan: Point, zoom: number): CSSProperties {
   for (let L = 0; ; L++) {
     const s = 24 * Math.pow(4, L) * zoom;
     if (s > 3072) break;
-    const a = 0.18 * Math.min(1, Math.max(0, (s - 12) / 36));
+    const a = Math.min(1, Math.max(0, (s - 12) / 36));
     if (a > 0) layers.push({ s, a });
   }
   layers.reverse();
@@ -46,10 +47,10 @@ function gridStyle(pan: Point, zoom: number): CSSProperties {
   const sizes: string[] = [];
   const positions: string[] = [];
   for (const { s, a } of layers) {
-    const c = `rgba(154, 123, 79, ${a.toFixed(4)})`;
-    images.push(`linear-gradient(to right, ${c} 1px, transparent 1px)`, `linear-gradient(to bottom, ${c} 1px, transparent 1px)`);
-    sizes.push(`${s}px ${s}px`, `${s}px ${s}px`);
-    positions.push(`${pan.x}px ${pan.y}px`, `${pan.x}px ${pan.y}px`);
+    const c = `color-mix(in srgb, var(--canvas-dot) ${(a * 100).toFixed(1)}%, transparent)`;
+    images.push(`radial-gradient(circle at 1px 1px, ${c} 1px, transparent 1.4px)`);
+    sizes.push(`${s}px ${s}px`);
+    positions.push(`${pan.x - 1}px ${pan.y - 1}px`);
   }
   return { backgroundImage: images.join(", "), backgroundSize: sizes.join(", "), backgroundPosition: positions.join(", ") };
 }
@@ -612,8 +613,9 @@ function Frames({ view, s, editable }: { view: CanvasView; s: ShellState; editab
               width: f.w,
               height: f.h,
               borderWidth: 1 / z,
-              boxShadow: drop ? `0 0 0 ${2 / z}px #A97415` : selected ? `0 0 0 ${2 / z}px #5E452C` : "none",
-              background: drop ? "rgba(169, 116, 21, 0.08)" : undefined,
+              borderRadius: 8 / z,
+              boxShadow: drop || selected ? `0 0 0 ${2 / z}px var(--accent)` : "none",
+              background: drop ? "var(--accent-soft)" : undefined,
             }}
           >
             <div
@@ -624,7 +626,7 @@ function Frames({ view, s, editable }: { view: CanvasView; s: ShellState; editab
               style={{
                 transform: `scale(${1 / z})`,
                 maxWidth: Math.max(48, f.w * z),
-                borderColor: selected ? "#5E452C" : undefined,
+                color: selected ? "var(--accent-text)" : undefined,
                 cursor: !editable ? "grab" : s.tool !== "select" ? "crosshair" : "move",
               }}
             >
@@ -705,10 +707,10 @@ function Edges({ view, s, selected, editable }: { view: CanvasView; s: ShellStat
     const sel = selected.has(e.id);
     return (
       <g key={e.id} opacity={dim ? 0.35 : 1}>
-        <path d={geo.d} fill="none" stroke={sel && !dim ? "rgba(94,69,44,0.25)" : "transparent"} strokeWidth={t + 7} strokeLinecap="round" />
-        <path d={geo.d} fill="none" stroke={e.style.color} strokeWidth={t} strokeDasharray={dash} strokeLinecap={e.style.dash === "dotted" ? "round" : "butt"} />
+        <path d={geo.d} fill="none" stroke={sel && !dim ? "var(--accent-soft)" : "transparent"} strokeWidth={t + 7} strokeLinecap="round" />
+        <path d={geo.d} fill="none" stroke={sel && !dim ? "var(--accent)" : paint(e.style.color, "stroke")} strokeWidth={t} strokeDasharray={dash} strokeLinecap={e.style.dash === "dashed" ? "butt" : "round"} />
         {geo.heads.map((h, i) => (
-          <path key={i} d={h} fill={e.style.color} />
+          <path key={i} d={h} fill={sel && !dim ? "var(--accent)" : paint(e.style.color, "stroke")} stroke={sel && !dim ? "var(--accent)" : paint(e.style.color, "stroke")} strokeWidth={1} strokeLinejoin="round" />
         ))}
         {editable && (
           <path d={geo.d} fill="none" stroke="transparent" strokeWidth={Math.max(14, t + 10)} data-kind="edge" data-id={e.id} style={{ cursor: "pointer", pointerEvents: "stroke" }} />
@@ -724,7 +726,7 @@ function Edges({ view, s, selected, editable }: { view: CanvasView; s: ShellStat
       const a = anchorPoint(src, g.anchor);
       const tb = g.target ? box(g.target) : null;
       const b = tb && g.landing ? anchorPoint(tb, g.landing) : g.point;
-      preview = <path d={previewPath(a, normalOf(g.anchor), b, tb && g.landing ? normalOf(g.landing) : null)} fill="none" stroke="#A97415" strokeWidth={2.5} strokeDasharray="6 5" />;
+      preview = <path d={previewPath(a, normalOf(g.anchor), b, tb && g.landing ? normalOf(g.landing) : null)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeDasharray="6 5" strokeLinecap="round" />;
     }
   } else if (g?.kind === "reanchor") {
     const e = view.edges.get(g.edge);
@@ -736,7 +738,7 @@ function Edges({ view, s, selected, editable }: { view: CanvasView; s: ShellStat
         const a = anchorPoint(sb, statAnchor);
         const tb = g.target ? box(g.target) : null;
         const b = tb && g.landing ? anchorPoint(tb, g.landing) : g.point;
-        preview = <path d={previewPath(a, normalOf(statAnchor), b, tb && g.landing ? normalOf(g.landing) : null)} fill="none" stroke="#A97415" strokeWidth={2.5} strokeDasharray="6 5" />;
+        preview = <path d={previewPath(a, normalOf(statAnchor), b, tb && g.landing ? normalOf(g.landing) : null)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeDasharray="6 5" strokeLinecap="round" />;
       }
     }
   }
@@ -878,8 +880,8 @@ function GuideMark({ guide, z }: { guide: Guide; z: number }) {
   if (guide.kind === "line") {
     const style: CSSProperties =
       guide.axis === "x"
-        ? { left: guide.at - t / 2, top: guide.from, width: t, height: guide.to - guide.from, backgroundImage: `repeating-linear-gradient(180deg, rgba(169,116,21,0.5) 0 ${5 / z}px, transparent ${5 / z}px ${9 / z}px)` }
-        : { left: guide.from, top: guide.at - t / 2, width: guide.to - guide.from, height: t, backgroundImage: `repeating-linear-gradient(90deg, rgba(169,116,21,0.5) 0 ${5 / z}px, transparent ${5 / z}px ${9 / z}px)` };
+        ? { left: guide.at - t / 2, top: guide.from, width: t, height: guide.to - guide.from, backgroundImage: `repeating-linear-gradient(180deg, var(--accent-line) 0 ${5 / z}px, transparent ${5 / z}px ${9 / z}px)` }
+        : { left: guide.from, top: guide.at - t / 2, width: guide.to - guide.from, height: t, backgroundImage: `repeating-linear-gradient(90deg, var(--accent-line) 0 ${5 / z}px, transparent ${5 / z}px ${9 / z}px)` };
     return <div className="guide" style={style} />;
   }
   // A tick run along `axis` from..to at `at` on the cross axis.
@@ -921,7 +923,7 @@ function NodeEditor({ id }: { id: NodeId }) {
       ref={ref}
       className="node-editor"
       value={text}
-      style={{ left: node.x, top: node.y, width: node.w, minHeight: node.h, fontSize: st.textSize, fontWeight: st.bold ? 700 : 500, textAlign: st.align, color: st.textColor }}
+      style={{ left: node.x, top: node.y, width: node.w, minHeight: node.h, fontSize: st.textSize, fontWeight: st.bold ? 700 : 500, textAlign: st.align, color: paint(st.textColor, "text") }}
       onChange={(e) => {
         setText(e.target.value);
         ctl.editText(e.target.value);

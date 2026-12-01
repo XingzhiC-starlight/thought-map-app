@@ -105,9 +105,9 @@ function Outline({ doc }: { doc: DocId }) {
     return (
       <div className="outline-tab" title={`Open the outline — ${headers.length} sections`} onClick={() => ctl.setDocState(doc, { outlineCollapsed: false })}>
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-          <path d="M1.5 2.5 H4 M6 2.5 H12.5 M1.5 7 H4 M6 7 H12.5 M1.5 11.5 H4 M6 11.5 H12.5" stroke="#5E452C" strokeWidth="1.5" />
+          <path d="M1.5 2.5 H4 M6 2.5 H12.5 M1.5 7 H4 M6 7 H12.5 M1.5 11.5 H4 M6 11.5 H12.5" stroke="currentColor" strokeWidth="1.5" />
         </svg>
-        <span className="outline-tab-text">OUTLINE · {headers.length}</span>
+        <span className="outline-tab-text">Outline · {headers.length}</span>
       </div>
     );
 
@@ -161,7 +161,7 @@ function Outline({ doc }: { doc: DocId }) {
     <>
       <div className="outline" style={{ flexBasis: w, width: w }}>
         <div className="outline-header">
-          <span className="outline-eyebrow">OUTLINE</span>
+          <span className="outline-eyebrow">Outline</span>
           <button className="outline-collapse" title="Collapse outline" onClick={() => ctl.setDocState(doc, { outlineCollapsed: true })}>
             ⟨
           </button>

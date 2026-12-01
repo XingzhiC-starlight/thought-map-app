@@ -3,12 +3,14 @@ import { PALETTE, type ShapeKind } from "@/lib/model";
 import { useCanvas, useCanvasView, useWorld } from "@/lib/store";
 import { useCtl } from "./controller";
 import { SHAPE_GLYPHS, SHAPE_NAMES, SHAPE_ORDER } from "./geometry";
+import { paint } from "@/lib/paint";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { useShell, type ShellState } from "./shell";
 
 // The dock and its flyouts, the zoom widget, MAP SETTINGS and the VIEWING MAP pill.
 
 export const COLOR_NAMES: Record<string, string> = { "#F7D774": "Yellow", "#FCE7DA": "Peach", "#EBE3F0": "Lilac", "#DDEFE7": "Sage" };
-export const SLASH = "linear-gradient(135deg, #FFFFFF 44%, #F4845F 44%, #F4845F 56%, #FFFFFF 56%)";
+export const SLASH = "linear-gradient(135deg, var(--surface) 45%, var(--danger) 45%, var(--danger) 55%, var(--surface) 55%)";
 
 const tool = (s: ShellState) => s.tool;
 const flyout = (s: ShellState) => s.flyout;
@@ -54,7 +56,7 @@ export function Dock() {
         onClick={() => ctl.arm("question", "toggle")}
       >
         ?
-        <span className="dock-swatch" style={{ background: prefs.qColor }} />
+        <span className="dock-swatch" style={{ background: paint(prefs.qColor, "fill") }} />
       </button>
       <button
         className={t === "shape" ? "dock-button active" : "dock-button"}
@@ -62,7 +64,7 @@ export function Dock() {
         onClick={() => ctl.arm("shape", "toggle")}
       >
         <ShapeGlyph kind={prefs.shapeKind} size={17} width={1.7} />
-        {prefs.shapeColor !== "none" && <span className="dock-swatch" style={{ background: prefs.shapeColor }} />}
+        {prefs.shapeColor !== "none" && <span className="dock-swatch" style={{ background: paint(prefs.shapeColor, "fill") }} />}
       </button>
       <button className={t === "text" ? "dock-button active" : "dock-button"} title="Text — T" onClick={() => ctl.arm("text")}>
         T
@@ -81,7 +83,7 @@ export function Dock() {
               <button
                 key={c}
                 className={prefs.qColor === c ? "swatch active" : "swatch"}
-                style={{ background: c }}
+                style={{ background: paint(c, "fill") }}
                 title={c === "#F7D774" ? "Yellow — factory default" : COLOR_NAMES[c]}
                 onClick={() => ctl.pickQuestionColor(c)}
               />
@@ -94,7 +96,7 @@ export function Dock() {
           <div className="shape-grid">
             {SHAPE_ORDER.map((k) => (
               <button key={k} className={prefs.shapeKind === k ? "shape-cell active" : "shape-cell"} title={SHAPE_NAMES[k]} onClick={() => ctl.pickShapeKind(k)}>
-                <ShapeGlyph kind={k} stroke="#3F3020" />
+                <ShapeGlyph kind={k} />
               </button>
             ))}
           </div>
@@ -104,7 +106,7 @@ export function Dock() {
               <button
                 key={c}
                 className={prefs.shapeColor === c ? "swatch active" : "swatch"}
-                style={{ background: c === "none" ? SLASH : c }}
+                style={{ background: c === "none" ? SLASH : paint(c, "fill") }}
                 title={c === "none" ? "No fill (default)" : COLOR_NAMES[c]}
                 onClick={() => ctl.pickShapeColor(c)}
               />
@@ -153,8 +155,8 @@ export function ZoomWidget() {
       >
         <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">
           <path d="M1.5 4.2 H12.5 M1.5 9.8 H12.5" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="9.2" cy="4.2" r="2.1" fill="#FFFFFF" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="4.8" cy="9.8" r="2.1" fill="#FFFFFF" stroke="currentColor" strokeWidth="1.4" />
+          <circle cx="9.2" cy="4.2" r="2.1" fill="var(--surface-raised)" stroke="currentColor" strokeWidth="1.4" />
+          <circle cx="4.8" cy="9.8" r="2.1" fill="var(--surface-raised)" stroke="currentColor" strokeWidth="1.4" />
         </svg>
       </button>
     </div>
@@ -171,7 +173,7 @@ export function MapSettingsPanel() {
   const account = ctl.account;
   return (
     <div className="map-settings" ref={ref} onPointerDown={(e) => e.stopPropagation()}>
-      <div className="eyebrow">MAP SETTINGS</div>
+      <div className="eyebrow">Map settings</div>
       <button className="check-row" onClick={() => toggle("showTypeBadge")}>
         <span className={settings.showTypeBadge ? "check on" : "check"}>{settings.showTypeBadge ? "✓" : ""}</span>Show type badge on questions
       </button>
@@ -180,18 +182,24 @@ export function MapSettingsPanel() {
       </button>
       <div className="settings-note">Question colors live on the Question tool in the dock.</div>
       <div className="account-rows">
-        <div className="account-email">{account.email}</div>
-        {account.signOut && (
-          <button className="account-row" onClick={account.signOut}>
-            Sign out
-          </button>
-        )}
-        {account.deleteAccount && (
-          <button className="account-row danger" onClick={account.deleteAccount}>
-            Delete account…
-          </button>
-        )}
+        <div className="eyebrow">Appearance</div>
+        <ThemeSwitch />
       </div>
+      {(account.email || account.signOut || account.deleteAccount) && (
+        <div className="account-rows">
+          {account.email && <div className="account-email">{account.email}</div>}
+          {account.signOut && (
+            <button className="account-row" onClick={account.signOut}>
+              Sign out
+            </button>
+          )}
+          {account.deleteAccount && (
+            <button className="account-row danger" onClick={account.deleteAccount}>
+              Delete account…
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -204,7 +212,7 @@ export function ViewingPill() {
         <path d="M1.2 7 Q7 1.8 12.8 7 Q7 12.2 1.2 7 Z" stroke="currentColor" strokeWidth="1.3" fill="none" />
         <circle cx="7" cy="7" r="1.7" fill="currentColor" />
       </svg>
-      VIEWING MAP
+      Viewing map
     </div>
   );
 }

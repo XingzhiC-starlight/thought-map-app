@@ -17,10 +17,8 @@
     "db:env": "node scripts/local-env.mjs"
   },
   "dependencies": {
-    "@fontsource/lexend-deca": "5.3.0",
-    "@fontsource/lexend-exa": "5.2.5",
-    "@fontsource/libre-baskerville": "5.2.5",
-    "@fontsource/manrope": "5.3.0",
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/source-serif-4": "5.3.1",
     "@supabase/supabase-js": "2.118.0",
     "html-to-image": "1.11.13",
     "react": "19.3.0",

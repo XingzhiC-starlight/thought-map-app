@@ -280,9 +280,9 @@ export function stakes(view: CanvasView, questions: readonly NodeId[]): Stake[] 
   }));
 }
 export function stakeNote(s: Stake, withEmptied = true): string {
-  let note = `${s.sections} ${s.sections === 1 ? "SECTION" : "SECTIONS"}`;
-  if (s.written) note += " · WRITTEN";
-  if (withEmptied && s.emptied) note += (s.ownText ? " · OWN TEXT" : "") + " · DOCUMENT DELETED";
+  let note = `${s.sections} ${s.sections === 1 ? "section" : "sections"}`;
+  if (s.written) note += " · written";
+  if (withEmptied && s.emptied) note += (s.ownText ? " · own text" : "") + " · document deleted";
   return note;
 }
 

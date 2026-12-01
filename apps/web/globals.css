@@ -300,6 +300,52 @@ button {
   background: var(--primary-200);
 }
 
+/* ACCT-031: the sign-out dialog over the page. */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(63, 48, 32, 0.25);
+  z-index: 80;
+}
+
+/* CDLG-030: the save-status word. */
+
+.status-word {
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  user-select: none;
+  color: var(--text-muted);
+}
+
+.status-word.saved {
+  color: #4e9b84;
+}
+
+/* ACCT-027: the bare canvas surface until the content arrives; the compass leads back (WS-004). */
+
+.canvas-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvas-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+}
+
+.canvas-surface {
+  flex: 1;
+  background: var(--primary-50);
+}
+
 /* CDLG-031 and CDLG-032. */
 
 .failure {

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { newId, saveItems, type ItemWrite } from "@/lib/items";
-import { loadWorld } from "@/lib/world";
+import { FACTORY_PREFERENCES, FRESH_POSTURE, loadWorld } from "@/lib/world";
 import { addMember, deleteTestUsers, newCanvas, signedInUser, type TestUser } from "./harness";
 
 let owner: TestUser;
@@ -42,20 +42,22 @@ async function readItem(user: TestUser, id: string) {
 describe("loading the world", () => {
   it("a new account loads as the empty world with factory preferences", async () => {
     const world = await loadWorld(stranger.client, stranger.id);
-    expect(world).toEqual({
-      canvases: [],
-      folders: [],
-      preferences: { atHome: true, curCanvasId: null, homeView: "grid", homeLoc: null },
-    });
+    expect(world).toEqual({ canvases: [], folders: [], preferences: FACTORY_PREFERENCES });
   });
 
-  it("each member's world shows a shared canvas once, with their own role", async () => {
-    expect((await loadWorld(owner.client, owner.id)).canvases).toEqual([
-      { id: canvas, name: "Untitled canvas", role: "owner", folderId: null, ord: 0 },
-    ]);
-    expect((await loadWorld(viewer.client, viewer.id)).canvases).toEqual([
-      { id: canvas, name: "Untitled canvas", role: "viewer", folderId: null, ord: 0 },
-    ]);
+  it("each member's world shows a shared canvas once, with their own role, placement and counts", async () => {
+    const entry = (role: string) => ({
+      id: canvas,
+      name: "Untitled canvas",
+      nameVersion: expect.any(Number),
+      role,
+      ink: role === "owner" ? 0 : 1,
+      shared: true,
+      questionCount: expect.any(Number),
+      placement: { folderId: null, ord: 0, lastOpened: 0, view: FRESH_POSTURE },
+    });
+    expect((await loadWorld(owner.client, owner.id)).canvases).toEqual([entry("owner")]);
+    expect((await loadWorld(viewer.client, viewer.id)).canvases).toEqual([entry("viewer")]);
   });
 });
 

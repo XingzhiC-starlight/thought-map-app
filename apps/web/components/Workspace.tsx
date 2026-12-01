@@ -4,7 +4,7 @@ import { useStatusWord, useWorld } from "@/lib/store";
 import { Brand } from "./Brand";
 import { StatusWord } from "./StatusWord";
 
-type Props = { email: string; signOut: () => void; enter: (id: CanvasId) => void };
+type Props = { email: string; signOut: (() => void) | null; enter: (id: CanvasId) => void };
 
 // WS-002 and WS-009: the Canvases page. Tiles, create and rename arrive with their own features;
 // until then each canvas the world holds is a plain row that enters it.
@@ -37,7 +37,7 @@ export function Workspace({ email, signOut, enter }: Props) {
 }
 
 // ACCT-030 and CWS-005. `Delete account…` arrives with delete_account().
-function AccountMenu({ email, signOut }: { email: string; signOut: () => void }) {
+function AccountMenu({ email, signOut }: { email: string; signOut: (() => void) | null }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -65,9 +65,11 @@ function AccountMenu({ email, signOut }: { email: string; signOut: () => void })
       {open && (
         <div className="menu" role="menu">
           <div className="menu-email">{email}</div>
-          <button className="menu-row" role="menuitem" onClick={signOut}>
-            Sign out
-          </button>
+          {signOut && (
+            <button className="menu-row" role="menuitem" onClick={signOut}>
+              Sign out
+            </button>
+          )}
         </div>
       )}
     </div>

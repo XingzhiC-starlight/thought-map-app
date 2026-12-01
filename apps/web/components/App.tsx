@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CanvasId } from "@/lib/model";
 import { isSuperseded, openCanvas, openWorld, startSync, type CanvasSession, type Notice, type Sync, type WorldStore, StoreProvider } from "@/lib/store";
+import { SIGN_IN_REQUIRED } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Canvas } from "./Canvas";
 import { SignIn } from "./SignIn";
@@ -49,7 +50,15 @@ export default function App() {
     (async () => {
       const { data, error } = await supabase.auth.getSession();
       if (!live) return;
-      const session = data.session;
+      let session = data.session;
+      if (!error && !session && !SIGN_IN_REQUIRED) {
+        // No login for now: this browser gets its own anonymous account (see lib/auth.ts).
+        const anon = await supabase.auth.signInAnonymously();
+        if (!live) return;
+        if (anon.error) console.error("Thought Map couldn't start an anonymous session", anon.error);
+        session = anon.data.session;
+        if (!session) return setScreen({ kind: "failed" });
+      }
       if (error || !session) return setScreen({ kind: "signedOut", note: null });
       // Mints this tab's writer id and holds its lock (ACCT-044), opens the pending store or falls back
       // to memory (ACCT-076), and discards every other user's entries (ACCT-061, ACCT-074).
@@ -58,7 +67,7 @@ export default function App() {
       try {
         const { world, landing } = await openWorld(sync); // load, then replay every canvas but `landing`
         if (!live) return;
-        const email = session.user.email ?? "";
+        const email = session.user.is_anonymous ? "Guest (no sign-in yet)" : (session.user.email ?? "");
         booted.current = { sync, world, email };
         setScreen({ kind: "workspace", email, sync, world });
         if (arrived) showToast(`Signed in as ${email}`);
@@ -143,7 +152,10 @@ export default function App() {
       )}
       {signedIn && (
         <StoreProvider sync={signedIn.sync} world={signedIn.world} canvas={signedIn.kind === "canvas" && typeof signedIn.canvas !== "string" ? signedIn.canvas : null}>
-          {signedIn.kind === "workspace" && <Workspace email={signedIn.email} signOut={requestSignOut} enter={(id) => void enter(id)} />}
+          {signedIn.kind === "workspace" && (
+            // Signing out an anonymous account would orphan its canvases, so the menu offers it only with sign-in on.
+            <Workspace email={signedIn.email} signOut={SIGN_IN_REQUIRED ? requestSignOut : null} enter={(id) => void enter(id)} />
+          )}
           {signedIn.kind === "canvas" && <Canvas state={signedIn.canvas} leave={() => leave(signedIn.canvas)} />}
         </StoreProvider>
       )}

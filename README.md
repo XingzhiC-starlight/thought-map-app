@@ -8,6 +8,8 @@ Thought Map is a thinking tool. You map questions on a canvas and compile their 
 
 The app so far is the walking skeleton. It has the sign-in screen, the empty Canvases page, and the `save_items` server function. It has no canvas yet.
 
+Sign-in is switched off for now so work can go into the product itself. A visitor with no session gets a Supabase anonymous account, so `auth.uid()`, RLS and `save_items` run as they will with real accounts. Each browser is its own account, and clearing site data loses access to its canvases. Set `VITE_REQUIRE_SIGN_IN=true` (in `.env.local` or in Vercel) to bring the sign-in screen back. Anonymous sign-ins must be enabled in the Supabase project (`enable_anonymous_sign_ins` in `supabase/config.toml`).
+
 ## Run it locally
 
 You need Node 24 or later and Docker Desktop, running. The first start downloads the Supabase images, about 2 GB, so it takes a few minutes. Later starts take about 20 seconds.

@@ -1,0 +1,69 @@
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+type Target = { url: string; publishableKey: string; secretKey: string };
+
+function localTarget(): Target {
+  const out = execFileSync(path.resolve("node_modules/.bin/supabase"), ["status", "-o", "env"], {
+    cwd: path.resolve("../.."),
+    encoding: "utf8",
+  });
+  const env = Object.fromEntries(
+    out.split("\n").flatMap((line) => {
+      const m = line.match(/^([A-Z_]+)="?(.*?)"?$/);
+      return m ? [[m[1], m[2]]] : [];
+    }),
+  );
+  return { url: env.API_URL, publishableKey: env.PUBLISHABLE_KEY, secretKey: env.SECRET_KEY };
+}
+
+// SUPABASE_URL and the two keys point the suite at a hosted project instead of the local stack.
+export const target: Target = process.env.SUPABASE_URL
+  ? {
+      url: process.env.SUPABASE_URL,
+      publishableKey: process.env.SUPABASE_PUBLISHABLE_KEY ?? "",
+      secretKey: process.env.SUPABASE_SECRET_KEY ?? "",
+    }
+  : localTarget();
+
+const admin = createClient(target.url, target.secretKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+export type TestUser = { id: string; email: string; client: SupabaseClient };
+
+const created: string[] = [];
+
+export async function signedInUser(): Promise<TestUser> {
+  const email = `test-${crypto.randomUUID()}@example.com`;
+  const password = crypto.randomUUID();
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  if (error) throw error;
+  created.push(data.user.id);
+  const client = createClient(target.url, target.publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const signIn = await client.auth.signInWithPassword({ email, password });
+  if (signIn.error) throw signIn.error;
+  return { id: data.user.id, email, client };
+}
+
+export async function newCanvas(owner: TestUser): Promise<string> {
+  const { data, error } = await owner.client.from("canvases").insert({}).select("id").single();
+  if (error) throw error;
+  return data.id;
+}
+
+// Sharing has no functions yet (ACCT-053), so tests add members with the secret key.
+export async function addMember(canvasId: string, user: TestUser, role: "editor" | "viewer") {
+  const { error } = await admin.from("members").insert({ canvas_id: canvasId, user_id: user.id, role, ink: 1 });
+  if (error) throw error;
+}
+
+export async function deleteTestUsers() {
+  for (const id of created.splice(0)) {
+    const { error } = await admin.auth.admin.deleteUser(id);
+    if (error) throw error;
+  }
+}

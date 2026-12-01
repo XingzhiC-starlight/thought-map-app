@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CanvasId } from "@/lib/model";
-import { isSuperseded, openCanvas, openWorld, startSync, type CanvasSession, type Notice, type Sync, type WorldStore, StoreProvider } from "@/lib/store";
+import { isSuperseded, openCanvas, openWorld, startSync, realtimeFeed, type CanvasSession, type Notice, type Sync, type WorldStore, StoreProvider } from "@/lib/store";
 import { SIGN_IN_REQUIRED } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Canvas } from "./Canvas";
@@ -62,7 +62,7 @@ export default function App() {
       if (error || !session) return setScreen({ kind: "signedOut", note: null });
       // Mints this tab's writer id and holds its lock (ACCT-044), opens the pending store or falls back
       // to memory (ACCT-076), and discards every other user's entries (ACCT-061, ACCT-074).
-      sync = await startSync({ client: supabase, session, notify: showNotice });
+      sync = await startSync({ client: supabase, session, notify: showNotice, feed: realtimeFeed(supabase) });
       // Seam: claim_invites() runs here once sharing exists (ACCT-020, COLLAB-015).
       try {
         const { world, landing } = await openWorld(sync); // load, then replay every canvas but `landing`
@@ -154,9 +154,26 @@ export default function App() {
         <StoreProvider sync={signedIn.sync} world={signedIn.world} canvas={signedIn.kind === "canvas" && typeof signedIn.canvas !== "string" ? signedIn.canvas : null}>
           {signedIn.kind === "workspace" && (
             // Signing out an anonymous account would orphan its canvases, so the menu offers it only with sign-in on.
-            <Workspace email={signedIn.email} signOut={SIGN_IN_REQUIRED ? requestSignOut : null} enter={(id) => void enter(id)} />
+            <Workspace
+              world={signedIn.world}
+              email={signedIn.email}
+              signOut={SIGN_IN_REQUIRED ? requestSignOut : null}
+              deleteAccount={null}
+              enter={(id) => void enter(id)}
+              toast={showToast}
+            />
           )}
-          {signedIn.kind === "canvas" && <Canvas state={signedIn.canvas} leave={() => leave(signedIn.canvas)} />}
+          {signedIn.kind === "canvas" && (
+            <Canvas
+              state={signedIn.canvas}
+              world={signedIn.world}
+              leave={() => leave(signedIn.canvas)}
+              toast={showToast}
+              email={signedIn.email}
+              signOut={SIGN_IN_REQUIRED ? requestSignOut : null}
+              deleteAccount={null}
+            />
+          )}
         </StoreProvider>
       )}
       {signOutDialog && (

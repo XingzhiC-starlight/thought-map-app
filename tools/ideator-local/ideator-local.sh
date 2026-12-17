@@ -15,6 +15,7 @@ PORT="${IDEATOR_BRIDGE_PORT:-55340}"
 APP="${IDEATOR_APP:-/Applications/Ideator.app}"
 COPY="${IDEATOR_LOCAL_COPY:-$HOME/Library/Application Support/Ideator Local/Ideator Local.app}"
 ICON="$HERE/AppIcon.icns"
+COPY_ID=com.system-compass.Ideator.local
 NODE="${NODE:-$(command -v node || echo /usr/local/bin/node)}"
 LOG="$HOME/Library/Logs/ideator-bridge.log"
 
@@ -44,7 +45,7 @@ refresh_copy() {
     cp "$ICON" "$tmp/Contents/Resources/AppIcon.icns" &&
     # With CFBundleIconName, macOS takes Ideator's icon from Assets.car and ignores AppIcon.icns.
     $pb -c "Delete :CFBundleIconName" "$plist" &&
-    $pb -c "Set :CFBundleIdentifier com.system-compass.Ideator.local" "$plist" &&
+    $pb -c "Set :CFBundleIdentifier $COPY_ID" "$plist" &&
     $pb -c "Set :CFBundleName Ideator Local" "$plist" &&
     $pb -c "Set :CFBundleDisplayName Ideator Local" "$plist" &&
     # The copy never updates itself; it is remade when Ideator updates.
@@ -56,6 +57,17 @@ refresh_copy() {
     # Info.plist goes first, so a copy cut short while being removed never looks current.
     rm -rf "$COPY/Contents/Info.plist" "$COPY" && mv "$tmp" "$COPY" &&
     touch "$COPY"
+}
+
+# The copy's own bundle id keeps macOS permissions apart from the everyday Ideator, but gives it its
+# own settings. Without Ideator's license it opens read only, so at every start its settings are
+# replaced with Ideator's. Import only merges, hence the delete first.
+copy_settings() {
+  setopt local_options pipe_fail
+  local id
+  id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Contents/Info.plist") || return 1
+  defaults delete "$COPY_ID" 2>/dev/null || true
+  defaults export "$id" - | defaults import "$COPY_ID" -
 }
 
 case "${1:-start}" in
@@ -76,9 +88,9 @@ start_bridge
 # for AI tools, so the owner's Ideator and its MCP setup stay as they are. One copy per folder.
 if pgrep -f -- "-CardsFolder $FOLDER" >/dev/null; then
   echo "Ideator Local is already running on $FOLDER"
-elif refresh_copy; then
+elif refresh_copy && copy_settings; then
   open -n "$COPY" --args -CardsFolder "$FOLDER"
 else
-  echo "[ideator-local] couldn't make $COPY; opening $APP instead" >>"$LOG"
+  echo "[ideator-local] couldn't prepare $COPY; opening $APP instead" >>"$LOG"
   open -n "$APP" --args -CardsFolder "$FOLDER"
 fi

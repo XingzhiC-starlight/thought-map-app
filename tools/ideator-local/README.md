@@ -19,9 +19,10 @@ stops it). The bridge logs to `~/Library/Logs/ideator-bridge.log`.
 
 Ideator Local runs its own copy of Ideator, named Ideator Local with a blue icon, so you can tell the
 two apart in the Dock. The copy lives in `~/Library/Application Support/Ideator Local` and is remade
-from the installed Ideator whenever Ideator updates. It is signed for this Mac only, so its first start
-may ask once for access to the Documents folder. After pulling a change to the icon or the launcher,
-quit Ideator Local and run `make-app.sh` again.
+from the installed Ideator whenever Ideator updates. At every start it takes Ideator's settings, license
+included, so it can write. It is signed for this Mac only, so its first start may ask once for access
+to the Documents folder. After pulling a change to the icon or the launcher, quit Ideator Local and
+run `make-app.sh` again.
 
 ## Link a map
 

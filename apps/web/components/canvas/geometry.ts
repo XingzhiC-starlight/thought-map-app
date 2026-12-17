@@ -1,4 +1,4 @@
-import type { Anchor, CanvasNode, Edge, Rect, ShapeKind } from "@/lib/model";
+import type { Anchor, CanvasNode, Edge, NodeStyle, Rect, ShapeKind } from "@/lib/model";
 
 // Pure geometry of the map: factory sizes, anchors, arrow routing, silhouettes, reading order.
 
@@ -58,6 +58,9 @@ export const SHAPE_GLYPHS: { readonly [K in ShapeKind]: string } = {
 
 const RECTANGULAR: ReadonlySet<ShapeKind> = new Set(["square", "rounded", "circle", "oval"]);
 export const isSilhouette = (kind: ShapeKind) => !RECTANGULAR.has(kind);
+
+/** COMP-010: the fill a node draws; braces never fill. */
+export const drawnFill = (style: NodeStyle): string => (style.shape === "brace" || style.shape === "braceR" ? "none" : style.fill);
 
 /** COMP-020. */
 export function silhouettePath(kind: ShapeKind, w: number, h: number): string {

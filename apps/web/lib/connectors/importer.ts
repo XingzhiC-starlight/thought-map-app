@@ -10,13 +10,13 @@ import {
   type CanvasId,
   type CanvasView,
   type Change,
+  type CreateChange,
   type ItemFields,
   type Mark,
   type NodeId,
   type Origin,
   type PaletteFill,
   type PositionKey,
-  type Rect,
 } from "@/lib/model";
 import type { CardFeed, FeedBlock, FeedCard, FeedPlace } from "./feed";
 
@@ -27,6 +27,8 @@ import type { CardFeed, FeedBlock, FeedCard, FeedPlace } from "./feed";
 // the map is not made again (the seen ledger here, and save_items's "id taken" on every other device).
 // NEW-78: a question's fill tells which list its card is in. The import gives it when it makes the
 // question and again whenever the card moves to another list; a recolor on the map stands until then.
+// NEW-81: a card in Archive puts its question in the archive group, once per stay; the map's later
+// choices stand, and a question in a user's own document keeps it.
 
 /** NEW-78: each list's question fill (OM-005's yellow, lilac and sage). */
 export const PLACE_FILLS: Readonly<Record<FeedPlace, PaletteFill>> = {
@@ -35,6 +37,14 @@ export const PLACE_FILLS: Readonly<Record<FeedPlace, PaletteFill>> = {
   archive: "#DDEFE7",
 };
 
+/** A question on the map, or a new one to place. */
+type Arrival = NodeId | CreateChange<"node">;
+/** NEW-81: where the import wants questions to stand. */
+export interface Placement {
+  readonly file: readonly Arrival[];
+  readonly free: readonly Arrival[];
+}
+
 export interface ImportTarget {
   readonly canvas: CanvasId;
   view(): CanvasView;
@@ -42,8 +52,12 @@ export interface ImportTarget {
   act(changes: readonly Change[]): boolean;
   /** A new question's fields from the map's question setup, sized to `text`, before placement. */
   question(text: string, z: PositionKey): ItemFields<"node">;
-  /** Where new questions go: the visible part of the map, in canvas units. */
-  area(): Rect;
+  /**
+   * NEW-77 (3), NEW-81: the map's placement of `moves` against `view`, saving nothing: filed questions
+   * into the archive group, freed ones and new ones in the visible map, clear of what is there. A
+   * question in a user's document stays in it. Every create comes back once, placed.
+   */
+  place(view: CanvasView, moves: Placement): readonly Change[];
 }
 
 /** The refs already imported into one canvas from one source, kept per browser. */
@@ -54,6 +68,8 @@ export interface Ledger {
 
 export interface ImportResult {
   readonly created: readonly NodeId[];
+  /** NEW-81: questions already on the map that this run moved into or out of the archive group. */
+  readonly moved: readonly NodeId[];
   readonly updated: number;
   /** Imported questions the map has edited since, which this import left alone. */
   readonly diverged: number;
@@ -138,49 +154,44 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
 
   let busy = 0;
   for (const changes of updates) if (!target.act(changes)) busy++;
+  const updated = updates.length - busy;
 
-  const created: NodeId[] = [];
-  if (creates.length > 0) {
-    const zs = view.slots({ of: "stack" }, "last", creates.length);
-    const taken = obstacles(view);
-    const changes: Change[] = [];
-    creates.forEach(({ card, id, blocks }, n) => {
-      const made = target.question(card.title, zs[n]);
-      const fields = card.place ? { ...made, style: { ...made.style, fill: PLACE_FILLS[card.place] } } : made;
-      const at = freeSpot(target.area(), fields.w, fields.h, taken);
-      taken.push({ x: at.x, y: at.y, w: fields.w, h: fields.h });
-      const origin: Origin = { source, ref: card.ref, rev: card.rev, applied: fingerprint(card.title, card.blocks), place: card.place ?? "", grouped: false };
-      changes.push(createAt("node", id, { ...fields, x: at.x, y: at.y, origin }));
-      const keys = keysBetween(null, null, card.blocks.length);
-      card.blocks.forEach((b, k) => changes.push(createAt("block", blocks[k], answerFields(id, b, keys[k]))));
-      created.push(id);
-    });
-    target.act(changes);
+  // NEW-81: one act for the new questions and the archive group's comings and goings, planned on the
+  // view the updates left. A card's stay in Archive applies once, keyed on `grouped`, so a refused
+  // act leaves the flag as it was and the next run tries the same move again.
+  const now = target.view();
+  const file: Arrival[] = [];
+  const free: Arrival[] = [];
+  const flips: Change[] = [];
+  const answers: Change[] = [];
+  feed.cards.forEach((card, i) => {
+    const node = now.nodes.get(ids[i]);
+    const origin = node?.origin;
+    if (!node || node.type !== "question" || !origin || origin.source !== source || origin.ref !== card.ref || !card.place) return;
+    const archived = card.place === "archive";
+    if (archived === origin.grouped) return;
+    (archived ? file : free).push(node.id);
+    flips.push(set(node.id, "origin", { origin: { ...origin, grouped: archived } }));
+  });
+  const zs = view.slots({ of: "stack" }, "last", creates.length);
+  creates.forEach(({ card, id, blocks }, n) => {
+    const made = target.question(card.title, zs[n]);
+    const fields = card.place ? { ...made, style: { ...made.style, fill: PLACE_FILLS[card.place] } } : made;
+    const archived = card.place === "archive";
+    const origin: Origin = { source, ref: card.ref, rev: card.rev, applied: fingerprint(card.title, card.blocks), place: card.place ?? "", grouped: archived };
+    (archived ? file : free).push(createAt("node", id, { ...fields, origin }));
+    const keys = keysBetween(null, null, card.blocks.length);
+    card.blocks.forEach((b, k) => answers.push(createAt("block", blocks[k], answerFields(id, b, keys[k]))));
+  });
+
+  let landed = true;
+  let moved: NodeId[] = [];
+  if (file.length + free.length > 0) {
+    const placed = target.place(now, { file, free });
+    landed = target.act([...placed, ...flips, ...answers]);
+    if (landed) moved = [...file, ...free].filter((a): a is NodeId => typeof a === "string" && placed.some((c) => c.op === "set" && c.group === "box" && c.id === a));
+    else busy += flips.length + creates.length;
   }
-  seen.add([...known, ...creates.map((c) => c.card.ref)]);
-  return { created, updated: updates.length - busy, diverged, busy };
-}
-
-const GAP = 24;
-
-/** Every node box and document frame on the map, which new questions keep clear of. */
-function obstacles(view: CanvasView): Rect[] {
-  const boxes: Rect[] = [...view.nodes.values()].map((n) => ({ x: n.x, y: n.y, w: n.w, h: n.h }));
-  for (const d of view.docs.values()) if (d.frame.w > 0 && d.frame.h > 0) boxes.push(d.frame);
-  return boxes;
-}
-
-/** EDIT-041's clearance: the first spot, row by row from the area's top left, at least GAP clear of every obstacle. */
-export function freeSpot(area: Rect, w: number, h: number, taken: readonly Rect[]): { x: number; y: number } {
-  const x0 = Math.round(area.x);
-  const y0 = Math.round(area.y);
-  const columns = Math.max(1, Math.floor((area.w + GAP) / (w + GAP)));
-  const clear = (x: number, y: number) => taken.every((b) => x + w + GAP <= b.x || b.x + b.w + GAP <= x || y + h + GAP <= b.y || b.y + b.h + GAP <= y);
-  for (let y = y0; y < y0 + 40000; y += 16) {
-    for (let c = 0; c < columns; c++) {
-      const x = x0 + c * (w + GAP);
-      if (clear(x, y)) return { x, y };
-    }
-  }
-  return { x: x0, y: y0 };
+  seen.add([...known, ...(landed ? creates.map((c) => c.card.ref) : [])]);
+  return { created: landed ? creates.map((c) => c.id) : [], moved, updated, diverged, busy };
 }

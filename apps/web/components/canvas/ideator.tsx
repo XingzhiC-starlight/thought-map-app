@@ -6,7 +6,7 @@ import { bridgeUrl, linkCanvas, linkedCanvas, seenLedger, subscribeLink } from "
 import type { ItemFields, NodeId, PositionKey } from "@/lib/model";
 import { useOutside } from "./Chrome";
 import { useCtl, type Controller } from "./controller";
-import { questionFields } from "./ops";
+import { planArchive, questionFields } from "./ops";
 
 // NEW-77: this computer's Ideator cards become questions on the one map this browser links. The pill
 // in the map's corner shows the bridge and links or unlinks the map; while the map shows, its tab
@@ -42,7 +42,7 @@ function importTarget(ctl: Controller): ImportTarget {
     view: () => ctl.view(),
     act: (changes) => ctl.imported(changes),
     question: (text, z) => sizedQuestion(ctl, text, z),
-    area: () => ctl.visibleArea(),
+    place: (view, moves) => planArchive(view, { ...moves, area: ctl.visibleArea(), takeFromDocs: false, now: Date.now() }).changes,
   };
 }
 
@@ -100,7 +100,7 @@ class ImportRunner {
         this.#queued = null;
         const result = await runImport(importTarget(ctl), feed, seenLedger(ctl.session.id, feed.source.id));
         this.done(result);
-        arrived(ctl, result.created, feed.source.name);
+        arrived(ctl, result.created, result.moved, feed.source.name);
         if (result.busy > 0 && !this.#retry) {
           this.#retry = setTimeout(() => {
             this.#retry = null;
@@ -129,8 +129,9 @@ function useImport(ctl: Controller, feed: CardFeed | null, on: boolean): ImportR
   return on ? last : null;
 }
 
-/** EDIT-042's mint flash on the new questions, and a toast naming how many came. */
-function arrived(ctl: Controller, ids: readonly NodeId[], source: string): void {
+/** EDIT-042's mint flash on the new questions and on those moved into or out of the archive (NEW-81), and a toast naming how many came. */
+function arrived(ctl: Controller, created: readonly NodeId[], moved: readonly NodeId[], source: string): void {
+  const ids = [...created, ...moved];
   if (ids.length === 0) return;
   ctl.shell.set({ minted: new Set([...ctl.shell.get().minted, ...ids]) });
   setTimeout(() => {
@@ -138,7 +139,7 @@ function arrived(ctl: Controller, ids: readonly NodeId[], source: string): void 
     for (const id of ids) m.delete(id);
     ctl.shell.set({ minted: m });
   }, 1400);
-  ctl.toast(ids.length === 1 ? `Added 1 question from ${source}` : `Added ${ids.length} questions from ${source}`);
+  if (created.length > 0) ctl.toast(created.length === 1 ? `Added 1 question from ${source}` : `Added ${created.length} questions from ${source}`);
 }
 
 export function IdeatorConnector() {

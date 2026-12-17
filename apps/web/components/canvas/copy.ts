@@ -1,4 +1,4 @@
-import type { Stake } from "./ops";
+import type { MovePlan, Stake } from "./ops";
 import { truncate52 } from "./ops";
 
 // The dialog and toast sentences of deletion.md and motion-and-copy.md, assembled verbatim.
@@ -58,20 +58,34 @@ export function convertedToast(q: number, docs: number, emptied: number, anyWrit
   return q === 1 ? "Now a shape" : `${q} questions are now shapes`;
 }
 
-/** DEL-029. */
-export function moveEmptiesDialog(emptied: readonly Stake[], target: string) {
+/** DEL-029, NEW-79: no target when the last questions went out of their frames. */
+export function moveEmptiesDialog(emptied: readonly Stake[], target: string | null) {
   const one = emptied.length === 1;
   const title = one ? `Delete ${quoted(emptied[0].name)}?` : `Delete ${emptied.length} documents?`;
-  let body = one
-    ? `Moving its last question to ${quoted(target)} leaves it with no sections, so it is deleted.`
-    : `Moving their last questions to ${quoted(target)} leaves them with no sections, so they are deleted.`;
+  let body =
+    target === null
+      ? one
+        ? "Moving its last question out of its frame leaves it with no sections, so it is deleted."
+        : "Moving their last questions out of their frames leaves them with no sections, so they are deleted."
+      : one
+        ? `Moving its last question to ${quoted(target)} leaves it with no sections, so it is deleted.`
+        : `Moving their last questions to ${quoted(target)} leaves them with no sections, so they are deleted.`;
   if (emptied.some((s) => s.ownText)) body += one ? " Its own text is destroyed with it." : " Their own text is destroyed with them.";
   body += " There is no undo.";
   return { title, body, confirm: "Move and delete" };
 }
+const emptiedSuffix = (e: number) => (e > 0 ? ` — ${e} emptied ${plural(e, "document", "documents")} deleted` : "");
 /** DOC-022, FRAME-033. */
 export function addedToast(name: string, moved: boolean, emptied: number): string {
-  return `${moved ? "Moved to" : "Added to"} ${quoted(name)}${emptied > 0 ? ` — ${emptied} emptied ${plural(emptied, "document", "documents")} deleted` : ""}`;
+  return `${moved ? "Moved to" : "Added to"} ${quoted(name)}${emptiedSuffix(emptied)}`;
+}
+/** FRAME-033, NEW-79. */
+export function moveToasts(plan: Pick<MovePlan, "joins" | "leaves" | "emptied">): string[] {
+  const e = plan.emptied.length;
+  if (plan.joins.length > 0) return plan.joins.map((j) => addedToast(j.name, j.moved, e));
+  if (plan.leaves.length === 0) return [];
+  const head = plan.leaves.length === 1 ? removedToast(plan.leaves[0].name) : `Removed from ${plan.leaves.length} documents`;
+  return [head + emptiedSuffix(e)];
 }
 /** DOC-014. */
 export function compiledToast(n: number, taken: number, emptied: number): string {

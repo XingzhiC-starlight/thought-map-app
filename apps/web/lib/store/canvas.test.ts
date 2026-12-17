@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseItemRow, type Inbound } from "@/lib/items";
-import { SCHEMA, create, remove, set, type CanvasId, type DocId, type NodeId, type Version, type WriterId } from "@/lib/model";
+import { SCHEMA, create, offStack, remove, set, type CanvasId, type DocId, type NodeId, type Version, type WriterId } from "@/lib/model";
 import type { World } from "@/lib/world";
 import { fakeClock } from "../../tests/fake-clock";
 import { fakeSupabase, type FakeSupabase } from "../../tests/fake-supabase";
@@ -250,6 +250,41 @@ describe("the session", () => {
     feed.push(row(id, { text: "Mine" }, { text: stored.vers.text }, { text: writer }));
     expect(canvas.undo("canvas").applied).toBe(true); // my own echo did not block the step
     expect(canvas.view().item(id)?.text).toBe("Why do we sleep?");
+  });
+});
+
+describe("a move that takes questions out of documents (NEW-79)", () => {
+  const doc = "d1" as DocId;
+  function withDoc(nodes: NodeId[]) {
+    feed.push(parseItemRow({ id: doc, kind: "doc", data: { name: "D", pos: "V", createdAt: 1, frame: { x: 0, y: 0, w: 1, h: 1 } }, vers: { name: 1, place: 1, frame: 1 }, writers: { name: "t", place: "t", frame: "t" }, ver: 1, deleted: false, updated_by: null }) as Inbound);
+    const keys = canvas.view().slots({ of: "doc", doc }, "last", nodes.length);
+    const markers = nodes.map((n, i) => create("block", { text: "", marks: [], kind: "h1", nodeId: n, owner: { doc }, pos: keys[i] }));
+    canvas.act("none", markers);
+    return markers.map((m) => m.id);
+  }
+
+  it("undo puts back a section removed on the stack, in its place", () => {
+    const other = create("node", { text: "Why dream?", x: 0, y: 200, w: 210, h: 88, style: questionStyle, type: "question", z: canvas.view().slot({ of: "stack" }, "last") });
+    canvas.act("none", [other]);
+    const [m1, m2] = withDoc([id, other.id]);
+    canvas.act("canvas", [set(id, "box", { x: 900, y: 0, w: 210, h: 88 }), remove(m1)]);
+    expect(canvas.view().sectionOf(id)).toBeUndefined();
+    expect(canvas.undo("canvas").applied).toBe(true);
+    expect(canvas.view().item(id)?.x).toBe(0);
+    expect(canvas.view().blocksOf(doc).map((b) => b.id)).toEqual([m1, m2]);
+  });
+
+  it("undo never brings a section back into a document deleted with it off the stack", async () => {
+    const [m1] = withDoc([id]);
+    await save();
+    expect(server.items.get(m1)?.deleted).toBe(false);
+    canvas.act("canvas", [set(id, "box", { x: 900, y: 0, w: 210, h: 88 }), offStack(remove(m1)), offStack(remove(doc))]);
+    expect(canvas.undo("canvas").applied).toBe(true);
+    expect(canvas.view().item(id)?.x).toBe(0);
+    expect(canvas.view().docs.has(doc)).toBe(false);
+    expect(canvas.view().sectionOf(id)).toBeUndefined();
+    await save();
+    expect(server.items.get(m1)?.deleted).toBe(true);
   });
 });
 

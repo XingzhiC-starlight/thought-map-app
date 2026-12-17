@@ -61,7 +61,7 @@ SEL-020 — Placement: the bar's bottom sits 48 screen px above the top of the s
 
 SEL-021 — The bar's popovers open below the bar (6px gap) and flip above it when `barTop + 38 + 230 > viewportHeight`. One popover is open at a time; clicking its trigger again closes it; clicking another trigger replaces it; outside mousedown and Esc close it.
 
-SEL-022 — Node bar contents, in order: Fill · Border (pure-shape selections only) · Text · Bold · Align · Shape (pure-shape only) · divider · Bring to front · Send to back (SEL-045) · divider · Copy style · Paste · divider · the Convert control (SEL-033) · divider · whenever at least one question is selected, `Compile N questions` (`Compile 1 question`), a dark primary chip · with a document open, the document chip — `Add to document`, `Add N to document` (outline chips) or the `Section 0N ▾` trigger ([SPLIT-015](split-view.md)) · `Add slide`, an outline chip ([PRES-010](presentation.md)). There is no type label and no overflow menu.
+SEL-022 — Node bar contents, in order: Fill · Border (pure-shape selections only) · Text · Bold · Align · Shape (pure-shape only) · divider · Bring to front · Send to back (SEL-045) · divider · Copy style · Paste · divider · the Convert control (SEL-033) · divider · whenever at least one selected question is not already in the archive, `Archive` for one such question or `Archive N` for several, an outline chip ([FRAME-063](document-frames.md), NEW-81) · whenever at least one question is selected, `Compile N questions` (`Compile 1 question`), a dark primary chip · with a document open, the document chip — `Add to document`, `Add N to document` (outline chips) or the `Section 0N ▾` trigger ([SPLIT-015](split-view.md)) · `Add slide`, an outline chip ([PRES-010](presentation.md)). There is no type label and no overflow menu.
 
 SEL-023 — The first selected node is the reference node: its fill shows in the Fill swatch (white when `none`), its border in the Border preview (a dashed grey outline when none), its text color colors the `A` glyph (grey when the text color is white), its bold state lights the `B`, its alignment picks the Align glyph, its kind the Shape glyph.
 
@@ -103,11 +103,11 @@ SEL-036 — `Delete` or `⌫` with a node selection: if the selection holds any 
 
 ### Tooltips
 
-SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold`; Align `Align: <left|center|right>`; Shape `Shape`; Copy style `Copy this node’s style` (disabled with several selected: `Copy style — select one node`); Paste `Paste the copied style`; `→ Shape` chips `Convert to shape`; `→ Question` chips `Convert to question`; `Convert ▾` `Convert`; Compile `Compile`; `Add to document` and `Add N to document` `Add to document`; `Section 0N ▾` `In the open document`; Bring to front `Bring to front — ⇧⌘]`; Send to back `Send to back — ⇧⌘[`; Add slide `Add slide`. Opacity slider `Fill opacity`.
+SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold`; Align `Align: <left|center|right>`; Shape `Shape`; Copy style `Copy this node’s style` (disabled with several selected: `Copy style — select one node`); Paste `Paste the copied style`; `→ Shape` chips `Convert to shape`; `→ Question` chips `Convert to question`; `Convert ▾` `Convert`; Archive `Archive`; Compile `Compile`; `Add to document` and `Add N to document` `Add to document`; `Section 0N ▾` `In the open document`; Bring to front `Bring to front — ⇧⌘]`; Send to back `Send to back — ⇧⌘[`; Add slide `Add slide`. Opacity slider `Fill opacity`.
 
 ## Edge cases
 
-SEL-038 — A selection containing both questions and shapes shows Fill (palette mode), Text, Bold, Align, Bring to front, Send to back, the style chips, `Convert ▾`, the Compile chip, the document chip with a document open, and `Add slide`; Border and Shape are absent.
+SEL-038 — A selection containing both questions and shapes shows Fill (palette mode), Text, Bold, Align, Bring to front, Send to back, the style chips, `Convert ▾`, the Archive chip, the Compile chip, the document chip with a document open, and `Add slide`; Border and Shape are absent.
 
 SEL-039 — When the selected node is deleted or converted, the bar re-derives from the resulting selection (conversion keeps the selection; deletion clears it).
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The frame every document draws on the map around its questions: how it is drawn, grows, moves, resizes and is renamed; taking a question out of a document by dragging it out of the frame; the rule that a question belongs to at most one document; adding a question to a document, or moving it from another, by dropping it into a frame; and merging two documents by dropping one frame onto another. Compile is in [documents.md](documents.md); the toolbar chip and the drag onto the page in [split-view.md](split-view.md); the dialogs for emptied documents in [deletion.md](deletion.md). IDs: `FRAME-`.
+The frame every document draws on the map around its questions: how it is drawn, grows, moves, resizes and is renamed; taking a question out of a document by dragging it out of the frame; the rule that a question belongs to at most one document; adding a question to a document, or moving it from another, by dropping it into a frame; merging two documents by dropping one frame onto another; and the archive, the one document per canvas that archived questions are filed into. Compile is in [documents.md](documents.md); the toolbar chip and the drag onto the page in [split-view.md](split-view.md); the dialogs for emptied documents in [deletion.md](deletion.md). IDs: `FRAME-`.
 
 ## Worked example
 
@@ -14,7 +14,7 @@ Mei compiles three questions about sleep. A thin frame appears around them, 24 u
 
 FRAME-001 — A question belongs to at most one document of its canvas: across all of the canvas's documents there is at most one section marker per question ([OM-021](object-model.md)), and its canonical answer renders in that one document only.
 
-FRAME-002 — Every act that puts a question into a document takes it out of the document it was in, in the same act: compile ([DOC-010](documents.md)), dropping it into a frame (FRAME-030), the toolbar's document chip and the drag onto the page ([SPLIT-016](split-view.md), [SPLIT-023](split-view.md)), and merging (FRAME-040). Its canonical answer goes with it, so the section arrives in the new document as it was. The old document's numbering closes the gap, and if that document is open its section leaves the page and the member highlight drops the node ([SPLIT-031](split-view.md)).
+FRAME-002 — Every act that puts a question into a document takes it out of the document it was in, in the same act: compile ([DOC-010](documents.md)), dropping it into a frame (FRAME-030), the toolbar's document chip and the drag onto the page ([SPLIT-016](split-view.md), [SPLIT-023](split-view.md)), merging (FRAME-040), and archiving (FRAME-063). Its canonical answer goes with it, so the section arrives in the new document as it was. The old document's numbering closes the gap, and if that document is open its section leaves the page and the member highlight drops the node ([SPLIT-031](split-view.md)).
 
 FRAME-003 — When such an act would leave the old document with no sections, it asks first, because an emptied document is deleted ([DEL-025](deletion.md)): the dialog of [DEL-029](deletion.md). Confirm completes the act and deletes the emptied documents; Cancel leaves everything as it was before the act — the nodes of a drop return to where the move began, and nothing is saved.
 
@@ -30,7 +30,7 @@ FRAME-013 — The tab is live-linked to the document's name: a rename in the lib
 
 ### Growing
 
-FRAME-014 — A frame grows only when a question joins its document. Adding the question by any path grows the frame on each side by exactly enough to hold the question at least 24 canvas units inside every edge, in the same act: a drop into the frame (FRAME-030), the document chip and the drop on the page — the frame reaches out to wherever the question stands ([SPLIT-016](split-view.md), [SPLIT-023](split-view.md)) — minting ([EDIT-041](documents-editing.md)), and merging (FRAME-041). The growth saves with the act and is undone with it. Moving or resizing a member never changes its frame: a member may stand partly outside its frame, and one whose center ends outside it on release leaves the document (FRAME-036). Joining questions never pull the frame toward a member that leaves it in the same move (NEW-79).
+FRAME-014 — A frame grows only when a question joins its document. Adding the question by any path grows the frame on each side by exactly enough to hold the question at least 24 canvas units inside every edge, in the same act: a drop into the frame (FRAME-030), the document chip and the drop on the page — the frame reaches out to wherever the question stands ([SPLIT-016](split-view.md), [SPLIT-023](split-view.md)) — minting ([EDIT-041](documents-editing.md)), merging (FRAME-041), and archiving, where the archive's frame grows down to hold the slots its questions take (FRAME-062, NEW-81). The growth saves with the act and is undone with it. Moving or resizing a member never changes its frame: a member may stand partly outside its frame, and one whose center ends outside it on release leaves the document (FRAME-036). Joining questions never pull the frame toward a member that leaves it in the same move (NEW-79).
 
 FRAME-015 — A frame never shrinks on its own: a member removed, deleted, converted, moved or dragged out leaves the frame as it was. Only a resize by hand changes its size outside a join (FRAME-022).
 
@@ -74,6 +74,18 @@ FRAME-041 — Confirm: B's sections join the end of A in B's order, each with it
 
 FRAME-042 — Cancel returns the frame and everything that moved with it to where the move began; nothing is saved and no undo step is pushed.
 
+### The archive
+
+FRAME-060 — A canvas has at most one archive: a document marked as the canvas's archive ([OM-017](object-model.md)), and otherwise an ordinary document, whose sections, frame, library row, page, merge, drop in and drag out work as for any other. Renaming it keeps it the archive. Deleting it deletes the group, and the next act that files a question makes a new one (FRAME-061). When two exist, because two devices each made one at the same moment, the older by `createdAt`, ties by id (the order of FRAME-012), is the archive, and the other is an ordinary document (NEW-81).
+
+FRAME-061 — The first act that files a question into the archive makes it, in the same act: named `Archive`, in the library's last slot ([DOC-002](documents.md)), its `createdAt` the act's time. Its frame is three columns of the widest question filed with it wide, 24 units between columns and 24 inside every edge, and as tall as those questions need; it stands at the first free spot of the visible map, row by row from its top left, 24 units clear of every node and frame.
+
+FRAME-062 — Filing a question into the archive moves its section to the archive's end (FRAME-002) and its node to the frame's first free slot: row by row from the frame's top left, 24 units inside its edges, left to right, 24 units clear of every node and frame already inside. Questions filed by one act take slots in their order. When no row inside the frame holds one, its slot is below the last row and the frame grows down to hold it (FRAME-014).
+
+FRAME-063 — The Archive chip ([SEL-022](canvas-selection.md)) files the selection's questions that are not already in the archive, in reading order ([DOC-011](documents.md)); shapes are ignored ([INV-001](../index.md)). Taking a document's last question asks first ([DEL-029](deletion.md)), with the archive as the target. The act is one step on the canvas's undo stack: `⌘Z` puts the nodes back where they were and their sections back in their old documents, gives the archive's frame back its size, and deletes the archive if the act made it; a document the act emptied stays deleted (FRAME-032). Toast `Archived N questions` ([COPY-010](../design/motion-and-copy.md)). The selection clears and the map neither pans nor stops being the active side; when the archive is the open document, the page scrolls to the first new section and flashes every new one. Taking a question out of the archive needs nothing new: drag it out of the frame (FRAME-036) or Remove from this document ([DEL-020](deletion.md)).
+
+FRAME-064 — The Ideator import (NEW-77, NEW-78) files a question whose card is in Archive by FRAME-062, making the archive if there is none (FRAME-061): a new card's question is made in a free slot as a member, and an existing question joins when its card moves into Archive. When its card moves out of Archive, a question still in the archive leaves it and moves to the first free spot of the visible map, clear of every node and frame; one the map has already taken out stays where it is. The import never takes a question out of another document: it keeps its document (NEW-77 (4)). Each stay in Archive applies once, recorded in `origin.grouped` ([OM-001](object-model.md)), so the map's later choices stand; a question an earlier import colored sage but never grouped is grouped once, at the next import. An import that leaves the archive with no sections deletes it, with no dialog ([DEL-025](deletion.md)); imports stay on no undo stack.
+
 ## Edge cases
 
 FRAME-050 — A document saved without a frame, from before this rule, gets one the first time an owner or editor enters its canvas: drawn around its members as at compile (FRAME-011) and saved as that document's frame group. Two people doing so at once draw the same frame, and the later save wins ([ACCT-014](account-and-data.md)). A question found in two documents, saved before FRAME-001, keeps both sections until an act puts it into a document; that act takes it out of both.
@@ -87,6 +99,8 @@ FRAME-053 — The canvas's zoom to fit takes frames, tabs included, into the bou
 FRAME-054 — A frame smaller than 32 screen px on either axis, when selected, shows its outline only ([SEL-018](canvas-selection.md)); its tab never narrows below 48 screen px, so it can always be pressed.
 
 FRAME-055 — Dropping a question into the frame of the document it already belongs to changes nothing but its position and shows no toast; dropping it onto open ground outside its frame takes it out of the document (FRAME-036).
+
+FRAME-056 — Two devices archiving at the same moment can choose the same free slot; positions are their own field group and the later save wins, so two archived questions may overlap until one is moved. Two devices each making the archive at once leave two; FRAME-060 picks one, and the other keeps its sections as an ordinary document.
 
 ## Out of scope
 

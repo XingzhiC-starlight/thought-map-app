@@ -563,23 +563,6 @@ body {
     color var(--dur-fast) var(--ease);
 }
 
-.chip.ghost {
-  background: transparent;
-  color: var(--text-2);
-}
-
-.chip.ghost:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-
-.chip.ghost.disabled,
-.chip.ghost.disabled:hover {
-  opacity: 0.4;
-  background: transparent;
-  cursor: default;
-}
-
 .chip.outline,
 .chip.trigger {
   background: transparent;
@@ -672,6 +655,40 @@ body {
 
 .popover-action:hover {
   background: var(--hover);
+}
+
+.popover-menu {
+  left: auto;
+  right: 0;
+  padding: 4px;
+  min-width: 200px;
+}
+
+.popover-menu .menu-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.popover-menu .menu-row.disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.popover-menu .menu-row.disabled:hover {
+  background: none;
+}
+
+.menu-hint {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.popover-menu .menu-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 0;
 }
 
 .swatch-grid {

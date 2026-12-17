@@ -13,7 +13,7 @@ export type Layout = "doc" | "split" | "map";
 
 /** The drag in progress, as the map draws it. Nothing here is saved until release. */
 export type Gesture =
-  | { readonly kind: "move"; readonly ids: ReadonlySet<NodeId>; readonly dx: number; readonly dy: number; readonly guides: readonly Guide[]; readonly targets: ReadonlySet<DocId> }
+  | { readonly kind: "move"; readonly ids: ReadonlySet<NodeId>; readonly dx: number; readonly dy: number; readonly guides: readonly Guide[]; readonly targets: ReadonlySet<DocId>; readonly leaving: ReadonlySet<DocId> }
   | { readonly kind: "resize"; readonly id: NodeId | DocId; readonly box: Rect; readonly guides: readonly Guide[]; readonly cursor: string }
   | { readonly kind: "frameMove"; readonly doc: DocId; readonly nodes: ReadonlySet<NodeId>; readonly frames: ReadonlySet<DocId>; readonly dx: number; readonly dy: number; readonly target: DocId | null }
   | { readonly kind: "marquee"; readonly rect: Rect }

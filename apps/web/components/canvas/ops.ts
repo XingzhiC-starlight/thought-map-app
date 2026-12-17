@@ -337,6 +337,7 @@ const ownerDoc = (view: CanvasView, id: ItemId): DocId | null => {
 };
 
 export type Handle = "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
+export const RESIZE_CURSOR: { readonly [H in Handle]: string } = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", nw: "nwse-resize", se: "nwse-resize", ne: "nesw-resize", sw: "nesw-resize" };
 /** FRAME-022. */
 export const FRAME_MIN = { w: 120, h: 80 } as const;
 
@@ -359,17 +360,17 @@ export function resizedFrame(frame: Rect, handle: Handle, dx: number, dy: number
 export function resizeHits(box: Rect, z: number): { handle: Handle; kind: "corner" | "strip"; rect: Rect; cursor: string }[] {
   const px = (n: number) => n / z;
   const { x, y, w, h } = box;
-  const strip = (handle: Handle, rx: number, ry: number, rw: number, rh: number, cursor: string) => ({ handle, kind: "strip" as const, rect: { x: rx, y: ry, w: Math.max(0, rw), h: Math.max(0, rh) }, cursor });
-  const corner = (handle: Handle, cx: number, cy: number, cursor: string) => ({ handle, kind: "corner" as const, rect: { x: cx - px(7), y: cy - px(7), w: px(14), h: px(14) }, cursor });
+  const strip = (handle: Handle, rx: number, ry: number, rw: number, rh: number) => ({ handle, kind: "strip" as const, rect: { x: rx, y: ry, w: Math.max(0, rw), h: Math.max(0, rh) }, cursor: RESIZE_CURSOR[handle] });
+  const corner = (handle: Handle, cx: number, cy: number) => ({ handle, kind: "corner" as const, rect: { x: cx - px(7), y: cy - px(7), w: px(14), h: px(14) }, cursor: RESIZE_CURSOR[handle] });
   return [
-    strip("n", x + px(7), y - px(6), w - px(14), px(10), "ns-resize"),
-    strip("s", x + px(7), y + h - px(4), w - px(14), px(10), "ns-resize"),
-    strip("w", x - px(6), y + px(7), px(10), h - px(14), "ew-resize"),
-    strip("e", x + w - px(4), y + px(7), px(10), h - px(14), "ew-resize"),
-    corner("nw", x, y, "nwse-resize"),
-    corner("ne", x + w, y, "nesw-resize"),
-    corner("sw", x, y + h, "nesw-resize"),
-    corner("se", x + w, y + h, "nwse-resize"),
+    strip("n", x + px(7), y - px(6), w - px(14), px(10)),
+    strip("s", x + px(7), y + h - px(4), w - px(14), px(10)),
+    strip("w", x - px(6), y + px(7), px(10), h - px(14)),
+    strip("e", x + w - px(4), y + px(7), px(10), h - px(14)),
+    corner("nw", x, y),
+    corner("ne", x + w, y),
+    corner("sw", x, y + h),
+    corner("se", x + w, y + h),
   ];
 }
 

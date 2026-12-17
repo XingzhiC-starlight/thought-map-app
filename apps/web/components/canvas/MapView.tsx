@@ -19,11 +19,12 @@ import {
   previewPath,
   topmostAt,
   unbentMid,
+  unionBox,
   type Point,
 } from "./geometry";
 import { paint } from "@/lib/paint";
 import { NodeView } from "./NodeView";
-import { framesInOrder, members, written } from "./ops";
+import { RESIZE_CURSOR, floorSize, framesInOrder, members, planMove, resizeHits, resizedFrame, written, type Handle } from "./ops";
 import { useShell, type Gesture, type ShellState } from "./shell";
 import { candidatesIn, sizeGuides, snapMove, snapSize, type Guide } from "./snapping";
 import { Toolbar } from "./Toolbar";
@@ -185,8 +186,11 @@ export function MapView() {
     e.preventDefault();
     switch (kind) {
       case "corner":
-      case "strip":
-        return startResize(e, hit!.dataset.id as NodeId | DocId, hit!.dataset.handle!, hit!.dataset.frame === "1");
+      case "strip": {
+        const frame = hit!.dataset.frame === "1";
+        if (frame) ctl.selectFrame(hit!.dataset.id as DocId); // NEW-79: no need to select the frame first
+        return startResize(e, hit!.dataset.id as NodeId | DocId, hit!.dataset.handle as Handle, frame);
+      }
       case "dot":
         return startArrow(e, hit!.dataset.id as NodeId, hit!.dataset.anchor as Anchor);
       case "endpoint":
@@ -268,6 +272,7 @@ export function MapView() {
     let chip = false;
     const single = ids.length === 1 && v.nodes.get(ids[0])?.type === "question";
     const others = [...v.nodes.values()].filter((n) => !idSet.has(n.id)).map(boxOf);
+    const shifted = (dx: number, dy: number) => new Map([...before].map(([id, b]) => [id, { ...b, x: Math.round(b.x + dx), y: Math.round(b.y + dy) }]));
     track(
       (m) => {
         if (chip) return ctl.chipMove(m.clientX, m.clientY);
@@ -297,29 +302,21 @@ export function MapView() {
           guides = snap.guides;
         }
         last = { dx, dy };
-        const after = new Map([...before].map(([id, b]) => [id, { ...b, x: b.x + dx, y: b.y + dy }]));
-        const targets = new Set<DocId>();
-        const frames = framesInOrder(ctl.view());
-        for (const [id, b] of after) {
-          if (ctl.view().nodes.get(id)?.type !== "question") continue;
-          let t: DocId | null = null;
-          for (const f of frames) if (contains(f.frame, center(b)) && !contains(f.frame, center(before.get(id)!))) t = f.id;
-          if (t && ctl.view().sectionOf(id)?.owner && (ctl.view().sectionOf(id)!.owner as { doc?: DocId }).doc !== t) targets.add(t);
-          else if (t && !ctl.view().sectionOf(id)) targets.add(t);
-        }
-        ctl.shell.set({ gesture: { kind: "move", ids: idSet, dx, dy, guides, targets } });
+        // COMP-055, NEW-79: the outlines show what the release will do.
+        const plan = planMove(ctl.view(), before, shifted(dx, dy));
+        const targets = new Set(plan.joins.map((j) => j.doc));
+        const leaving = new Set(plan.leaves.map((l) => l.doc));
+        ctl.shell.set({ gesture: { kind: "move", ids: idSet, dx, dy, guides, targets, leaving } });
       },
       (u) => {
         if (chip) return ctl.chipRelease(u.clientX, u.clientY);
         if (!grip) return;
-        const r = (n: number) => Math.round(n);
-        const after = new Map([...before].map(([id, b]) => [id, { ...b, x: r(b.x + last.dx), y: r(b.y + last.dy) }]));
-        ctl.finishMove(grip, before, after, () => ctl.shell.set({ gesture: null }));
+        ctl.finishMove(grip, before, shifted(last.dx, last.dy), () => ctl.shell.set({ gesture: null }));
       },
     );
   }
 
-  function startResize(e: ReactPointerEvent, id: NodeId | DocId, handle: string, frame: boolean) {
+  function startResize(e: ReactPointerEvent, id: NodeId | DocId, handle: Handle, frame: boolean) {
     const v = ctl.view();
     const box0 = frame ? v.docs.get(id as DocId)?.frame : (() => {
       const n = v.nodes.get(id as NodeId);
@@ -328,12 +325,9 @@ export function MapView() {
     if (!box0) return;
     const start = toCanvasPoint(e);
     const grip = ctl.grip(frame ? [id] : [id]);
-    const cursor = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", nw: "nwse-resize", se: "nwse-resize", ne: "nesw-resize", sw: "nesw-resize" }[handle] ?? "default";
+    const cursor = RESIZE_CURSOR[handle];
     const others = frame ? [] : [...v.nodes.values()].filter((n) => n.id !== id).map(boxOf);
-    // FRAME-022: a frame keeps its members 24 inside and stays 120×80.
-    const inner = frame ? membersBox(v, id as DocId) : null;
-    const minW = frame ? 120 : 60;
-    const minH = frame ? 80 : 36;
+    const inner = frame ? unionBox(members(v, id as DocId).map((m) => boxOf(v.nodes.get(m)!))) : null;
     let box = box0;
     let moved = false;
     track(
@@ -343,33 +337,29 @@ export function MapView() {
         const z = ctl.shell.get().zoom;
         const dx = p.x - start.x;
         const dy = p.y - start.y;
-        let { x, y, w, h } = box0;
-        const right = box0.x + box0.w;
-        const bottom = box0.y + box0.h;
-        const snapping = !frame && !(m.metaKey || m.ctrlKey);
-        const tol = 8 / z;
-        const cands = snapping ? candidatesIn(others, viewportRect(), tol) : [];
         let guides: Guide[] = [];
-        if (handle.includes("e")) w = box0.w + dx;
-        if (handle.includes("w")) w = box0.w - dx;
-        if (handle.includes("s")) h = box0.h + dy;
-        if (handle.includes("n")) h = box0.h - dy;
-        const changesW = handle.includes("e") || handle.includes("w");
-        const changesH = handle.includes("n") || handle.includes("s");
-        if (snapping && changesW) w = snapSize(w, cands, "x", tol).value;
-        if (snapping && changesH) h = snapSize(h, cands, "y", tol).value;
-        w = Math.max(minW, w);
-        h = Math.max(minH, h);
-        if (inner) {
-          if (handle.includes("e")) w = Math.max(w, inner.x + inner.w + 24 - box0.x);
-          if (handle.includes("w")) w = Math.max(w, right - (inner.x - 24));
-          if (handle.includes("s")) h = Math.max(h, inner.y + inner.h + 24 - box0.y);
-          if (handle.includes("n")) h = Math.max(h, bottom - (inner.y - 24));
+        if (frame) box = resizedFrame(box0, handle, dx, dy, inner);
+        else {
+          let { x, y, w, h } = box0;
+          const right = box0.x + box0.w;
+          const bottom = box0.y + box0.h;
+          const snapping = !(m.metaKey || m.ctrlKey);
+          const tol = 8 / z;
+          const cands = snapping ? candidatesIn(others, viewportRect(), tol) : [];
+          if (handle.includes("e")) w = box0.w + dx;
+          if (handle.includes("w")) w = box0.w - dx;
+          if (handle.includes("s")) h = box0.h + dy;
+          if (handle.includes("n")) h = box0.h - dy;
+          const changesW = handle.includes("e") || handle.includes("w");
+          const changesH = handle.includes("n") || handle.includes("s");
+          if (snapping && changesW) w = snapSize(w, cands, "x", tol).value;
+          if (snapping && changesH) h = snapSize(h, cands, "y", tol).value;
+          ({ w, h } = floorSize(w, h));
+          if (handle.includes("w")) x = right - w;
+          if (handle.includes("n")) y = bottom - h;
+          box = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+          if (snapping) guides = [...(changesW ? sizeGuides(box, cands, "x", z) : []), ...(changesH ? sizeGuides(box, cands, "y", z) : [])];
         }
-        if (handle.includes("w")) x = right - w;
-        if (handle.includes("n")) y = bottom - h;
-        box = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
-        if (snapping) guides = [...(changesW ? sizeGuides(box, cands, "x", z) : []), ...(changesH ? sizeGuides(box, cands, "y", z) : [])];
         ctl.shell.set({ gesture: { kind: "resize", id, box, guides, cursor } });
       },
       () => {
@@ -583,14 +573,6 @@ export function MapView() {
   );
 }
 
-function membersBox(v: CanvasView, doc: DocId): Rect | null {
-  const ms = members(v, doc).map((id) => boxOf(v.nodes.get(id)!));
-  if (ms.length === 0) return null;
-  const x0 = Math.min(...ms.map((b) => b.x));
-  const y0 = Math.min(...ms.map((b) => b.y));
-  return { x: x0, y: y0, w: Math.max(...ms.map((b) => b.x + b.w)) - x0, h: Math.max(...ms.map((b) => b.y + b.h)) - y0 };
-}
-
 // ---- frames (FRAME-012, COMP-054) ----
 
 function Frames({ view, s, editable }: { view: CanvasView; s: ShellState; editable: boolean }) {
@@ -603,11 +585,15 @@ function Frames({ view, s, editable }: { view: CanvasView; s: ShellState; editab
         const f = displayFrame(view, d.id, g)!;
         const selected = s.frame === d.id;
         const drop = (g?.kind === "move" && g.targets.has(d.id)) || (g?.kind === "frameMove" && g.target === d.id);
+        const leaving = !drop && g?.kind === "move" && g.leaving.has(d.id);
+        // NEW-79, SEL-018: edges take a press without selecting first; nodes and arrows drawn later win it.
+        const hits = editable && s.tool === "select" && g === null && f.w * z >= 32 && f.h * z >= 32;
+        const fromInside = { x: -1 / z, y: -1 / z, w: f.w, h: f.h }; // the frame's box, placed from inside its 1/z border
         const name = d.name.trim() === "" ? null : d.name;
         return (
           <div
             key={d.id}
-            className="frame"
+            className={leaving ? "frame frame-leaving" : "frame"}
             style={{
               left: f.x,
               top: f.y,
@@ -617,16 +603,27 @@ function Frames({ view, s, editable }: { view: CanvasView; s: ShellState; editab
               borderRadius: 8 / z,
               boxShadow: drop || selected ? `0 0 0 ${2 / z}px var(--accent)` : "none",
               background: drop ? "var(--accent-soft)" : undefined,
+              outlineWidth: leaving ? 2 / z : undefined,
             }}
           >
+            {hits &&
+              resizeHits(fromInside, z).map((h) => (
+                <div
+                  key={h.handle}
+                  className="frame-hit"
+                  data-kind={h.kind}
+                  data-id={d.id}
+                  data-handle={h.handle}
+                  data-frame="1"
+                  style={{ left: h.rect.x, top: h.rect.y, width: h.rect.w, height: h.rect.h, cursor: h.cursor }}
+                />
+              ))}
             <div
               className="frame-tab"
               data-kind={editable ? "tab" : undefined}
               data-id={d.id}
-              title={d.name || "Untitled"}
               style={{
                 transform: `scale(${1 / z})`,
-                maxWidth: Math.max(48, f.w * z),
                 color: selected ? "var(--accent-text)" : undefined,
                 cursor: !editable ? "grab" : s.tool !== "select" ? "crosshair" : "move",
               }}
@@ -667,21 +664,24 @@ export function RenameInput({ initial, commit, className }: { initial: string; c
     done.current = true;
     commit(name === null ? null : name.trim() === "" ? "Untitled" : name.trim());
   };
+  // NEW-79: a hidden copy of the text sizes the input, so it fits any script, wide glyphs included.
   return (
-    <input
-      ref={ref}
-      className={className}
-      value={value}
-      size={Math.max(1, value.length)}
-      onChange={(e) => setValue(e.target.value)}
-      onPointerDown={(e) => e.stopPropagation()}
-      onKeyDown={(e) => {
-        e.stopPropagation();
-        if (e.key === "Enter") finish(value);
-        if (e.key === "Escape") finish(null);
-      }}
-      onBlur={() => finish(value)}
-    />
+    <span className="frame-tab-edit" data-value={value}>
+      <input
+        ref={ref}
+        className={className}
+        value={value}
+        size={1}
+        onChange={(e) => setValue(e.target.value)}
+        onPointerDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === "Enter") finish(value);
+          if (e.key === "Escape") finish(null);
+        }}
+        onBlur={() => finish(value)}
+      />
+    </span>
   );
 }
 
@@ -765,40 +765,18 @@ function Marks({ view, s }: { view: CanvasView; s: ShellState }) {
   const subject = single ? displayBox(view, single, g) : frameSel ? displayFrame(view, frameSel, g) : null;
   const showMarks = subject && (!dragging || g?.kind === "resize") && subject.w * z >= 32 && subject.h * z >= 32;
   if (subject && showMarks) {
-    const { x, y, w, h } = subject;
-    const id = single ?? frameSel!;
-    const frame = single ? "0" : "1";
-    const corners: [string, number, number][] = [
-      ["nw", x, y],
-      ["ne", x + w, y],
-      ["sw", x, y + h],
-      ["se", x + w, y + h],
-    ];
-    const strip = (handle: string, left: number, top: number, width: number, height: number, cursor: string) => (
-      <div key={`s${handle}`} className="mark-strip" data-kind="strip" data-id={id} data-handle={handle} data-frame={frame} style={{ left, top, width: Math.max(0, width), height: Math.max(0, height), cursor }} />
-    );
-    if (g?.kind !== "resize") {
-      out.push(
-        strip("n", x + px(7), y - px(6), w - px(14), px(10), "ns-resize"),
-        strip("s", x + px(7), y + h - px(4), w - px(14), px(10), "ns-resize"),
-        strip("w", x - px(6), y + px(7), px(10), h - px(14), "ew-resize"),
-        strip("e", x + w - px(4), y + px(7), px(10), h - px(14), "ew-resize"),
-      );
+    const hits = resizeHits(subject, z);
+    for (const { handle, kind, rect } of hits) {
+      if (kind !== "corner") continue;
+      const c = center(rect);
+      out.push(<div key={`c${handle}`} className="mark-corner" style={{ left: c.x - px(5), top: c.y - px(5), width: px(10), height: px(10), borderWidth: px(1.5) }} />);
     }
-    for (const [handle, cx, cy] of corners) {
-      out.push(
-        <div key={`c${handle}`} className="mark-corner" style={{ left: cx - px(5), top: cy - px(5), width: px(10), height: px(10), borderWidth: px(1.5) }} />,
-        <div
-          key={`h${handle}`}
-          className="mark-hit"
-          data-kind="corner"
-          data-id={id}
-          data-handle={handle}
-          data-frame={frame}
-          style={{ left: cx - px(7), top: cy - px(7), width: px(14), height: px(14), cursor: handle === "nw" || handle === "se" ? "nwse-resize" : "nesw-resize" }}
-        />,
-      );
-    }
+    // A frame's press areas live in the frames layer (NEW-79).
+    if (single)
+      for (const { handle, kind, rect, cursor } of hits) {
+        if (kind === "strip" && g?.kind === "resize") continue;
+        out.push(<div key={`h${handle}`} className={kind === "corner" ? "mark-hit" : "mark-strip"} data-kind={kind} data-id={single} data-handle={handle} style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, cursor }} />);
+      }
     if (single && g?.kind !== "resize") {
       for (const a of ANCHORS) {
         const p = anchorPoint(subject, a);

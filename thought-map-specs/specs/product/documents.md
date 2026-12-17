@@ -52,7 +52,7 @@ DOC-011 — Section order is spatial reading order: sort the questions by `round
 
 DOC-012 — The document gets one section marker per question in that order and no other blocks. Each section surfaces the question's existing canonical answer immediately — answered questions, those taken from other documents included, arrive with their answers; unanswered questions render as a bare header.
 
-DOC-013 — The name is the first ordered question's trimmed text, truncated to its first 52 characters (trimmed) plus `…` when longer; an empty first question yields `Untitled document`. Any document can be renamed at any time.
+DOC-013 — The name is the first ordered question's whole text, trimmed, with each run of spaces and line breaks made one space, so the frame's tab can show it all ([FRAME-012](document-frames.md), NEW-79); an empty first question yields `Untitled document`. Any document can be renamed at any time.
 
 DOC-014 — The document's `createdAt` is the compile time; its frame wraps its member nodes with 24 canvas units of padding ([FRAME-011](document-frames.md)); it takes the library's first slot (a position key before the first document's), opens in split layout with the map fitted to its frame (DOC-030), and toasts `Compiled N questions` (`Compiled 1 question`), or, when M of them came from other documents, `Compiled N questions — M taken from other documents` (`1 taken from another document`), with `, 1 emptied document deleted` / `, E emptied documents deleted` appended when documents were deleted. Compile is on no undo stack.
 

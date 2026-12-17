@@ -93,6 +93,14 @@ export function compiledToast(n: number, taken: number, emptied: number): string
   if (emptied > 0) t += `, ${emptied} emptied ${plural(emptied, "document", "documents")} deleted`;
   return t;
 }
+/** NEW-81. */
+export const archiveLabel = (n: number) => (n === 1 ? "Archive" : `Archive ${n}`);
+/** NEW-81, in compiledToast's form. */
+export function archivedToast(n: number, taken: number, emptied: number): string {
+  const head = `Archived ${n} ${plural(n, "question", "questions")}`;
+  if (taken === 0) return head + emptiedSuffix(emptied);
+  return `${head} — ${taken} taken from ${taken === 1 ? "another document" : "other documents"}${emptied > 0 ? `, ${emptied} emptied ${plural(emptied, "document", "documents")} deleted` : ""}`;
+}
 /** DEL-050. */
 export function deleteDocDialog(name: string) {
   return {

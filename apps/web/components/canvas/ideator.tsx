@@ -42,14 +42,7 @@ function importTarget(ctl: Controller): ImportTarget {
     view: () => ctl.view(),
     act: (changes) => ctl.imported(changes),
     question: (text, z) => sizedQuestion(ctl, text, z),
-    // The visible map, inset past the dock (left) and the top and bottom chrome, in canvas units.
-    area: () => {
-      const s = ctl.shell.get();
-      const [left, top, right, bottom] = [80, 72, 24, 72];
-      const w = Math.max(0, s.viewport.w - left - right);
-      const h = Math.max(0, s.viewport.h - top - bottom);
-      return { x: (left - s.pan.x) / s.zoom, y: (top - s.pan.y) / s.zoom, w: w / s.zoom, h: h / s.zoom };
-    },
+    area: () => ctl.visibleArea(),
   };
 }
 

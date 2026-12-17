@@ -230,7 +230,7 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
       ...(shapes.length > 0 ? [{ label: convertLabel(shapes.length, "shape", "question"), run: () => ctl.toQuestions(shapes.map((n) => n.id)) }] : []),
       ...(questions.length > 0 ? [{ label: convertLabel(questions.length, "question", "shape"), run: () => ctl.requestToShapes(questions.map((n) => n.id)) }] : []),
     ],
-    [{ label: "Add slide", run: () => ctl.addSlide() }],
+    [...(filing > 0 ? [{ label: archiveLabel(filing), run: () => ctl.archive(nodes.map((n) => n.id)) }] : []), { label: "Add slide", run: () => ctl.addSlide() }],
   ].filter((g) => g.length > 0);
   return (
     <>
@@ -329,11 +329,6 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
             <NoteCard view={view} question={questions[0]} />
           </Popover>
         </span>
-      )}
-      {filing > 0 && (
-        <button className="chip outline" title="Archive" onClick={() => ctl.archive(nodes.map((n) => n.id))}>
-          {archiveLabel(filing)}
-        </button>
       )}
       {questions.length > 0 && (
         <button className="chip primary" title="Compile" onClick={() => ctl.compile()}>

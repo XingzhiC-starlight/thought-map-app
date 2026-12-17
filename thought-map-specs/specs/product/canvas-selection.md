@@ -6,7 +6,7 @@ How nodes and arrows are selected, moved and resized (frames: [document-frames.m
 
 ## Worked example
 
-Mei drags a marquee across three yellow questions. Each gets a thin dark outline and a white toolbar floats 48px above the group: Fill, Text, Bold, Align, `Archive 3`, a dark `Compile 3 questions` chip and `⋮`, whose menu holds Copy style (dimmed, since three are selected), Paste style and `Convert 3 to shapes`. She clicks Fill: the popover titled `QUESTION FILL — THE FOUR PALETTE COLORS` shows four swatches; she picks Sage and all three turn sage, and the card on the dock's Ideator button turns sage too. She clicks one question alone: corner handles, invisible edge strips and four teal connection dots appear. She drags its right edge strip; the width snaps to a neighbor's width and a thin amber tick run appears above both; on release the Question tool remembers the new size.
+Mei drags a marquee across three yellow questions. Each gets a thin dark outline and a white toolbar floats 48px above the group: Fill, Text, Bold, Align, a dark `Compile 3 questions` chip and `⋮`, whose menu holds Copy style (dimmed, since three are selected), Paste style, `Convert 3 to shapes` and `Archive 3`. She clicks Fill: the popover titled `QUESTION FILL — THE FOUR PALETTE COLORS` shows four swatches; she picks Sage and all three turn sage, and the card on the dock's Ideator button turns sage too. She clicks one question alone: corner handles, invisible edge strips and four teal connection dots appear. She drags its right edge strip; the width snaps to a neighbor's width and a thin amber tick run appears above both; on release the Question tool remembers the new size.
 
 ## Behaviors
 
@@ -61,7 +61,7 @@ SEL-020 — Placement: the bar's bottom sits 48 screen px above the top of the s
 
 SEL-021 — The bar's popovers open below the bar (6px gap) and flip above it when `barTop + 38 + 230 > viewportHeight`. One popover is open at a time; clicking its trigger again closes it; clicking another trigger replaces it; outside mousedown and Esc close it.
 
-SEL-022 — Node bar contents, in order: Fill · Border (pure-shape selections only) · Text · Bold · Align · Shape (pure-shape only) · divider · whenever at least one selected question is not already in the archive, `Archive` for one such question or `Archive N` for several, an outline chip ([FRAME-063](document-frames.md), NEW-81) · whenever at least one question is selected, `Compile N questions` (`Compile 1 question`), a dark primary chip · with a document open, the document chip — `Add to document`, `Add N to document` (outline chips) or the `Section 0N ▾` trigger ([SPLIT-015](split-view.md)) · a divider when the selection holds a question · the `⋮` trigger of the More menu (SEL-047, NEW-84). There is no type label.
+SEL-022 — Node bar contents, in order: Fill · Border (pure-shape selections only) · Text · Bold · Align · Shape (pure-shape only) · divider · whenever at least one question is selected, `Compile N questions` (`Compile 1 question`), a dark primary chip · with a document open, the document chip — `Add to document`, `Add N to document` (outline chips) or the `Section 0N ▾` trigger ([SPLIT-015](split-view.md)) · a divider when the selection holds a question · the `⋮` trigger of the More menu (SEL-047, NEW-84). There is no type label.
 
 SEL-023 — The first selected node is the reference node: its fill shows in the Fill swatch (white when `none`), its border in the Border preview (a dashed grey outline when none), its text color colors the `A` glyph (grey when the text color is white), its bold state lights the `B`, its alignment picks the Align glyph, its kind the Shape glyph.
 
@@ -91,7 +91,7 @@ SEL-045 — Bring to front and Send to back — two rows of the node bar's More 
 
 ### Convert and compile
 
-SEL-047 — The More menu (NEW-84). The node bar's `⋮` trigger opens it as a toolbar popover (SEL-021) whose right edge lines up with the trigger's. It holds the node bar's rarely used acts as rows, in four groups split by hairlines: `Bring to front` and `Send to back`, each with its key at the right (`⇧⌘]`, `⇧⌘[`, SEL-045); `Copy style` and `Paste style` (SEL-032); the Convert rows (SEL-033); `Add slide` ([PRES-010](presentation.md)). Clicking a row closes the menu, then acts. A disabled row renders at 0.4 opacity, does nothing and leaves the menu open.
+SEL-047 — The More menu (NEW-84). The node bar's `⋮` trigger opens it as a toolbar popover (SEL-021) whose right edge lines up with the trigger's. It holds the node bar's rarely used acts as rows, in four groups split by hairlines: `Bring to front` and `Send to back`, each with its key at the right (`⇧⌘]`, `⇧⌘[`, SEL-045); `Copy style` and `Paste style` (SEL-032); the Convert rows (SEL-033); then, whenever at least one selected question is not already in the archive, `Archive` for one such question or `Archive N` for several ([FRAME-063](document-frames.md), NEW-81), and `Add slide` ([PRES-010](presentation.md)). Clicking a row closes the menu, then acts. A disabled row renders at 0.4 opacity, does nothing and leaves the menu open.
 
 SEL-033 — The Convert rows of the More menu (SEL-047) depend on the selection: pure questions → `Convert to shape` (`Convert N to shapes` for several), which requests question-to-shape conversion ([DEL-030](deletion.md)); pure shapes → `Convert to question` (`Convert N to questions`), which converts at once (SEL-034); a mix → two rows, `Convert N shapes to questions` and `Convert N questions to shapes` (singular when N is 1), each acting on its matching subset.
 
@@ -105,11 +105,11 @@ SEL-036 — `Delete` or `⌫` with a node selection: if the selection holds any 
 
 ### Tooltips
 
-SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold`; Align `Align: <left|center|right>`; Shape `Shape`; Archive `Archive`; Compile `Compile`; `Add to document` and `Add N to document` `Add to document`; `Section 0N ▾` `In the open document`; `⋮` `More`. Opacity slider `Fill opacity`. Of the More menu's rows only Copy style has one, while disabled: `Copy style — select one node`.
+SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold`; Align `Align: <left|center|right>`; Shape `Shape`; Compile `Compile`; `Add to document` and `Add N to document` `Add to document`; `Section 0N ▾` `In the open document`; `⋮` `More`. Opacity slider `Fill opacity`. Of the More menu's rows only Copy style has one, while disabled: `Copy style — select one node`.
 
 ## Edge cases
 
-SEL-038 — A selection containing both questions and shapes shows Fill (palette mode), Text, Bold, Align, the Archive chip, the Compile chip, the document chip with a document open, and `⋮`, whose menu holds both Convert rows; Border and Shape are absent.
+SEL-038 — A selection containing both questions and shapes shows Fill (palette mode), Text, Bold, Align, the Compile chip, the document chip with a document open, and `⋮`, whose menu holds both Convert rows and Archive; Border and Shape are absent.
 
 SEL-039 — When the selected node is deleted or converted, the bar re-derives from the resulting selection (conversion keeps the selection; deletion clears it).
 

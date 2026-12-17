@@ -76,7 +76,7 @@ COMP-043 — Bar container: absolute at the computed position ([SEL-020](../prod
 
 COMP-044 — Icon buttons: 26×26, radius 4, white, `1px solid #EEE6D7`; while their popover is open: `1px solid #3F3020` on `--primary-50`; active (Bold on): background `#5E452C`, border `#5E452C`, glyph light. Glyph SVGs are 16×16 at viewBox `0 0 18 18`, stroke `#5E452C` (light when active) width 1.6, no fill. The Fill swatch is 15×15 bordered `1px solid rgba(63,48,32,0.25)`; the Border preview is 15×11 transparent with the node's border (`2px dashed rgba(63,48,32,0.25)` when none); the Text button is the heading-face letter `A` at 800 13px in the text color; Bold is `B` at 900 13px. The end buttons of the arrow bar are height 26 with padding 0 5px, holding the 16px glyph plus a label `A ▾` / `B ▾` in the label face 7.5px, letter-spacing 0.04em, `#9A7B4F`, margin-left 2; the Type button likewise holds its glyph plus `▾` at 8px.
 
-COMP-045 — Text chips: radius 4, `box-sizing: border-box`, label in the heading face 11px `white-space: nowrap`. Variants: outline (`Archive`, `Add to document`) — white, `1px solid #9A7B4F`, label 700 `#5E452C`; primary (Compile) — padding 7px 12px, background and border `#5E452C`, label 800 `#FBF8F2`; danger (Delete) — white, `1px solid #EEE6D7`, label 700 `#F4845F`. The `Section 0N ▾` trigger: padding 6px 10px, white, `1px solid #9A7B4F` (open: `#3F3020` on `--primary-50`), label 700 11px `#5E452C`.
+COMP-045 — Text chips: radius 4, `box-sizing: border-box`, label in the heading face 11px `white-space: nowrap`. Variants: outline (`Add to document`) — white, `1px solid #9A7B4F`, label 700 `#5E452C`; primary (Compile) — padding 7px 12px, background and border `#5E452C`, label 800 `#FBF8F2`; danger (Delete) — white, `1px solid #EEE6D7`, label 700 `#F4845F`. The `Section 0N ▾` trigger: padding 6px 10px, white, `1px solid #9A7B4F` (open: `#3F3020` on `--primary-50`), label 700 11px `#5E452C`.
 
 COMP-046 — Toolbar popover: absolute, left 0 of the bar, `top 100%` with margin-top 6 (flipped: `bottom 100%`, margin-bottom 6), white, `1px solid #9A7B4F`, radius 0, hover shadow, padding 10px, width max-content, z 32. Title: label face 8px, letter-spacing 0.12em, muted, margin-bottom 7.
 
@@ -138,7 +138,7 @@ COMP-082 — Document glyphs, viewBox `0 0 18 18` at 16×16, stroked `#5E452C` (
 
 ## Edge cases
 
-COMP-080 — When a bar has only the arrow controls, its estimated width for clamping is 330px (single arrow) or 290px (several); a node bar's estimate sums its items (30px per icon button, `⋮` included, `6.6 × label length + 26` for Archive, for Compile and for the document chip — `Add to document`, `Add N to document` or `Section 0N ▾` —, 5 per divider); the frame bar's estimate is `6.6 × label length + 26` for its one chip, `Open document`.
+COMP-080 — When a bar has only the arrow controls, its estimated width for clamping is 330px (single arrow) or 290px (several); a node bar's estimate sums its items (30px per icon button, `⋮` included, `6.6 × label length + 26` for Compile and for the document chip — `Add to document`, `Add N to document` or `Section 0N ▾` —, 5 per divider); the frame bar's estimate is `6.6 × label length + 26` for its one chip, `Open document`.
 
 COMP-081 — A node narrower than 14 screen px has zero-length edge strips; its corner handles still render.
 

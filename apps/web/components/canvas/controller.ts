@@ -35,6 +35,7 @@ import {
   mergeDialog,
   mergedToast,
   moveEmptiesDialog,
+  moveToasts,
   pastedToast,
   removedToast,
 } from "./copy";
@@ -42,18 +43,18 @@ import {
   EDGE_DEFAULTS,
   deleteDocs,
   docOf,
-  dropTargets,
   edgesTouching,
   endQuestions,
   foldStyle,
   frameAround,
-  frameGrowth,
   grownFrame,
   insertShape,
   joinDoc,
+  leaveDoc,
   members,
   ownText,
   pastedStyle,
+  planMove,
   questionFields,
   restack,
   sectionCount,
@@ -61,11 +62,11 @@ import {
   sideAnchors,
   stakeNote,
   stakes,
+  stakesOfEmptied,
   styleChanges,
   textFields,
   truncate52,
   written,
-  type Stake,
 } from "./ops";
 import type { Presence } from "./presence";
 import type { DialogSpec, Layout, Shell, ShellPatch, ShellState, Tool } from "./shell";
@@ -391,57 +392,42 @@ export class Controller {
   grip(ids: readonly ItemId[]): Grip {
     return this.session.grip(ids, { onLost: this.onLost });
   }
-  /** Release of a node move: the boxes, drops into frames, frame growth; one canvas step. */
+  /** Release of a node move (FRAME-030, NEW-79): the boxes, the joins and leaves; one canvas step. */
   finishMove(grip: Grip, before: ReadonlyMap<NodeId, Rect>, after: ReadonlyMap<NodeId, Rect>, done: () => void): void {
-    const view = this.view();
-    const changes: Change[] = [];
-    for (const [id, box] of after) {
-      const b = before.get(id)!;
-      if (b.x !== box.x || b.y !== box.y) changes.push(set(id, "box", box));
-    }
-    const targets = dropTargets(view, before, after);
-    const joined: { doc: DocId; added: NodeId[]; moved: number }[] = [];
-    let emptied: DocId[] = [];
-    const touched = new Set<DocId>();
-    for (const [doc, ids] of targets) {
-      const j = joinDoc(view, doc, ids, "last", after);
-      changes.push(...j.changes);
-      emptied.push(...j.emptied);
-      touched.add(doc);
-      joined.push({ doc, added: j.added, moved: j.moved });
-    }
-    emptied = [...new Set(emptied)].filter((d) => !touched.has(d));
-    changes.push(...frameGrowth(view, after, touched));
-    const commit = () => {
-      grip.commit("canvas", [...changes, ...deleteDocs(this.view(), emptied)]);
-      this.shell.set({ pageUndoInMap: false });
-      for (const j of joined) {
-        this.toast(addedToast(this.view().docs.get(j.doc)?.name ?? "", j.moved > 0, emptied.length));
-        if (this.shell.get().doc === j.doc) this.revealNodes(j.doc, j.added);
+    // Planned again on confirm, so a section someone else added or removed meanwhile counts; a
+    // document the person did not agree to delete asks again.
+    const settle = (confirmed: ReadonlySet<DocId>): void => {
+      const plan = planMove(this.view(), before, after);
+      if (plan.changes.length === 0) {
+        grip.cancel();
+        return done();
       }
+      if (plan.emptied.some((s) => !confirmed.has(s.doc))) {
+        const d = moveEmptiesDialog(plan.emptied, plan.into);
+        return this.dialog({
+          title: d.title,
+          body: d.body,
+          rows: plan.emptied.map((s) => ({ name: s.name || "Untitled", note: stakeNote(s) })),
+          actions: [{ label: d.confirm, dark: true, run: () => settle(new Set(plan.emptied.map((s) => s.doc))) }],
+          onCancel: () => {
+            grip.cancel();
+            done();
+          },
+        });
+      }
+      grip.commit("canvas", plan.changes);
+      this.shell.set({ pageUndoInMap: false });
+      for (const t of moveToasts(plan)) this.toast(t);
+      for (const j of plan.joins) if (this.shell.get().doc === j.doc) this.revealNodes(j.doc, j.added);
       done();
     };
-    if (emptied.length === 0) return commit();
-    const target = this.view().docs.get(joined[0].doc)?.name ?? "";
-    const st = stakesOfEmptied(view, emptied);
-    const d = moveEmptiesDialog(st, target);
-    this.dialog({
-      title: d.title,
-      body: d.body,
-      rows: st.map((s) => ({ name: s.name || "Untitled", note: stakeNote(s) })),
-      actions: [{ label: d.confirm, dark: true, run: commit }],
-      onCancel: () => {
-        grip.cancel();
-        done();
-      },
-    });
+    settle(new Set());
   }
-  /** SEL-014, CANVAS-011, FRAME-014. */
+  /** SEL-014, CANVAS-011. NEW-79: no frame follows a resized member. */
   finishResize(grip: Grip, id: NodeId, box: Rect): void {
     const node = this.view().nodes.get(id);
     if (!node) return grip.cancel();
-    const changes: Change[] = [set(id, "box", box), ...frameGrowth(this.view(), new Map([[id, box]]))];
-    grip.commit("canvas", changes);
+    grip.commit("canvas", [set(id, "box", box)]);
     this.setPrefs(node.type === "question" ? { qSetup: { ...this.prefs().qSetup, w: box.w, h: box.h } } : { shapeSetup: { ...this.prefs().shapeSetup, w: box.w, h: box.h } });
   }
 
@@ -827,7 +813,7 @@ export class Controller {
       this.dialog({ title: d.title, body: d.body, actions: [{ label: d.confirm, dark: true, run: () => this.deleteDoc(doc) }] });
       return;
     }
-    this.act({ page: doc }, [remove(m.id)]);
+    this.act({ page: doc }, leaveDoc(view, [node]));
     this.toast(removedToast(name));
   }
   requestDeleteDoc(doc: DocId): void {
@@ -1092,17 +1078,6 @@ export class Controller {
       if (blocks.some((b) => f.has(b))) this.shell.set({ flashing: new Set([...f].filter((b) => !blocks.includes(b))) });
     }, 1500);
   }
-}
-
-function stakesOfEmptied(view: CanvasView, docs: readonly DocId[]): Stake[] {
-  return docs.map((doc) => ({
-    doc,
-    name: view.docs.get(doc)?.name ?? "",
-    sections: sectionCount(view, doc),
-    written: members(view, doc).some((q) => written(view, q)),
-    emptied: true,
-    ownText: ownText(view, doc),
-  }));
 }
 
 export const ControllerContext = createContext<Controller | null>(null);

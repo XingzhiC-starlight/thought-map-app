@@ -234,21 +234,8 @@ export function leaveDoc(view: CanvasView, nodes: readonly NodeId[]): Change[] {
   });
 }
 
-/** FRAME-014 after a move or resize: every frame grown around its members' new boxes. */
-export function frameGrowth(view: CanvasView, boxes: ReadonlyMap<NodeId, Rect>, skip?: ReadonlySet<DocId>): Change[] {
-  const out: Change[] = [];
-  for (const d of view.docs.values()) {
-    if (skip?.has(d.id)) continue;
-    const ms = members(view, d.id);
-    if (!ms.some((id) => boxes.has(id))) continue;
-    const frame = grownFrame(d.frame, ms.map((id) => boxes.get(id) ?? boxOf(view.nodes.get(id)!)));
-    if (!sameRect(frame, d.frame)) out.push(set(d.id, "frame", { frame }));
-  }
-  return out;
-}
-
 /** FRAME-030: for each moved question, the document of the topmost frame its center newly entered. */
-export function dropTargets(view: CanvasView, before: ReadonlyMap<NodeId, Rect>, after: ReadonlyMap<NodeId, Rect>): Map<DocId, NodeId[]> {
+function dropTargets(view: CanvasView, before: ReadonlyMap<NodeId, Rect>, after: ReadonlyMap<NodeId, Rect>): Map<DocId, NodeId[]> {
   const frames = framesInOrder(view);
   const out = new Map<DocId, NodeId[]>();
   for (const [id, box] of after) {

@@ -40,13 +40,13 @@ ARROW-011 — Clicking an arrow's hit path while the canvas is editable selects 
 
 ARROW-012 — Arrow bar contents in order: `A ▾` · `⇄` · `B ▾` · divider · `Type ▾` · Thickness · Color · divider · Insert shape (single-arrow selections only, followed by a divider) · `Delete` (`Delete N` for several).
 
-ARROW-013 — `A ▾` opens the popover `END A — THE END THE DRAG STARTED FROM` with one row labelled `END A` holding two buttons, `Arrowhead` and `No head — plain end`; `B ▾` opens `END B — THE END THE DRAG DROPPED ON` with row `END B` likewise. Each end toggles independently: with heads at both ends `direction` becomes `both`; at one end `single` with `headEnd` that end; at neither `none` (`headEnd` unchanged). One undo step per pick.
+ARROW-013 — `A ▾` opens the popover `END A — THE END THE DRAG STARTED FROM` with one row labelled `END A` holding two buttons, `Arrowhead` and `No head`; `B ▾` opens `END B — THE END THE DRAG DROPPED ON` with row `END B` likewise. Each end toggles independently: with heads at both ends `direction` becomes `both`; at one end `single` with `headEnd` that end; at neither `none` (`headEnd` unchanged). One undo step per pick.
 
 ARROW-014 — The end buttons' icons show the end's current state abstractly — A at the glyph's left, B at its right: an arrowhead glyph when that end has a head, a plain line otherwise. Tooltips: `End A — where the drag started: arrowhead` / `… : no head` / `… : mixed`, and `End B — where the drag dropped: …`, each with ` — applies to all N selected arrows` appended for multi-selections.
 
 ARROW-015 — `⇄` Reverse is enabled only when the selection contains at least one single-head arrow (tooltip `Reverse — flip the head to the opposite end`); otherwise it renders at 0.3 opacity and does nothing (tooltip `Reverse — only for single-head arrows`). One tap flips `headEnd` of every selected single-head arrow and never changes `a`, `b` or the anchors. One undo step.
 
-ARROW-016 — `Type ▾` (tooltip `Type — routing and dash`) shows an icon previewing the selection's routing when uniform (straight: a diagonal stroke; elbow: a step; curved: a squiggle) and opens the popover `TYPE — APPLIES LIVE` with two rows: `ROUTING` — `Straight`, `Rectangular — elbow`, `Curved (default)`; `DASH` — `Solid (default)`, `Dashed`, `Dotted`. Picks apply live, one undo step each; the popover stays open until an outside click or Esc.
+ARROW-016 — `Type ▾` (tooltip `Line type`) shows an icon previewing the selection's routing when uniform (straight: a diagonal stroke; elbow: a step; curved: a squiggle) and opens the popover `TYPE — APPLIES LIVE` with two rows: `ROUTING` — `Straight`, `Rectangular — elbow`, `Curved (default)`; `DASH` — `Solid (default)`, `Dashed`, `Dotted`. Picks apply live, one undo step each; the popover stays open until an outside click or Esc.
 
 ARROW-017 — Thickness (tooltip `Thickness`; its icon's stroke previews the current thickness, capped at 4.5) opens `THICKNESS` with the row `WEIGHT` offering `1 px`, `1.5 px`, `2 px`, `3 px`, `4.5 px`. Color (tooltip `Arrow color`; its swatch shows the current color) opens `ARROW COLOR` with `#9A7B4F #3F3020 #F4845F #7BC8B2 #8A8A8A`.
 
@@ -56,7 +56,7 @@ ARROW-019 — Each arrow edit (end, reverse, routing, dash, thickness, color, be
 
 ### Insert shape
 
-ARROW-020 — Insert shape (tooltip `Insert a shape — splits this arrow into A → shape → B`) opens `INSERT SHAPE — SPLITS THE ARROW`: the 12-glyph grid and the note `Drops at the midpoint as a real shape. Both halves keep this arrow’s style and direction.` Picking a kind: a new shape of that kind, sized `round(0.8 × factory default)`, centered on the arrow's midpoint, styled from the Shape tool's working setup and working shape color (the kind is the one picked, not the working kind), replaces the arrow with two arrows: A → shape (anchored at the shape's anchor nearest the original A point) and shape → B (nearest the original B point), each inheriting the original's routing, direction, head end and style, and each starting unbent (`bend: null`). The shape becomes the selection; one undo step; toast `Arrow split — two arrows through the new shape`. Deleting the shape later removes both arrows and never re-fuses them.
+ARROW-020 — Insert shape (tooltip `Insert shape`) opens `Insert shape`: the 12-glyph grid. Picking a kind: a new shape of that kind, sized `round(0.8 × factory default)`, centered on the arrow's midpoint, styled from the Shape tool's working setup and working shape color (the kind is the one picked, not the working kind), replaces the arrow with two arrows: A → shape (anchored at the shape's anchor nearest the original A point) and shape → B (nearest the original B point), each inheriting the original's routing, direction, head end and style, and each starting unbent (`bend: null`). The shape becomes the selection; one undo step; toast `Arrow split`. Deleting the shape later removes both arrows and never re-fuses them.
 
 ### Delete
 

@@ -20,7 +20,7 @@ CCOL-002 — Initials square: 24×24, background the person's ink, text `#FFFFFF
 
 CCOL-003 — `+N` square: the same footprint and ring, background white, `1px solid #9A7B4F`, ink `#5E452C`, label face 8.5px 700, cursor default.
 
-CCOL-004 — `Share` button: height 26, padding 0 12px, white, `1px solid #9A7B4F`, the rest shadow, radius 0, heading face 800 11.5px `#3A2A14`, cursor pointer, hover background `--primary-50`; tooltip `Share — people in this canvas`.
+CCOL-004 — `Share` button: height 26, padding 0 12px, white, `1px solid #9A7B4F`, the rest shadow, radius 0, heading face 800 11.5px `#3A2A14`, cursor pointer, hover background `--primary-50`; tooltip `Share`.
 
 ### Canvas marks (screen-fixed: divide px by zoom)
 

@@ -1,17 +1,15 @@
 /*
  * Thought Map design system — "Quiet Ink". The token sheet is thought-map-specs/specs/design/tokens.json;
  * this file is its CSS form. Three layers: neutral ink and paper for chrome, one Signal accent for every
- * system mark, and the paint table for what the user puts on the canvas. Light is the default; dark follows
- * the OS unless the html element carries data-theme.
+ * system mark, and the paint table for what the user puts on the canvas. There is one theme, light.
  */
 
-:root,
-[data-theme="light"] {
+:root {
   color-scheme: light;
 
-  --bg-app: #ffffff;
+  --bg-app: #f2f2f2;
   --bg-sidebar: #f7f7f5;
-  --canvas: #fafaf9;
+  --canvas: #f2f2f2;
   --canvas-dot: rgba(28, 28, 26, 0.13);
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -70,138 +68,6 @@
   --paint-text-sepia: #8a6a43;
   --paint-text-white: #ffffff;
   --paint-text-coral: #d0604a;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  --bg-app: #191918;
-  --bg-sidebar: #1f1f1e;
-  --canvas: #1c1c1b;
-  --canvas-dot: rgba(255, 255, 255, 0.085);
-  --surface: #1f1f1e;
-  --surface-raised: #282827;
-  --surface-sunken: #171716;
-  --hover: rgba(255, 255, 255, 0.055);
-  --active: rgba(255, 255, 255, 0.095);
-  --line: #2e2e2c;
-  --line-strong: #3c3c3a;
-
-  --text: #ededeb;
-  --text-2: #b8b6b1;
-  --text-3: #8a8884;
-  --text-4: #5d5c58;
-
-  --ink: #ededeb;
-  --ink-hover: #ffffff;
-  --on-ink: #191918;
-
-  --accent: #7b93f5;
-  --accent-hover: #93a7f8;
-  --accent-text: #a2b4ff;
-  --accent-soft: rgba(123, 147, 245, 0.16);
-  --accent-line: rgba(123, 147, 245, 0.6);
-
-  --danger: #f0766d;
-  --success: #4cc38a;
-  --text-selection: rgba(123, 147, 245, 0.32);
-  --highlight: #5a4a17;
-  --scrim: rgba(0, 0, 0, 0.55);
-
-  --shadow-node: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
-  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 10px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
-  --shadow-modal: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 36px rgba(0, 0, 0, 0.4), 0 40px 96px rgba(0, 0, 0, 0.55);
-
-  --paint-fill-yellow: #544618;
-  --paint-fill-peach: #55352a;
-  --paint-fill-lilac: #3d3658;
-  --paint-fill-sage: #233f30;
-  --paint-fill-white: #2c2c2b;
-  --paint-fill-mist: #252524;
-  --paint-fill-coral: #a9533f;
-  --paint-fill-teal: #2c7764;
-  --paint-fill-mauve: #5f5385;
-  --paint-fill-ink: #e6e6e3;
-  --paint-stroke-ink: #d9d8d4;
-  --paint-stroke-line: #4a4946;
-  --paint-stroke-edge: #73716c;
-  --paint-stroke-deep: #b8b6b1;
-  --paint-stroke-coral: #e9846c;
-  --paint-stroke-teal: #5cbca0;
-  --paint-stroke-gray: #5d5c58;
-  --paint-text-ink: #ededeb;
-  --paint-text-gray: #8a8884;
-  --paint-text-sepia: #c9a47a;
-  --paint-text-white: #191918;
-  --paint-text-coral: #f08a73;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-
-    --bg-app: #191918;
-    --bg-sidebar: #1f1f1e;
-    --canvas: #1c1c1b;
-    --canvas-dot: rgba(255, 255, 255, 0.085);
-    --surface: #1f1f1e;
-    --surface-raised: #282827;
-    --surface-sunken: #171716;
-    --hover: rgba(255, 255, 255, 0.055);
-    --active: rgba(255, 255, 255, 0.095);
-    --line: #2e2e2c;
-    --line-strong: #3c3c3a;
-
-    --text: #ededeb;
-    --text-2: #b8b6b1;
-    --text-3: #8a8884;
-    --text-4: #5d5c58;
-
-    --ink: #ededeb;
-    --ink-hover: #ffffff;
-    --on-ink: #191918;
-
-    --accent: #7b93f5;
-    --accent-hover: #93a7f8;
-    --accent-text: #a2b4ff;
-    --accent-soft: rgba(123, 147, 245, 0.16);
-    --accent-line: rgba(123, 147, 245, 0.6);
-
-    --danger: #f0766d;
-    --success: #4cc38a;
-    --text-selection: rgba(123, 147, 245, 0.32);
-    --highlight: #5a4a17;
-    --scrim: rgba(0, 0, 0, 0.55);
-
-    --shadow-node: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
-    --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
-    --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 10px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
-    --shadow-modal: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 36px rgba(0, 0, 0, 0.4), 0 40px 96px rgba(0, 0, 0, 0.55);
-
-    --paint-fill-yellow: #544618;
-    --paint-fill-peach: #55352a;
-    --paint-fill-lilac: #3d3658;
-    --paint-fill-sage: #233f30;
-    --paint-fill-white: #2c2c2b;
-    --paint-fill-mist: #252524;
-    --paint-fill-coral: #a9533f;
-    --paint-fill-teal: #2c7764;
-    --paint-fill-mauve: #5f5385;
-    --paint-fill-ink: #e6e6e3;
-    --paint-stroke-ink: #d9d8d4;
-    --paint-stroke-line: #4a4946;
-    --paint-stroke-edge: #73716c;
-    --paint-stroke-deep: #b8b6b1;
-    --paint-stroke-coral: #e9846c;
-    --paint-stroke-teal: #5cbca0;
-    --paint-stroke-gray: #5d5c58;
-    --paint-text-ink: #ededeb;
-    --paint-text-gray: #8a8884;
-    --paint-text-sepia: #c9a47a;
-    --paint-text-white: #191918;
-    --paint-text-coral: #f08a73;
-  }
 }
 
 :root {
@@ -288,12 +154,6 @@ textarea {
   letter-spacing: -0.012em;
   line-height: 1.3;
   color: var(--text);
-}
-
-.tagline {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-3);
 }
 
 /* CDLG-020: the sign-in screen. */
@@ -671,49 +531,4 @@ textarea {
     opacity: 1;
     transform: translate(-50%, 0);
   }
-}
-
-/* The appearance switch: System, Light, Dark. */
-
-.theme-switch {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--r-sm);
-  background: var(--surface-sunken);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.theme-switch button {
-  flex: 1;
-  height: 24px;
-  border: none;
-  border-radius: var(--r-xs);
-  background: transparent;
-  color: var(--text-3);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.theme-switch button:hover {
-  color: var(--text);
-}
-
-.theme-switch button.active {
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: var(--shadow-float);
-}
-
-.menu .theme-switch {
-  margin: 4px 4px 6px;
-}
-
-.menu-label {
-  padding: 8px 8px 2px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-3);
-  user-select: none;
 }

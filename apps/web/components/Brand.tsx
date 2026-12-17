@@ -18,7 +18,6 @@ export function Brand() {
         <div className="title" title="Canvases">
           Thought Map
         </div>
-        <div className="tagline">Map the questions. Compile the answers.</div>
       </div>
     </div>
   );

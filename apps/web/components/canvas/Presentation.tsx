@@ -62,7 +62,7 @@ export function SlidePage({ slide, view, badge, titleSlot, editingTitle }: { sli
     fit = { s, x: area.x + (area.w - bw * s) / 2 - (box.x - 24) * s, y: area.y + (area.h - bh * s) / 2 - (box.y - 24) * s };
   }
   return (
-    <div className="slide-page" data-theme="light">
+    <div className="slide-page">
       <div ref={titleEl} className={`slide-title${title.fallback ? " fallback" : ""}${editingTitle ? " editing" : ""}`}>
         {title.text}
         {titleSlot}
@@ -276,10 +276,10 @@ export function PresentationView() {
         </button>
         <span className="pres-eyebrow">Presentation</span>
         <span className="pres-name">{name.trim() || "Untitled canvas"}</span>
-        <button className={preparing ? "pres-pdf preparing" : "pres-pdf"} title="Download every slide as one PDF" onClick={() => void downloadPdf()}>
+        <button className={preparing ? "pres-pdf preparing" : "pres-pdf"} title="Download PDF" onClick={() => void downloadPdf()}>
           {preparing ? "Preparing…" : "Download PDF"}
         </button>
-        <button className="pres-present" title="Present from this slide — full screen" onClick={() => slide && setPresenting(true)}>
+        <button className="pres-present" title="Present" onClick={() => slide && setPresenting(true)}>
           Present
         </button>
       </div>

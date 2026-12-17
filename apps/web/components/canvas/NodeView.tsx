@@ -90,7 +90,7 @@ export const NodeView = memo(function NodeView({ node, x, y, w, h, zoom, selecte
         <div className="note-glyph" title="This question has a note" style={{ color: paint(style.textColor, "text"), transform: `scale(${Math.max(1, 0.7 / zoom)})` }} />
       )}
       {node.type === "question" && badge && (
-        <div className="badge" title="Question node — compiles into documents" style={{ transform: `scale(${Math.max(1, 11 / (16 * zoom))})` }}>
+        <div className="badge" title="Question" style={{ transform: `scale(${Math.max(1, 11 / (16 * zoom))})` }}>
           ?
         </div>
       )}

@@ -5,9 +5,6 @@ import "./globals.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "@/components/App";
-import { loadAppearance } from "@/lib/theme";
-
-loadAppearance();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

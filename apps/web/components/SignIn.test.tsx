@@ -18,11 +18,7 @@ const sendButton = () => screen.getByRole("button", { name: "Send sign-in link" 
 it("shows the brand, the copy and both ways in, with the email field focused", () => {
   setup();
   expect(screen.getByText("Thought Map")).toBeTruthy();
-  expect(screen.getByText("Map the questions. Compile the answers.")).toBeTruthy();
   expect(screen.getByText("Sign in")).toBeTruthy();
-  expect(
-    screen.getByText("Your canvases live in your account and open on every device signed into it."),
-  ).toBeTruthy();
   expect(screen.getByRole("button", { name: "Continue with Google" })).toBeTruthy();
   expect(document.activeElement).toBe(field());
   expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();

@@ -16,7 +16,7 @@ The page fades in on the white `bg-app`. Top left sit the compass (22px, `text`)
 
 CWS-001 — Page: `flex: 1`, a column, min-width 0, background `--bg #E5DCC8`, `animation: fade 180ms ease` on appearance ([MOTION-009](motion-and-copy.md)).
 
-CWS-002 — Header row: flex, `align-items: flex-start`, 10px gap, padding 30px 46px 0. The compass in a 24×24 box, margin-top 1 ([COMP-060](components.md) header variant). The title block (`flex: 1`, min-width 0): "Thought Map" in the heading face 800 19px `#3F3020`, letter-spacing −0.01em, line-height 1.3, inline-block, cursor pointer, tooltip `Canvases`; the tagline `Map the questions. Compile the answers.` 11px muted, margin-top 2, line-height 1.5.
+CWS-002 — Header row: flex, `align-items: flex-start`, 10px gap, padding 30px 46px 0. The compass in a 24×24 box, margin-top 1 ([COMP-060](components.md) header variant). The title block (`flex: 1`, min-width 0): "Thought Map" in the heading face 800 19px `#3F3020`, letter-spacing −0.01em, line-height 1.3, inline-block, cursor pointer, tooltip `Canvases`.
 
 CWS-003 — Status word slot: height 24, margin-top 3, flex centered vertically, left of the view toggle at the row's 10px gap ([CDLG-030](components-dialogs.md)); absent when the word is off.
 
@@ -50,7 +50,7 @@ CWS-020 — In-place rename field (tiles, rows, folder title): the name made edi
 
 ### Item menus
 
-CWS-030 — Tile/row menu: absolute right 6 / top 26 in the grid, right 10 / top 36 in the list; width 170, white, `1px solid #9A7B4F`, hover shadow, z 60. Rows: padding 8px 12px, 11.5px `#3F3020`, cursor pointer, hover `--primary-50`. `Rename` followed by a span `or double-click` in `#9A7B4F` 9px; `Move to folder` as a flex row with `▸` in `#9A7B4F` 10px at the right (background `--primary-50` while its submenu is open); `Delete…` in `#F4845F` with `border-top: 1px solid #F6F1E7`. `Share…` is an ordinary row between `Rename` and `Move to folder`; `Leave…` takes `Delete…`'s place and style, in `#F4845F` past the same border ([WS-024](../product/workspace.md)). The meta suffixes ` · SHARED` and ` · VIEW ONLY` continue the meta in the same face and ink ([CWS-011](components-workspace.md)).
+CWS-030 — Tile/row menu: absolute right 6 / top 26 in the grid, right 10 / top 36 in the list; width 170, white, `1px solid #9A7B4F`, hover shadow, z 60. Rows: padding 8px 12px, 11.5px `#3F3020`, cursor pointer, hover `--primary-50`. `Rename`; `Move to folder` as a flex row with `▸` in `#9A7B4F` 10px at the right (background `--primary-50` while its submenu is open); `Delete…` in `#F4845F` with `border-top: 1px solid #F6F1E7`. `Share…` is an ordinary row between `Rename` and `Move to folder`; `Leave…` takes `Delete…`'s place and style, in `#F4845F` past the same border ([WS-024](../product/workspace.md)). The meta suffixes ` · SHARED` and ` · VIEW ONLY` continue the meta in the same face and ink ([CWS-011](components-workspace.md)).
 
 CWS-031 — Move submenu: absolute `left: 100%`, top 24, margin-left 2, width 170, the same shell, z 61; rows as CWS-030, single line with ellipsis; `New folder` in `#7B5E3B` with `border-top: 1px solid #F6F1E7`.
 

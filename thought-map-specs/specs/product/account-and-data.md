@@ -6,15 +6,15 @@ The account-required, online-only posture: the sign-in screen and methods, loadi
 
 ## Worked example
 
-Mei opens the app in a fresh browser and sees only a sign-in box on the sand background: "Thought Map" with its compass, a short line of copy, an email field, `Continue with Google` and `Send sign-in link`. She types her address and presses Enter; the box says a link is on its way. She opens the link in the same browser: a toast `Signed in as mei@example.com` appears over her canvases, which load from her account and open where she left off. She writes an answer; the word beside the document title flips from `● SAVED` to `○ SAVING` and back within a second, and Jun, who is in the same canvas on his laptop, sees her sentence appear. On the train her connection drops: the word reads `○ OFFLINE` and she keeps writing. Meanwhile Jun retitles a question she had also retitled offline. When her connection returns, her other edits save and the word returns to `● SAVED`; her retitle of that one question is discarded, because Jun had saved it after the version she had seen, and a toast says `1 offline edit discarded — someone changed it first`.
+Mei opens the app in a fresh browser and sees only a sign-in box on the sand background: "Thought Map" with its compass, a short line of copy, an email field, `Continue with Google` and `Send sign-in link`. She types her address and presses Enter; the box says a link is on its way. She opens the link in the same browser: a toast `Signed in as mei@example.com` appears over her canvases, which load from her account and open where she left off. She writes an answer; the word after the document's compile date flips from `● SAVED` to `○ SAVING` and back within a second, and Jun, who is in the same canvas on his laptop, sees her sentence appear. On the train her connection drops: the word reads `○ OFFLINE` and she keeps writing. Meanwhile Jun retitles a question she had also retitled offline. When her connection returns, her other edits save and the word returns to `● SAVED`; her retitle of that one question is discarded, because Jun had saved it after the version she had seen, and a toast says `1 offline edit discarded — someone changed it first`.
 
 ## Behaviors
 
 ### The sign-in gate
 
-ACCT-001 — An account is required. With no signed-in session the app renders the sign-in screen and nothing else: the brand header (compass mark, the title "Thought Map", the tagline "Map the questions. Compile the answers.") above the dialog shell on the bare sand frame, with no scrim ([CDLG-020](../design/components-dialogs.md)).
+ACCT-001 — An account is required. With no signed-in session the app renders the sign-in screen and nothing else: the brand header (compass mark, the title "Thought Map") above the dialog shell on the bare sand frame, with no scrim ([CDLG-020](../design/components-dialogs.md)).
 
-ACCT-002 — The sign-in dialog: title `Sign in`; body `Your canvases live in your account and open on every device signed into it.`; an email field (placeholder `you@example.com`, focused on open, type email); actions `Continue with Google` (equal-weight) and `Send sign-in link` (dark, inert at 50% opacity until the field holds an `@`). Enter in the field sends when enabled.
+ACCT-002 — The sign-in dialog: title `Sign in`; no body; an email field (placeholder `you@example.com`, focused on open, type email); actions `Continue with Google` (equal-weight) and `Send sign-in link` (dark, inert at 50% opacity until the field holds an `@`). Enter in the field sends when enabled.
 
 ACCT-003 — Send sign-in link emails a magic link to the typed address (trimmed); on acceptance the body becomes `A sign-in link is on its way to <address>. Open it in this browser.` (the address as typed), the field disappears and the actions collapse to one equal-weight `Back`, which returns to the form with the address still filled in.
 
@@ -35,13 +35,13 @@ ACCT-021 — If the load fails (network error, server error, malformed data), th
 
 ACCT-022 — An account with no canvases and no folders loads as the empty world: the workspace page with the create tile ([WS-002](workspace.md)); nothing is written until the user's first act.
 
-ACCT-023 — A missing preferences record yields factory preferences: `atHome true`, `curCanvasId null`, `homeView 'grid'`, `homeLoc null`, `outlineWidth 172`, `outlineWidthDoc 240`, both settings on, the factory working choices and setups ([OM-033](object-model.md), [OM-034](object-model.md)).
+ACCT-023 — A missing preferences record yields factory preferences: `atHome true`, `curCanvasId null`, `homeView 'grid'`, `homeLoc null`, both settings on, the factory working choices and setups ([OM-033](object-model.md), [OM-034](object-model.md)).
 
 ACCT-024 — Missing fields default: a placement without a view opens at the fresh-canvas posture ([OM-038](object-model.md)); missing style fields on a node default as in [CLIP-011](canvas-clipboard.md); an edge missing anchors, routing, bend or style takes the defaults of [CLIP-011](canvas-clipboard.md).
 
 ACCT-025 — A placement whose folder names no folder of the user's is shown at the root.
 
-ACCT-026 — Posture — the user's own view of each canvas (pan, zoom, open document, layout, library collapse, per-document states, `lastOpened`) and the preferences (workspace location, last-open canvas, view mode, outline width, settings, working choices and setups) — belongs to the user's account, follows them to every device, and is never seen by anyone else, in a shared canvas too.
+ACCT-026 — Posture — the user's own view of each canvas (pan, zoom, open document, layout, library collapse, per-document states, `lastOpened`) and the preferences (workspace location, last-open canvas, view mode, settings, working choices and setups) — belongs to the user's account, follows them to every device, and is never seen by anyone else, in a shared canvas too.
 
 ACCT-027 — Entering a canvas loads its content — nodes, arrows, documents, blocks — and starts receiving its live changes (ACCT-018); leaving stops both. Until the content arrives, the canvas region is the bare canvas surface with nothing on it, and the pending changes for that canvas are laid over it before it renders (ACCT-073).
 
@@ -72,7 +72,7 @@ ACCT-019 — The server never writes a user's posture or preferences on their be
 
 ### The save-status word
 
-ACCT-040 — One status word, in the `● SAVED` grammar ([CDLG-030](../design/components-dialogs.md)), lives in three places, one per level: the workspace header row (left of the view toggle), the expanded library sidebar's canvas-name line (right-aligned), and the document's title row beside the title. Never on the collapsed rail. It is not interactive and has no hover. Inside a canvas the user only views, the canvas-level places show `○ VIEW ONLY` instead ([COLLAB-005](collaboration.md)).
+ACCT-040 — One status word, in the `● SAVED` grammar ([CDLG-030](../design/components-dialogs.md)), lives in three places, one per level: the workspace header row (left of the view toggle), the expanded library sidebar's canvas-name line (right-aligned), and the document's meta line, after the compile date. Never on the collapsed rail. It is not interactive and has no hover. Inside a canvas the user only views, the canvas-level places show `○ VIEW ONLY` instead ([COLLAB-005](collaboration.md)).
 
 | State | Word | Ink |
 |---|---|---|

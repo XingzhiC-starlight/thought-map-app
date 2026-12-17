@@ -60,7 +60,7 @@ export function PresenceStrip() {
   const list = people(peers);
   const shown = list.slice(0, 4);
   const hidden = list.slice(4);
-  const right = !doc ? 14 : layout === "doc" ? 158 : 120;
+  const right = !doc ? 14 : layout === "doc" ? 164 : 126;
   const pointerOf = (p: Peer) => peers.find((t) => t.user === p.user && t.pointer)?.pointer ?? null;
   return (
     <div className="presence-strip" style={{ right }}>
@@ -90,7 +90,7 @@ export function PresenceStrip() {
           +{hidden.length}
         </div>
       )}
-      <button className="share-button" title="Share — people in this canvas" onPointerDown={(e) => e.stopPropagation()} onClick={() => ctl.toast("Sharing arrives with sign-in")}>
+      <button className="share-button" title="Share" onPointerDown={(e) => e.stopPropagation()} onClick={() => ctl.toast("Sharing arrives with sign-in")}>
         Share
       </button>
     </div>

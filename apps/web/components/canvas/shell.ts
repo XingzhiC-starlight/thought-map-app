@@ -55,7 +55,6 @@ export interface ShellState {
   readonly doc: DocId | null;
   readonly layout: Layout;
   readonly libCollapsed: boolean;
-  readonly docLibCollapsed: boolean;
   readonly fitPending: boolean;
   readonly docStates: { readonly [doc: string]: DocState | undefined };
   /** SPLIT-011. */
@@ -106,7 +105,6 @@ export function initialShell(posture: Posture): ShellState {
     // WS-005, DOC-030: a restore reopens the remembered layout, full map included.
     layout: doc ? (posture.layout ?? remembered ?? "split") : "split",
     libCollapsed: posture.libCollapsed,
-    docLibCollapsed: posture.docLibCollapsed,
     fitPending: posture.fitPending,
     docStates: posture.docStates,
     active: doc ? "page" : "map",

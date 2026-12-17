@@ -118,8 +118,6 @@ COMP-073 — Eye glyph (the pill), viewBox `0 0 14 14` at 11×11: path `M1.2 7 Q
 
 COMP-074 — Gear (map settings), viewBox `0 0 14 14` at 13×13: paths `M1.5 4.2 H12.5 M1.5 9.8 H12.5` stroked 1.4; circles `cx 9.2 cy 4.2 r 2.1` and `cx 4.8 cy 9.8 r 2.1` filled white, stroked 1.4.
 
-COMP-075 — Outline glyph (collapsed outline tab), viewBox `0 0 14 14` at 14×14: `M1.5 2.5 H4 M6 2.5 H12.5 M1.5 7 H4 M6 7 H12.5 M1.5 11.5 H4 M6 11.5 H12.5` stroked `#5E452C` 1.5.
-
 COMP-076 — Layout control glyphs are CSS boxes in currentColor: full document — an 11×9 filled box; split — a 5×9 filled box and a 5×9 outlined box (1px) with a 2px gap; full map — an 11×9 outlined box containing a centered 3×3 filled square.
 
 COMP-077 — View toggle glyphs, viewBox `0 0 12 12` at 11×11: rows `M1 2.2 H11 M1 6 H11 M1 9.8 H11` stroked 1.7; tiles `M1 1 H5.2 V5.2 H1 Z M6.8 1 H11 V5.2 H6.8 Z M1 6.8 H5.2 V11 H1 Z M6.8 6.8 H11 V11 H6.8 Z` filled.
@@ -127,6 +125,8 @@ COMP-077 — View toggle glyphs, viewBox `0 0 12 12` at 11×11: rows `M1 2.2 H11
 COMP-078 — Workspace list icons, viewBox `0 0 16 16` at 15×15, stroke `#9A7B4F`: folder `M2 13 V3.5 H6.8 L8.4 5.6 H14 V13 Z` stroked 1.3; canvas `M2 3.5 H14 V12.5 H2 Z` stroked 1.3 plus faint cross-lines `M7 3.5 V12.5 M2 8.4 H14` stroked 0.8 at opacity 0.5. The create plus, viewBox `0 0 14 14`: `M7 1 V13 M1 7 H13` stroked `#9A7B4F` 1.5 (15×15 in the tile, 13×13 in the row).
 
 COMP-079 — Stacking and slide glyphs, viewBox `0 0 18 18`, stroked, no fill. The top-right square stands for the selected node, whole when it is in front and cut where it is behind. Bring to front: `M7 3 H15 V11 H7 Z M7 7 H3 V15 H11 V11`. Send to back: `M3 7 H11 V15 H3 Z M7 7 V3 H15 V11 H11`. Presentation (the rail tile): `M2.5 3.5 H15.5 V12 H2.5 Z M9 12 V14.5 M6 15 H12`.
+
+COMP-083 — Library glyph (the rail's Library tile, [CDOC-015](components-document.md)), viewBox `0 0 18 18` at 18×18, stroked `currentColor` 1.5 with round joins, no fill: two upright books and one leaning, `M2.5 3 H5.5 V15 H2.5 Z M7 3 H10 V15 H7 Z M11.4 4.6 L14.2 3.9 L16.6 14.4 L13.8 15.1 Z`.
 
 COMP-082 — Document glyphs, viewBox `0 0 18 18` at 16×16, stroked `#5E452C` (light when on), no fill. Bold (the selection bar): `M5.5 3.5 H10 A2.75 2.75 0 0 1 10 9 H5.5 Z M5.5 9 H10.75 A3.25 3.25 0 0 1 10.75 15.5 H5.5 Z` at 1.7. Highlight (the selection bar): `M11 3.5 L14.5 7 L8.5 13 L5 9.5 Z M5 9.5 L3.5 14 L8.5 13 M3 16 H15` at 1.4. Full width (the switch, at 14×14): `M2 3 V15 M16 3 V15 M5 9 H13 M7 7 L5 9 L7 11 M11 7 L13 9 L11 11` at 1.5.
 

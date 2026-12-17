@@ -16,7 +16,7 @@ GRAM-001 — Panes, pages and the canvas are flat and square: they meet the wind
 
 GRAM-002 — The radius inventory is exhaustive ([tokens.json](tokens.json) `radius`):
 
-- 4px (`xs`): menu rows, swatches, checkboxes, small `⋮` buttons, outline and block rows, remote name tags, and the square node kind.
+- 4px (`xs`): menu rows, swatches, checkboxes, small `⋮` buttons, block rows, remote name tags, and the square node kind.
 - 6px (`sm`): buttons, chips, inputs, dock and toolbar cells, segmented-control segments, library rows and rail tiles.
 - 8px (`md`): menus, tile faces, document frames, segmented-control troughs, the toast, sorter rows and the slide on the stage.
 - 10px (`strip`): the floating toolbar, popovers, flyouts, the page menu, the selection bar and the drag chips.
@@ -32,7 +32,7 @@ GRAM-004 — There is no scrim anywhere except behind a modal dialog (`scrim`).
 
 GRAM-005 — Sections on the page are typography, not containers. The page is one continuous surface separated by headings, indentation and whitespace, with no per-section borders, backgrounds or cards.
 
-GRAM-006 — Double-click renames everywhere a name is shown as text: library rows, canvas nodes, outline rows, document frame tabs, workspace tiles and folder titles. The document title is a permanently live inline input instead. Every rename starts with the whole text selected, never with the caret moved to the end. So does every edit that opens on existing text in its own field, such as the node editor ([CANVAS-024](../product/canvas.md)) and the slide title ([PRES-030](../product/presentation.md)). The caret goes to the end only when the user presses →, which collapses the selection after the last character (← collapses it before the first). From then on the field behaves as any text field. Esc ends these edits according to what the field holds. Where it edits content, as in the node editor ([CANVAS-025](../product/canvas.md)) and the slide title ([PRES-030](../product/presentation.md)), Esc commits like Enter. Where it edits a name, as in every rename, Esc cancels and restores the name ([KEY-023](../product/keyboard.md)).
+GRAM-006 — Double-click renames everywhere a name is shown as text: library rows, canvas nodes, document frame tabs, workspace tiles and folder titles. The document title is a permanently live inline field instead. Every rename starts with the whole text selected, never with the caret moved to the end. So does every edit that opens on existing text in its own field, such as the node editor ([CANVAS-024](../product/canvas.md)) and the slide title ([PRES-030](../product/presentation.md)). The caret goes to the end only when the user presses →, which collapses the selection after the last character (← collapses it before the first). From then on the field behaves as any text field. Esc ends these edits according to what the field holds. Where it edits content, as in the node editor ([CANVAS-025](../product/canvas.md)) and the slide title ([PRES-030](../product/presentation.md)), Esc commits like Enter. Where it edits a name, as in every rename, Esc cancels and restores the name ([KEY-023](../product/keyboard.md)).
 
 GRAM-007 — Actions live in one overflow (`⋮`) menu per item, not in icon rows. Destructive actions sit last in the menu, below a 1px divider, in `danger`, and behind their confirmation dialog when the act destroys content.
 
@@ -40,17 +40,7 @@ GRAM-007 — Actions live in one overflow (`⋮`) menu per item, not in icon row
 
 GRAM-008 — Banned: banners, overlays, onboarding tours, tooltip tours, persistent legends, loading spinners, update or install prompts, empty-state illustrations, and any always-visible instruction. The read-only map is marked by the `Viewing map` pill alone. Gestures teach themselves.
 
-GRAM-009 — Quiet hints are an exhaustive list. They live only inside opened popovers and menus or in the browser's native tooltip layer:
-
-- the insert menu footer `Type #, -, 1. + space · Tab indents lists`
-- the Map settings footer `Question colors live on the Question tool in the dock.`
-- the `Rename` menu rows' small suffix `or double-click`
-- the empty-library copy `No documents yet — select questions on the map and press Compile.`
-- the empty-presentation copy `No slides yet — select nodes on the map and press Add slide.` ([PRES-020](../product/presentation.md))
-- the empty-document hint `Write the answer — or paste one back from your AI chat.`
-- native `title` tooltips throughout, including shortcut mentions
-
-Do not add more.
+GRAM-009 — There are no hints ([SYS-009](system.md)). Empty states name what is missing (`No documents yet`, `No slides yet`) and stop; the empty page shows `Write the answer…`. Native `title` tooltips give the control's name and, where it has one, its shortcut, nothing more. Do not add hints.
 
 GRAM-010 — Loading states show the bare canvas or paper and nothing on it. A failed load shows one centered sentence, 12.5px in `text-3`, and nothing else ([CDLG-031](components-dialogs.md)).
 
@@ -70,7 +60,7 @@ GRAM-016 — Badge = type, fill = the user's. The system draws the `?` badge on 
 
 GRAM-017 — The selection outline (`0 0 0 2px accent`, screen-fixed) is the only persistent system emphasis that the user's own state puts on a node. The member highlight uses the same outline at `accent-line`. The one other emphasis a node can wear is a presence outline in a collaborator ink (GRAM-033), which lasts only while that person is present and selecting it.
 
-GRAM-018 — Ink (`ink`, hover `ink-hover`, text `on-ink`) is for primary acts: dark buttons, the badge, the pill, the toast, the `Share` button, the `Present` button and the current document tile. Secondary actions are a 1px `line-strong` ring on `surface`, or ghost text in `text-2`. The `danger` color is for destructive menu rows and failure notes only. Destructive confirm buttons are ink, not red. `success` is for the saved dot only.
+GRAM-018 — Ink (`ink`, hover `ink-hover`, text `on-ink`) is for primary acts: dark buttons, the badge, the pill, the toast, the `Share` button, and the `Present` button. Secondary actions are a 1px `line-strong` ring on `surface`, or ghost text in `text-2`. The `danger` color is for destructive menu rows and failure notes only. Destructive confirm buttons are ink, not red. `success` is for the saved dot only.
 
 GRAM-033 — Collaborator inks are a closed set of six ([tokens.json](tokens.json) `collab`): Rust `#C2570C`, Raspberry `#B8336A`, Forest `#2E7D32`, Lagoon `#0E7C86`, Violet `#7A4FC2` and Umber `#8A5A2B`. They are used only for presence marks: initials, remote pointers and their name tags, remote selection outlines and halos, editing tags, and document caret bars ([COLLAB-040](../product/collaboration.md)). They are deep enough to carry white text in both themes. They stay apart from Signal blue, from every paint fill, and from `danger` and `success`. No other UI uses them, and no user may pick them.
 

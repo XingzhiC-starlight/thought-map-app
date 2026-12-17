@@ -416,13 +416,6 @@ export function trailingBlock(c: Ctx): Edit {
   return { changes: [b], caret: { block: b.id as BlockId, offset: 0 } };
 }
 
-/** DOC-052: the marker moves before `before` (or to the end). */
-export function reorderSection(c: Ctx, marker: BlockId, before: BlockId | null): Edit | null {
-  if (marker === before) return null;
-  const pos = c.view.slot({ of: "doc", doc: c.doc }, before ? { before } : "last");
-  return { changes: [set(marker, "place", { owner: { doc: c.doc }, pos })] };
-}
-
 // ---- selections (EDIT-050 to EDIT-060) ----
 
 export interface Point2 {

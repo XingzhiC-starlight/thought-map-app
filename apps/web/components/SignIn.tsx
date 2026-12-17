@@ -44,7 +44,6 @@ export function SignIn({ sendLink, continueWithGoogle, note = null }: Props) {
         ) : (
           <>
             <div className="dialog-body">
-              Your canvases live in your account and open on every device signed into it.
             </div>
             {note && <div className="dialog-note">{note}</div>}
             {step.failed && <div className="dialog-note">Couldn&apos;t send the link — try again in a minute.</div>}

@@ -137,7 +137,7 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
     const outside = questions.filter((q) => docOf(view, q.id) !== doc);
     if (outside.length > 0)
       docChip = (
-        <button className="chip outline" title="Add to the open document as new sections" onClick={() => ctl.addToDoc(nodes.map((n) => n.id))}>
+        <button className="chip outline" title="Add to document" onClick={() => ctl.addToDoc(nodes.map((n) => n.id))}>
           {outside.length === 1 ? "Add to document" : `Add ${outside.length} to document`}
         </button>
       );
@@ -145,7 +145,7 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
       const ordinal = members(view, doc).indexOf(questions[0].id) + 1;
       docChip = (
         <span className="popover-anchor">
-          <Trigger ctl={ctl} s={s} id="section" title="In the open document — jump to it or remove it" className="chip trigger">
+          <Trigger ctl={ctl} s={s} id="section" title="In the open document" className="chip trigger">
             Section {two(ordinal)} ▾
           </Trigger>
           <Popover id="section" s={s} title={`In this document · Section ${two(ordinal)}`} flip={flip} width={236}>
@@ -234,12 +234,12 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
           </div>
         </Popover>
       </span>
-      <button className={st.bold ? "tool-button active" : "tool-button"} title="Bold — the whole node" onClick={() => ctl.applyStyle({ bold: !st.bold })}>
+      <button className={st.bold ? "tool-button active" : "tool-button"} title="Bold" onClick={() => ctl.applyStyle({ bold: !st.bold })}>
         <span className="bold-glyph">B</span>
       </button>
       <button
         className="tool-button"
-        title={`Align text: ${st.align} — click to cycle`}
+        title={`Align: ${st.align}`}
         onClick={() => ctl.applyStyle({ align: st.align === "left" ? "center" : st.align === "center" ? "right" : "left" })}
       >
         <Glyph d={ALIGN_GLYPH[st.align]} />
@@ -276,21 +276,21 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
       </button>
       <Divider />
       {questions.length > 0 && shapes.length === 0 && (
-        <button className="chip outline" title="Convert to shape — keeps its look, loses the badge, stops compiling" onClick={() => ctl.requestToShapes()}>
+        <button className="chip outline" title="Convert to shape" onClick={() => ctl.requestToShapes()}>
           {questions.length === 1 ? "→ Shape" : `→ ${questions.length} shapes`}
         </button>
       )}
       {shapes.length > 0 && questions.length === 0 && (
-        <button className="chip outline" title="Convert to question — snaps to the working color, badge on, compiles" onClick={() => ctl.toQuestions()}>
+        <button className="chip outline" title="Convert to question" onClick={() => ctl.toQuestions()}>
           {shapes.length === 1 ? "→ Question" : `→ ${shapes.length} questions`}
         </button>
       )}
       {shapes.length > 0 && questions.length > 0 && (
         <span className="popover-anchor">
-          <Trigger ctl={ctl} s={s} id="convert" title="Convert — mixed selection" className="chip trigger">
+          <Trigger ctl={ctl} s={s} id="convert" title="Convert" className="chip trigger">
             Convert ▾
           </Trigger>
-          <Popover id="convert" s={s} flip={flip} title="Convert · applies to the matching nodes">
+          <Popover id="convert" s={s} flip={flip} title="Convert">
             <div className="chips-row">
               <button
                 className="pchip"
@@ -327,12 +327,12 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
         </span>
       )}
       {questions.length > 0 && (
-        <button className="chip primary" title="Compile the selected questions into a document" onClick={() => ctl.compile()}>
+        <button className="chip primary" title="Compile" onClick={() => ctl.compile()}>
           {questions.length === 1 ? "Compile 1 question" : `Compile ${questions.length} questions`}
         </button>
       )}
       {docChip}
-      <button className="chip outline" title="Add the selected nodes as the next slide" onClick={() => ctl.addSlide()}>
+      <button className="chip outline" title="Add slide" onClick={() => ctl.addSlide()}>
         Add slide
       </button>
     </>
@@ -424,7 +424,7 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
         <button className={on === "arrowhead" ? "tool-button active" : "tool-button"} title="Arrowhead" onClick={() => setEnd(end, true)}>
           <Glyph d={end === "a" ? "M4 9 H15 M4 9 L7.5 6.2 M4 9 L7.5 11.8" : "M3 9 H14 M14 9 L10.5 6.2 M14 9 L10.5 11.8"} />
         </button>
-        <button className={on === "no head" ? "tool-button active" : "tool-button"} title="No head — plain end" onClick={() => setEnd(end, false)}>
+        <button className={on === "no head" ? "tool-button active" : "tool-button"} title="No head" onClick={() => setEnd(end, false)}>
           <Glyph d="M3 9 H15" />
         </button>
       </div>
@@ -443,7 +443,7 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
       </span>
       <button
         className={reversible ? "tool-button" : "tool-button disabled"}
-        title={reversible ? "Reverse — flip the head to the opposite end" : "Reverse — only for single-head arrows"}
+        title={reversible ? "Reverse" : "Reverse — only for single-head arrows"}
         onClick={() => reversible && ctl.editEdges((e) => (e.direction === "single" ? { headEnd: e.headEnd === "a" ? "b" : "a" } : {}))}
       >
         <Glyph d="M14 9 A5 5 0 1 1 9 4 M9 4 L6.4 2.4 M9 4 L6.4 5.6" />
@@ -459,7 +459,7 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
       </span>
       <Divider />
       <span className="popover-anchor">
-        <Trigger ctl={ctl} s={s} id="type" title="Type — routing and dash" className="tool-button end">
+        <Trigger ctl={ctl} s={s} id="type" title="Line type" className="tool-button end">
           <Glyph d={ROUTE_GLYPH[routing ?? "curved"]} />
           <span className="end-label">
             ▾
@@ -529,10 +529,10 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
       {!many && (
         <>
           <span className="popover-anchor">
-            <Trigger ctl={ctl} s={s} id="insert" title="Insert a shape — splits this arrow into A → shape → B">
+            <Trigger ctl={ctl} s={s} id="insert" title="Insert shape">
               <Glyph d="M3 7 H10 V14 H3 Z M13.5 3.5 V9.5 M10.5 6.5 H16.5" />
             </Trigger>
-            <Popover id="insert" s={s} flip={flip} title="Insert shape · splits the arrow">
+            <Popover id="insert" s={s} flip={flip} title="Insert shape">
               <div className="shape-grid">
                 {SHAPE_ORDER.map((k) => (
                   <button key={k} className="shape-cell" title={SHAPE_NAMES[k]} onClick={() => ctl.insertShape(k)}>
@@ -540,7 +540,6 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
                   </button>
                 ))}
               </div>
-              <div className="popover-note">Drops at the midpoint as a real shape. Both halves keep this arrow’s style and direction.</div>
             </Popover>
           </span>
           <Divider />
@@ -555,7 +554,7 @@ function ArrowBar({ ctl, s, edges, flip }: { ctl: Controller; s: ShellState; edg
 
 function FrameBar({ ctl, s }: { ctl: Controller; s: ShellState }) {
   return (
-    <button className="chip outline" title="Open this document beside the map" onClick={() => s.frame && ctl.openDoc(s.frame, "frame")}>
+    <button className="chip outline" title="Open document" onClick={() => s.frame && ctl.openDoc(s.frame)}>
       Open document
     </button>
   );

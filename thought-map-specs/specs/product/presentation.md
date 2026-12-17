@@ -34,9 +34,9 @@ PRES-013 — Adding a slide is never undoable ([CANVAS-039](canvas.md)); a slide
 
 ### The presentation entry in the library
 
-PRES-020 — The expanded library ends with the presentation section ([CDOC-009](../design/components-document.md)), below the document rows and always in view: the eyebrow `PRESENTATION`, then one row `Presentation` over the meta `N SLIDES` (`1 SLIDE`). With no slides the row is replaced by the line `No slides yet — select nodes on the map and press Add slide.` Clicking the row opens the presentation view (PRES-022) on its first slide.
+PRES-020 — The expanded library ends with the presentation section ([CDOC-009](../design/components-document.md)), below the document rows and always in view: the eyebrow `PRESENTATION`, then one row `Presentation` over the meta `N SLIDES` (`1 SLIDE`). With no slides the row is replaced by the line `No slides yet` Clicking the row opens the presentation view (PRES-022) on its first slide.
 
-PRES-021 — The collapsed rail shows, while the presentation has at least one slide, a divider and one presentation tile below the document tiles ([CDOC-012](../design/components-document.md)), tooltip `Presentation — N slides` (`1 slide`). Clicking the tile opens the presentation view; it is one of the rail's non-browsing places, with the compass and, in full-document layout, the expand chevron ([DOC-007](documents.md)): the open document stays open behind the view.
+PRES-021 — The collapsed rail shows, while the presentation has at least one slide, a divider and one presentation tile below the Library tile ([CDOC-012](../design/components-document.md)), tooltip `Presentation — N slides` (`1 slide`). Clicking the tile opens the presentation view; it is one of the rail's non-browsing places, with the compass and, in full-document layout, the Library tile ([DOC-007](documents.md)): the open document stays open behind the view.
 
 ### The presentation view
 
@@ -68,7 +68,7 @@ PRES-042 — Fit: the bounding box of the slide's existing nodes, padded by 24 c
 
 ### Presenting
 
-PRES-050 — `Present` (tooltip `Present from this slide — full screen`) asks the browser for full screen and shows the current slide alone, as large as fits, centered on the dark action ink. Where full screen is refused, the same presentation fills the window instead.
+PRES-050 — `Present` (tooltip `Present`) asks the browser for full screen and shows the current slide alone, as large as fits, centered on the dark action ink. Where full screen is refused, the same presentation fills the window instead.
 
 PRES-051 — While presenting, `→`, `↓`, Space, PageDown, Enter and a click show the next slide; `←`, `↑` and PageUp the previous; Home and End the first and last ([KEY-027](keyboard.md)). At either end the key does nothing; there is no end screen. Slides change as same-frame cuts.
 
@@ -80,7 +80,7 @@ PRES-053 — Esc, or the browser leaving full screen, ends presenting and return
 
 PRES-060 — `Download PNG` downloads one image of that slide: 1920 × 1080 pixels (the slide at 1.5×), exactly as it renders (PRES-040), named `<canvas name> — slide 0N.png`.
 
-PRES-061 — `Download PDF` (tooltip `Download every slide as one PDF`) downloads one file: one landscape page of 960 × 540 points per slide, in presentation order, each page carrying its slide's 1920 × 1080 image edge to edge, named `<canvas name> — presentation.pdf`. While the file is being made the button reads `Preparing…` and is inert; then the browser's own download takes over. There is no toast.
+PRES-061 — `Download PDF` (tooltip `Download PDF`) downloads one file: one landscape page of 960 × 540 points per slide, in presentation order, each page carrying its slide's 1920 × 1080 image edge to edge, named `<canvas name> — presentation.pdf`. While the file is being made the button reads `Preparing…` and is inert; then the browser's own download takes over. There is no toast.
 
 PRES-062 — Both downloads are made on the device from what the device shows; nothing is sent anywhere. They wait for the product's fonts to load first. In a file name the canvas name is `Untitled canvas` when empty, and each character a file name cannot hold (`/ \ : * ? " < > |`) becomes `-`.
 

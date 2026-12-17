@@ -666,14 +666,6 @@ body {
   background: var(--hover);
 }
 
-.popover-note {
-  font-size: 12px;
-  color: var(--text-3);
-  line-height: 1.5;
-  max-width: 200px;
-  margin-top: 8px;
-}
-
 .swatch-grid {
   display: grid;
   gap: 6px;
@@ -940,15 +932,6 @@ body {
   box-shadow: none;
 }
 
-.settings-note {
-  font-size: 12px;
-  color: var(--text-3);
-  line-height: 1.5;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-}
-
 .account-rows {
   margin-top: 12px;
   padding-top: 10px;
@@ -1178,11 +1161,6 @@ body {
   background: var(--hover);
 }
 
-.library-row.active,
-.library-row.active:hover {
-  background: var(--active);
-}
-
 .library-row-inner {
   display: flex;
   align-items: flex-start;
@@ -1271,12 +1249,6 @@ body {
   background: var(--hover);
 }
 
-.row-menu .hint {
-  color: var(--text-3);
-  font-size: 12px;
-  margin-left: 4px;
-}
-
 .row-menu .danger,
 .page-menu .danger {
   color: var(--danger);
@@ -1358,26 +1330,30 @@ body {
   flex: 0 0 auto;
 }
 
-.doc-tile {
-  width: 32px;
-  height: 32px;
+/* CDOC-015: the Library tile, the rail's way to the documents. */
+.library-tile {
+  width: 44px;
   flex: 0 0 auto;
   box-sizing: border-box;
-  border-radius: var(--r-sm);
-  font-weight: 600;
-  font-size: 11.5px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 5px;
+  padding: 9px 0 8px;
+  border: none;
+  border-radius: var(--r-md);
   background: var(--surface);
-  color: var(--text-2);
   box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
 }
 
-.doc-tile.active {
-  background: var(--ink);
-  color: var(--on-ink);
-  box-shadow: none;
+.library-tile:hover {
+  background: var(--hover);
+  color: var(--text);
 }
 
 .presentation-tile {
@@ -1436,7 +1412,7 @@ body {
 .doc-inner {
   height: 100%;
   min-width: 440px;
-  padding: 22px 28px 0;
+  padding: 22px 0 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -1444,34 +1420,81 @@ body {
 
 .doc-title-row {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-right: 120px;
+  padding: 0 28px;
 }
 
-.doc-pane.doc .doc-title-row {
-  padding-right: 170px;
+/* Full document puts the layout control, the Full width switch and the presence strip at the
+   pane's top right, so the title starts below them. */
+.doc-pane.doc .doc-inner {
+  padding-top: 60px;
 }
 
+/* DOC-040: the title takes the whole row and wraps. The hidden copy sets the field's height. */
+.doc-title-grow {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.doc-title-grow::after {
+  content: attr(data-value) " ";
+  visibility: hidden;
+}
+
+.doc-title-grow::after,
+.doc-title-input {
+  grid-area: 1 / 1 / 2 / 2;
+}
+
+.doc-title-grow::after,
 .doc-title-input,
 .doc-title {
   flex: 1;
   min-width: 0;
+  margin: 0;
   border: none;
-  outline: none;
-  background: transparent;
+  padding: 0;
   font-weight: 700;
   font-size: 26px;
   letter-spacing: -0.022em;
   line-height: 1.25;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
   color: var(--text);
-  padding: 0;
+}
+
+.doc-title-input {
+  display: block;
+  width: 100%;
+  outline: none;
+  background: transparent;
+  resize: none;
+  overflow: hidden;
 }
 
 .doc-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 28px;
   font-size: 12.5px;
   color: var(--text-3);
   margin: 6px 0 20px;
+}
+
+/* DOC-085: in full document the title and the meta line stand in the page's column, 22px in from
+   its left edge, so they sit over the rows as they do in split layout. */
+.doc-pane.doc .doc-title-row,
+.doc-pane.doc .doc-meta {
+  width: min(742px, calc(100% - 48px));
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 0 0 22px;
+}
+
+.doc-pane.doc .doc-inner.full .doc-title-row,
+.doc-pane.doc .doc-inner.full .doc-meta {
+  width: calc(100% - 96px);
 }
 
 .doc-body {
@@ -1480,164 +1503,22 @@ body {
   min-height: 0;
 }
 
-.outline {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding-right: 4px;
-  overflow-y: auto;
-  user-select: none;
-}
-
-.outline-header {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 6px;
-  padding: 0 4px;
-}
-
-.outline-eyebrow {
-  flex: 1;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-3);
-}
-
-.outline-collapse {
-  width: 22px;
-  height: 22px;
-  border: none;
-  border-radius: var(--r-xs);
-  background: transparent;
-  color: var(--text-3);
-  font-size: 12px;
-  cursor: pointer;
-  padding: 0;
-}
-
-.outline-collapse:hover {
-  color: var(--text);
-  background: var(--hover);
-}
-
-.outline-row {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  padding: 5px 6px;
-  border-radius: var(--r-xs);
-  font-size: 13px;
-  color: var(--text-2);
-  cursor: grab;
-  border-top: 2px solid transparent;
-}
-
-.outline-row:hover,
-.outline-free:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-
-.outline-row.target,
-.outline-end.target {
-  border-top-color: var(--accent);
-}
-
-.outline-ordinal {
-  font-size: 11.5px;
-  color: var(--text-4);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.outline-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.4;
-}
-
-.outline-label.single {
-  white-space: nowrap;
-}
-
-.outline-label.untitled {
-  font-style: italic;
-  color: var(--text-4);
-}
-
-.outline-free {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  padding: 4px 6px;
-  border-radius: var(--r-xs);
-  font-size: 12.5px;
-  color: var(--text-3);
-  cursor: pointer;
-}
-
-.outline-free .outline-label {
-  white-space: nowrap;
-}
-
-.outline-end {
-  height: 26px;
-  border-top: 2px solid transparent;
-  flex: 0 0 auto;
-}
-
-.outline-resize {
-  flex: 0 0 9px;
-  cursor: col-resize;
-  margin-right: 8px;
-  border-right: 1px solid var(--line);
-  transition: border-color var(--dur-fast) var(--ease);
-}
-
-.outline-resize:hover {
-  border-right: 2px solid var(--accent);
-}
-
-.outline-tab {
-  flex: 0 0 28px;
-  width: 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding-top: 4px;
-  cursor: pointer;
-  border-right: 1px solid var(--line);
-  margin-right: 10px;
-  color: var(--text-3);
-  user-select: none;
-}
-
-.outline-tab:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-
-.outline-tab-text {
-  writing-mode: vertical-rl;
-  font-size: 11.5px;
-  font-weight: 550;
-  color: var(--text-3);
-}
-
 /* CDOC-040 to CDOC-075: the page. */
 
+/* DOC-060: the gutter starts 22px left of the title's left edge, so a section header starts 20px in
+   from the title. In split layout the rows end on the right where the title does; in full document
+   the column centers in the whole scroll area. */
 .page-scroll {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
   position: relative;
-  padding: 2px 6px 0 8px;
+  padding: 2px 28px 0 6px;
   cursor: text;
+}
+
+.doc-pane.doc .page-scroll {
+  padding: 2px 0 0;
 }
 
 .page-column {
@@ -1646,7 +1527,7 @@ body {
 }
 
 .page-column.standard {
-  width: min(720px, calc(100% - 48px));
+  width: min(742px, calc(100% - 48px));
   margin: 0 auto;
 }
 
@@ -1658,14 +1539,14 @@ body {
 
 .block-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   position: relative;
   margin-top: 4px;
   border-radius: var(--r-xs);
 }
 
 .page-column.split .block-row {
-  max-width: min(570px, calc(100% - 24px));
+  max-width: 562px;
 }
 
 .block-row.header {
@@ -1700,10 +1581,9 @@ body {
 }
 
 .gutter {
-  flex: 0 0 40px;
-  width: 40px;
+  flex: 0 0 34px;
+  width: 34px;
   text-align: right;
-  padding-right: 2px;
   padding-top: 2px;
   position: relative;
   user-select: none;
@@ -1743,7 +1623,7 @@ body {
 
 .gutter-plus,
 .gutter-more {
-  width: 20px;
+  width: 16px;
   height: 20px;
   padding: 0;
   border: none;
@@ -1796,7 +1676,6 @@ body {
   color: var(--text);
 }
 
-.insert-badge,
 .new-badge {
   background: var(--paint-fill-yellow);
   color: var(--paint-text-ink);
@@ -1845,14 +1724,6 @@ body {
   margin-left: auto;
   color: var(--accent-text);
   font-size: 12px;
-}
-
-.insert-footer {
-  border-top: 1px solid var(--line);
-  margin: 4px -4px -4px;
-  padding: 8px 12px;
-  font-size: 12px;
-  color: var(--text-3);
 }
 
 .row-content {
@@ -1956,9 +1827,9 @@ body {
 
 .insertion-line {
   position: absolute;
-  left: 58px;
+  left: 48px;
   width: 520px;
-  max-width: calc(100% - 72px);
+  max-width: calc(100% - 76px);
   height: 0;
   border-top: 2px solid var(--accent);
   z-index: 8;
@@ -2112,7 +1983,7 @@ body {
 .full-width-switch {
   position: absolute;
   top: 14px;
-  right: 136px;
+  right: 124px;
   width: 32px;
   height: 30px;
   border: none;

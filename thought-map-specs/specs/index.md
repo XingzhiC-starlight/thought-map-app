@@ -30,7 +30,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, schema proposal | `ACCT-` |
 | [product/collaboration.md](product/collaboration.md) | Roles, the Share dialog, invites and joining, leaving and losing access, presence (strip, pointers, selections, caret bars), how remote changes land | `COLLAB-` |
 | [design/system.md](design/system.md) | Quiet Ink: the design principles, the three color layers, type, elevation, the canvas | `SYS-` |
-| [design/tokens.json](design/tokens.json) | Every color, paint swatch, collaborator ink, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
+| [design/tokens.json](design/tokens.json) | Every color (day and night), paint swatch, collaborator ink, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
 | [design/grammar.md](design/grammar.md) | Radius inventory, the floating-chrome family, banned chrome, Signal and paint reservations, typography roles, copy conventions | `GRAM-` |
 | [design/components.md](design/components.md) | Canvas and canvas chrome with exact styles; shape silhouettes; icon paths | `COMP-` |
 | [design/components-document.md](design/components-document.md) | Library, rail, document pane, block rows, menus, selected rows, the selection bar, marks, the Full width switch, layout control | `CDOC-` |

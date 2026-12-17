@@ -24,7 +24,7 @@ GRAM-002 — The radius inventory is exhaustive ([tokens.json](tokens.json) `rad
 - 999px (`pill`): the `Viewing map` pill.
 - 2px: small marks, namely resize handles, the marquee, the dock's color dot, highlighter marks and the border preview.
 
-Circles (50%) are reserved for marks: connection dots, endpoint handles, anchor previews, the type badge, the status dot, the opacity thumb and stops, and collaborator initials. The shape kinds rounded square (14px), circle and oval (50%) are user content. Nothing else is rounded.
+Circles (50%) are reserved for marks: connection dots, endpoint handles, anchor previews, the status dot, the opacity thumb and stops, and collaborator initials. The shape kinds rounded square (14px), circle and oval (50%) are user content. Nothing else is rounded.
 
 GRAM-003 — There is one chrome family. Anything that floats (the dock, zoom widget, toolbar, flyouts, popovers, menus, chips, the toast and dialogs) floats by a 1px hairline ring and a soft blur, in three steps: `shadow.float`, `shadow.pop` and `shadow.modal` ([SYS-030](system.md)). Floating chrome never draws a CSS border. There are no cards, sheets or bubble metaphors, and no pointer arrows.
 
@@ -56,11 +56,11 @@ GRAM-014 — Teal is user paint only. It is one option in the shape-fill and arr
 
 GRAM-015 — The question palette is a closed set of four: Yellow (factory default), Peach, Lilac and Sage. A node stores the swatch's hex (`#F7D774`, `#FCE7DA`, `#EBE3F0`, `#DDEFE7`), and the paint table renders it per theme ([SYS-008](system.md), [tokens.json](tokens.json) `paint.fill`). No UI offers a question any other fill.
 
-GRAM-016 — Badge = type, fill = the user's. The system draws the `?` badge on every question and attaches no meaning to any fill or opacity, ever. Nothing on the canvas ever indicates "answered".
+GRAM-016 — Fill = the user's. The system attaches no meaning to any fill or opacity, ever. Nothing on the canvas ever indicates "answered".
 
 GRAM-017 — The selection outline (`0 0 0 2px accent`, screen-fixed) is the only persistent system emphasis that the user's own state puts on a node. The member highlight uses the same outline at `accent-line`. The one other emphasis a node can wear is a presence outline in a collaborator ink (GRAM-033), which lasts only while that person is present and selecting it.
 
-GRAM-018 — Ink (`ink`, hover `ink-hover`, text `on-ink`) is for primary acts: dark buttons, the badge, the pill, the toast, the `Share` button, and the `Present` button. Secondary actions are a 1px `line-strong` ring on `surface`, or ghost text in `text-2`. The `danger` color is for destructive menu rows and failure notes only. Destructive confirm buttons are ink, not red. `success` is for the saved dot only.
+GRAM-018 — Ink (`ink`, hover `ink-hover`, text `on-ink`) is for primary acts: dark buttons, the pill, the toast, the `Share` button, and the `Present` button. Secondary actions are a 1px `line-strong` ring on `surface`, or ghost text in `text-2`. The `danger` color is for destructive menu rows and failure notes only. Destructive confirm buttons are ink, not red. `success` is for the saved dot only.
 
 GRAM-033 — Collaborator inks are a closed set of six ([tokens.json](tokens.json) `collab`): Rust `#C2570C`, Raspberry `#B8336A`, Forest `#2E7D32`, Lagoon `#0E7C86`, Violet `#7A4FC2` and Umber `#8A5A2B`. They are used only for presence marks: initials, remote pointers and their name tags, remote selection outlines and halos, editing tags, and document caret bars ([COLLAB-040](../product/collaboration.md)). They are deep enough to carry white text in both themes. They stay apart from Signal blue, from every paint fill, and from `danger` and `success`. No other UI uses them, and no user may pick them.
 
@@ -73,7 +73,7 @@ GRAM-036 — Highlighter yellow (`highlight`) is the user's own mark on body tex
 
 ### Marks and motion
 
-GRAM-019 — Canvas marks are screen-fixed. Outlines, handles, dots, guide strokes and dash patterns are specified in screen px and divided by the zoom when drawn inside the scaled canvas. The type badge is the exception: it scales with the node down to an 11px floor.
+GRAM-019 — Canvas marks are screen-fixed. Outlines, handles, dots, guide strokes and dash patterns are specified in screen px and divided by the zoom when drawn inside the scaled canvas.
 
 GRAM-020 — Mark state changes are same-frame cuts. Nothing about selection marks or the member highlight animates. The only animated node treatment is the arrival flash's fade.
 
@@ -105,7 +105,7 @@ GRAM-030 — Toasts are one sentence or fragment with no period, often with an e
 
 GRAM-031 — A control that needs a visible disabled state uses opacity and `cursor: default`, and it never greys its ink. The opacity is 0.3 for dock undo/redo and Reverse, 0.4 for Paste style, and 0.5 for Send sign-in link.
 
-GRAM-032 — Where a user's own content is translucent (fill opacity), the chrome around it never follows: badge, border and text stay opaque.
+GRAM-032 — Where a user's own content is translucent (fill opacity), the chrome around it never follows: border and text stay opaque.
 
 ## Out of scope
 

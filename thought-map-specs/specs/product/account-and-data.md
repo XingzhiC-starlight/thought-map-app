@@ -35,7 +35,7 @@ ACCT-021 — If the load fails (network error, server error, malformed data), th
 
 ACCT-022 — An account with no canvases and no folders loads as the empty world: the workspace page with the create tile ([WS-002](workspace.md)); nothing is written until the user's first act.
 
-ACCT-023 — A missing preferences record yields factory preferences: `atHome true`, `curCanvasId null`, `homeView 'grid'`, `homeLoc null`, both settings on, the factory working choices and setups ([OM-033](object-model.md), [OM-034](object-model.md)).
+ACCT-023 — A missing preferences record yields factory preferences: `atHome true`, `curCanvasId null`, `homeView 'grid'`, `homeLoc null`, the grid on, the factory working choices and setups ([OM-033](object-model.md), [OM-034](object-model.md)).
 
 ACCT-024 — Missing fields default: a placement without a view opens at the fresh-canvas posture ([OM-038](object-model.md)); missing style fields on a node default as in [CLIP-011](canvas-clipboard.md); an edge missing anchors, routing, bend or style takes the defaults of [CLIP-011](canvas-clipboard.md).
 

@@ -80,7 +80,7 @@ COPY-041 — Floating toolbar chips: `Copy style`, `Paste`, `→ Shape`, `→ N 
 
 COPY-042 — Section popover: title `In this document · Section 0N`, `Jump to section 0N`, `Remove from this document`. Section chip note: `Already in this document`. Workspace chip label: `Release to move into "<folder>"`.
 
-COPY-043 — MAP SETTINGS: eyebrow `Map settings`; rows `Show type badge on questions`, `Grid`. Workspace: title `Thought Map`, page heading `Canvases`, create tile and row `New canvas`. Pill `Viewing map`. Eyebrows `Library`, `Presentation`. The rail's Library tile reads `Library`.
+COPY-043 — MAP SETTINGS: eyebrow `Map settings`; row `Grid`. Workspace: title `Thought Map`, page heading `Canvases`, create tile and row `New canvas`. Pill `Viewing map`. Eyebrows `Library`, `Presentation`. The rail's Library tile reads `Library`.
 
 COPY-044 — Selection bar ([EDIT-063](../product/documents-editing.md)): the Turn into chip `Text ▾`, `Bullet list ▾`, `Numbered list ▾`, or `Turn into ▾` when the selected blocks differ; its menu rows `Text`, `Bullet list`, `Numbered list`.
 
@@ -100,7 +100,7 @@ COPY-061 — Toolbar: `Fill color`, `Question fill — palette only`, `Border`, 
 
 COPY-062 — Arrow bar: `End A — where the drag started: <arrowhead|no head|mixed>`, `End B — where the drag dropped: <…>` (each with ` — applies to all N selected arrows` for multi-selections); `Reverse` / `Reverse — only for single-head arrows`; `Line type`; `Thickness`; `Arrow color`; `Insert shape`; `Delete arrow — ⌫` / `Delete arrows — ⌫`. Popover buttons: `Arrowhead`, `No head`, `Straight`, `Rectangular — elbow`, `Curved (default)`, `Solid (default)`, `Dashed`, `Dotted`, `1 px`, `1.5 px`, `2 px`, `3 px`, `4.5 px`.
 
-COPY-063 — Canvas and overlays: `Question` (badge); the document's full name (frame tab); `Open document` (frame bar chip); `Zoom to fit`; `Map settings`; `Full document — [`; `Split`; `Full map — ]`.
+COPY-063 — Canvas and overlays: the document's full name (frame tab); `Open document` (frame bar chip); `Zoom to fit`; `Map settings`; `Full document — [`; `Split`; `Full map — ]`.
 
 COPY-064 — Library and document: `Canvases — "<canvas name>" keeps its state` (compass and title); `Collapse library`; `Open the library (closes the document)`; `Expand library` (the Library tile with no document open); `Document actions`; `Insert block below`; `Block actions`; `Full width` / `Standard width` (the Full width switch); `Turn into`, `Bold — ⌘B`, `Highlight — ⇧⌘H` (the selection bar); the presentation tile `Presentation — N slides` / `Presentation — 1 slide`.
 

@@ -6,7 +6,7 @@ The editable infinite canvas inside one canvas record: the tool dock and its fly
 
 ## Worked example
 
-Mei presses `Q`. The Question tool arms with its working color, yellow. She clicks on empty canvas: a 210×88 yellow square appears centered on the click, wearing a small dark "?" badge at its top-left corner, and a text editor opens inside it. She types "Why do we remember emotional events more vividly?" and presses Enter. The tool is already back to Select. She picks the Shape tool, chooses the circle and the sage color in its flyout, and clicks: a 130×130 sage circle appears. She resizes it to 240×96; from now on every new shape she places is 240×96 until she resizes again. She scrolls to pan, holds ⌘ and scrolls to zoom around the cursor, and presses ⌘Z twice to undo the resize and the circle's creation.
+Mei presses `Q`. The Question tool arms with its working color, yellow. She clicks on empty canvas: a 210×88 yellow square appears centered on the click, and a text editor opens inside it. She types "Why do we remember emotional events more vividly?" and presses Enter. The tool is already back to Select. She picks the Shape tool, chooses the circle and the sage color in its flyout, and clicks: a 130×130 sage circle appears. She resizes it to 240×96; from now on every new shape she places is 240×96 until she resizes again. She scrolls to pan, holds ⌘ and scrolls to zoom around the cursor, and presses ⌘Z twice to undo the resize and the circle's creation.
 
 ## Behaviors
 
@@ -57,15 +57,15 @@ CANVAS-017 — A press on an existing node or arrow while a creation tool is arm
 
 ### Nodes
 
-CANVAS-018 — Every question renders a "?" type badge at its top-left corner, offset (−7, −7) canvas units, 16×16 canvas units, scaling with the node but with a screen-size floor: it is scaled up by `max(1, 11 / (16 × zoom))` so it never renders smaller than about 11 screen px (below 68.75% zoom it stops shrinking). The badge renders wherever the canvas renders, including the read-only map, and never in any document surface. It is system-drawn and no styling operation can override it; conversion moves it instantly. Tooltip `Question`.
+CANVAS-018 — Withdrawn by [NEW-82](../_extraction-notes.md). Questions wear no type badge.
 
-CANVAS-019 — The badge is hidden when the `Show type badge on questions` setting is off (default on).
+CANVAS-019 — Withdrawn by [NEW-82](../_extraction-notes.md). There is no badge to hide.
 
 CANVAS-020 — Node text renders in the body face, weight 500 (700 when bold), at the node's text size, line-height 1.35, aligned by `align`, wrapping within the node (including inside long words), and clipped at the node's bounds. Rectangular kinds (square, rounded square, circle, oval) render as boxes; the other eight kinds render as the kind's silhouette with per-kind text padding ([COMP-022](../design/components.md)).
 
 CANVAS-021 — A node is "flat" when its fill is `none` or its kind draws as a silhouette; flat nodes have no shadow. A filled rectangular-kind node carries the soft resting shadow. The rule is keyed on fill presence and unchanged by fill opacity.
 
-CANVAS-022 — Fill opacity applies to the fill color's alpha only (`opacity / 100`); border, text and badge render at full opacity.
+CANVAS-022 — Fill opacity applies to the fill color's alpha only (`opacity / 100`); border and text render at full opacity.
 
 CANVAS-023 — Nodes render in stacking order (later nodes on top); creation and paste append on top; Bring to front and Send to back move the selected nodes to either end ([SEL-045](canvas-selection.md)). Arrows render beneath all nodes, and document frames beneath all arrows ([FRAME-012](document-frames.md)).
 
@@ -95,9 +95,9 @@ CANVAS-033 — Pan and zoom changes are never undoable and never dismiss the mem
 
 ### Map settings
 
-CANVAS-034 — The gear (tooltip `Map settings`) toggles the MAP SETTINGS popover above the widget ([COMP-052](../design/components.md)): the eyebrow `MAP SETTINGS`, two checkbox rows `Show type badge on questions` and `Grid` (both default on), and past a hairline the account rows when there are any ([ACCT-030](account-and-data.md)). Clicking a row toggles its setting. These two checkboxes are the only settings in the product.
+CANVAS-034 — The gear (tooltip `Map settings`) toggles the MAP SETTINGS popover above the widget ([COMP-052](../design/components.md)): the eyebrow `MAP SETTINGS`, one checkbox row `Grid` (default on), and past a hairline the account rows when there are any ([ACCT-030](account-and-data.md)). Clicking the row toggles the grid. This checkbox is the only setting in the product.
 
-CANVAS-035 — Both settings are account-wide preferences and apply to every canvas and to the read-only map alike.
+CANVAS-035 — The grid setting is an account-wide preference and applies to every canvas and to the read-only map alike.
 
 CANVAS-036 — Opening MAP SETTINGS closes any floating-toolbar popover, block menu, library menu and flyout. It dismisses on any outside mousedown or Esc ([KEY-010](keyboard.md)).
 
@@ -135,4 +135,4 @@ CANVAS-050 — With a yellow question selected and the floating toolbar showing,
 
 ## Out of scope
 
-Containment outside document frames: no node is ever inside another, and moving a shape never moves the nodes drawn on top of it; a document's frame is the one container, and it is not a node ([document-frames.md](document-frames.md)). Styles and exact dimensions of the dock, flyouts, badge, grid and widgets ([components.md](../design/components.md)); selection, marks and the floating toolbar ([canvas-selection.md](canvas-selection.md)); arrows ([canvas-arrows.md](canvas-arrows.md)); clipboard ([canvas-clipboard.md](canvas-clipboard.md)); snapping ([canvas-snapping.md](canvas-snapping.md)); the read-only map ([split-view.md](split-view.md)).
+Containment outside document frames: no node is ever inside another, and moving a shape never moves the nodes drawn on top of it; a document's frame is the one container, and it is not a node ([document-frames.md](document-frames.md)). Styles and exact dimensions of the dock, flyouts, grid and widgets ([components.md](../design/components.md)); selection, marks and the floating toolbar ([canvas-selection.md](canvas-selection.md)); arrows ([canvas-arrows.md](canvas-arrows.md)); clipboard ([canvas-clipboard.md](canvas-clipboard.md)); snapping ([canvas-snapping.md](canvas-snapping.md)); the read-only map ([split-view.md](split-view.md)).

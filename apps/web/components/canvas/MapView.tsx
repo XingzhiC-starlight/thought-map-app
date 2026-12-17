@@ -551,7 +551,6 @@ export function MapView() {
                 highlighted={highlight.has(n.id)}
                 minted={s.minted.has(n.id)}
                 target={(g?.kind === "arrow" || g?.kind === "reanchor") && g.target === n.id}
-                badge={settings.showTypeBadge}
                 note={n.type === "question" && !view.sectionOf(n.id) && written(view, n.id)}
                 editing={s.editing === n.id}
                 cursor={nodeCursor}

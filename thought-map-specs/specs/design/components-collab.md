@@ -28,7 +28,7 @@ CCOL-010 — Remote pointer: an SVG 14×18 drawn with its tip at the person's ca
 
 CCOL-011 — Remote selection: a node another person has selected gets `outline: 2px solid <ink>; outline-offset: 3px` (both divided by zoom) around its bounding box, whatever its kind, coexisting with the selection or member box-shadow of [COMP-012](components.md). An arrow they have selected draws its halo path ([COMP-033](components.md)) in their ink at alpha 0.3 instead of transparent.
 
-CCOL-012 — Editing tag: while another person edits a node's text, the name tag of CCOL-010 is drawn with its bottom-left corner 6px above the node's top-left corner (above the type badge), pointer-events none, z 21.
+CCOL-012 — Editing tag: while another person edits a node's text, the name tag of CCOL-010 is drawn with its bottom-left corner 6px above the node's top-left corner, pointer-events none, z 21.
 
 ### Document marks
 

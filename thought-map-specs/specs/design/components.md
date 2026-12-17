@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Every surface that renders on or over the canvas, with exact dimensions and styles: the frame and grid, nodes and their silhouettes, badge, selection marks, arrows and previews, guide marks, the tool dock and flyouts, the floating toolbar and its popovers, the zoom widget and MAP SETTINGS, the `VIEWING MAP` pill, the section popover, the section chip, document frames and their tabs, the compass, and every icon path. Document-pane and library surfaces are in [components-document.md](components-document.md); the workspace page in [components-workspace.md](components-workspace.md); dialogs, toast and status word in [components-dialogs.md](components-dialogs.md). Colors and sizes reference [tokens.json](tokens.json) by name where useful; literal values are given so nothing needs lookup. IDs: `COMP-`.
+Every surface that renders on or over the canvas, with exact dimensions and styles: the frame and grid, nodes and their silhouettes, selection marks, arrows and previews, guide marks, the tool dock and flyouts, the floating toolbar and its popovers, the zoom widget and MAP SETTINGS, the `VIEWING MAP` pill, the section popover, the section chip, document frames and their tabs, the compass, and every icon path. Document-pane and library surfaces are in [components-document.md](components-document.md); the workspace page in [components-workspace.md](components-workspace.md); dialogs, toast and status word in [components-dialogs.md](components-dialogs.md). Colors and sizes reference [tokens.json](tokens.json) by name where useful; literal values are given so nothing needs lookup. IDs: `COMP-`.
 
 The visual layer follows the Quiet Ink system in [system.md](system.md), [grammar.md](grammar.md) and [tokens.json](tokens.json): colors, faces, type sizes and weights, radii, shadows, and the size of chrome controls. Where a literal value below disagrees, those files and the stylesheets that implement them win ([SYS-050](system.md)). Layout and behavior here stand: positions, offsets, hit areas, slide units, and every rule about what happens.
 
 ## Worked example
 
-At 80% zoom a selected 210×88 yellow question renders as a card with 4px corners, filled with `paint.fill.yellow` and lifted by `shadow.node`. Its text is Inter 500 14px, centered, in `paint.text.ink`. An 18px ink `?` disc sits on its top-left corner, ringed in the canvas color. A 2px Signal outline (2.5 canvas units at this zoom) traces its edge. Four 10×10 screen-px handles sit on its corners, white with a 1.5px Signal ring and 2px corners, and four 7px Signal dots sit 14 screen px outside each edge midpoint. The toolbar floats 48px above it on `surface-raised`, with 10px corners, `shadow.pop`, 4px padding, and 28×28 cells with 6px corners.
+At 80% zoom a selected 210×88 yellow question renders as a card with 4px corners, filled with `paint.fill.yellow` and lifted by `shadow.node`. Its text is Inter 500 14px, centered, in `paint.text.ink`. A 2px Signal outline (2.5 canvas units at this zoom) traces its edge. Four 10×10 screen-px handles sit on its corners, white with a 1.5px Signal ring and 2px corners, and four 7px Signal dots sit 14 screen px outside each edge midpoint. The toolbar floats 48px above it on `surface-raised`, with 10px corners, `shadow.pop`, 4px padding, and 28×28 cells with 6px corners.
 
 ## Behaviors
 
@@ -28,7 +28,7 @@ COMP-011 — Node text: body face, weight 500 (700 bold), size = textSize (12/14
 
 COMP-012 — Resting shadow for a filled rectangular node: `0 2px 10px rgba(58,42,20,0.10)`. Flat nodes (fill `none` or silhouette kinds): none. Box-shadow carries the node's emphasis states in this precedence: selected → `0 0 0 (2/zoom)px #5E452C`; minted → `0 0 0 2px #FFFFFF, 0 0 0 4px #7BC8B2`; arrow target → `0 0 0 2px #A97415`; member-highlighted → `0 0 0 (2/zoom)px #5E452C`; else the resting shadow or none. The transition is `box-shadow 1.2s ease` except while minted or highlighted (then none), so the flash fades and highlight changes cut.
 
-COMP-013 — The type badge: absolute at top −7, left −7 (canvas units), 16×16, background `#3A2A14`, glyph `?` in the heading face 800 at 10px, color `#FBF8F2`, centered, shadow `0 1px 3px rgba(58,42,20,0.35)`, z 2, `transform: scale(max(1, 11 / (16 × zoom)))` with `transform-origin 100% 100%`.
+COMP-013 — Withdrawn by [NEW-82](../_extraction-notes.md).
 
 COMP-014 — The in-place node editor: a textarea over the node at (x, y), width w, min-height h, padding 10px 12px, the node's font settings (face, weight, size, line-height 1.35, align, color), transparent background, no border, no resize handle, overflow hidden, z 5, auto-grown to its content on every input.
 

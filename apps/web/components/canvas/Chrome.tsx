@@ -167,15 +167,11 @@ export function MapSettingsPanel() {
   const settings = useWorld((w) => w.preferences.settings);
   const ref = useRef<HTMLDivElement>(null);
   useOutside(ref, () => ctl.shell.set({ settings: false }));
-  const toggle = (key: "showTypeBadge" | "grid") => ctl.setPrefs({ settings: { ...settings, [key]: !settings[key] } });
   const account = ctl.account;
   return (
     <div className="map-settings" ref={ref} onPointerDown={(e) => e.stopPropagation()}>
       <div className="eyebrow">Map settings</div>
-      <button className="check-row" onClick={() => toggle("showTypeBadge")}>
-        <span className={settings.showTypeBadge ? "check on" : "check"}>{settings.showTypeBadge ? "✓" : ""}</span>Show type badge on questions
-      </button>
-      <button className="check-row" onClick={() => toggle("grid")}>
+      <button className="check-row" onClick={() => ctl.setPrefs({ settings: { grid: !settings.grid } })}>
         <span className={settings.grid ? "check on" : "check"}>{settings.grid ? "✓" : ""}</span>Grid
       </button>
       {(account.email || account.signOut || account.deleteAccount) && (

@@ -12,11 +12,11 @@ Mei drags a marquee across three yellow questions. Each gets a thin dark outline
 
 ### Selecting
 
-SEL-001 — Selection acts only while the canvas is editable ([SPLIT-001](split-view.md)). A press on a document frame's tab selects the frame alone ([FRAME-020](document-frames.md)); a press elsewhere inside a frame is a press on the ground or the item there. A left press on a node selects it alone (replacing the selection) unless it is already selected, in which case the selection is kept. Shift-press toggles the node in or out of the selection without starting a move. Any node selection clears the edge selection and the frame selection, and vice versa.
+SEL-001 — Selection acts only while the canvas is editable ([SPLIT-001](split-view.md)). A press on a document frame's tab selects the frame alone ([FRAME-020](document-frames.md)); so does a press on its empty inside, unless Shift, ⌘ or Ctrl is held; a press on a node or arrow inside a frame is a press on that item. A left press on a node selects it alone (replacing the selection) unless it is already selected, in which case the selection is kept. Shift-press toggles the node in or out of the selection without starting a move. Any node selection clears the edge selection and the frame selection, and vice versa.
 
 SEL-002 — A press on a node while a creation tool is armed never selects or moves that node: it creates a new node on top of it ([CANVAS-017](canvas.md)).
 
-SEL-003 — A left press on empty canvas with Select armed clears both selections, closes any toolbar popover, and starts a marquee from the press point. The marquee rect spans press point to pointer. On release, if the rect exceeds 4 canvas units in width or height, every node whose box intersects the rect becomes the selection; otherwise the selection stays empty.
+SEL-003 — A left press on empty canvas with Select armed clears both selections, closes any toolbar popover, and starts a marquee from the press point. Inside a frame the press needs Shift, ⌘ or Ctrl held to start one; without them it selects and moves the frame ([FRAME-020](document-frames.md)). The marquee rect spans press point to pointer. On release, if the rect exceeds 4 canvas units in width or height, every node whose box intersects the rect becomes the selection; otherwise the selection stays empty.
 
 SEL-004 — `⌘A` selects every node, clears the edge selection and dismisses the member highlight ([SPLIT-032](split-view.md)).
 

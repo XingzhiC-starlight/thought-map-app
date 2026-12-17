@@ -68,8 +68,8 @@ export function NoteCard({ view, question }: { view: CanvasView; question: Quest
       {origin && (
         <div className="note-origin">
           {follows
-            ? `From ${sourceName(origin.source)}. Edits to the card show up here.`
-            : `From ${sourceName(origin.source)}, then edited on the map, so edits to the card no longer show up here.`}
+            ? `From ${sourceName(origin.source)}`
+            : `From ${sourceName(origin.source)} · edited on the map · no longer follows its card`}
         </div>
       )}
     </div>

@@ -171,7 +171,7 @@ export function IdeatorConnector() {
   const name = feed?.source.name ?? "Ideator";
   const count = feed?.cards.length ?? 0;
   const state =
-    status === "online" ? `Running · ${count === 1 ? "1 card" : `${count} cards`}` : status === "connecting" ? "Connecting…" : "Not running. Open Ideator Local to connect.";
+    status === "online" ? `Running · ${count === 1 ? "1 card" : `${count} cards`}` : status === "connecting" ? "Connecting…" : "Not running";
   return (
     <div className="ideator" ref={ref} onPointerDown={(e) => e.stopPropagation()}>
       {open && (
@@ -180,10 +180,9 @@ export function IdeatorConnector() {
           <div className={`ideator-state ${status}`}>{state}</div>
           {linked ? (
             <>
-              <p className="ideator-text">Each card shows here as a question: its title is the question, and the rest is the question’s note.</p>
               {last && last.diverged > 0 && (
                 <p className="ideator-text">
-                  {last.diverged === 1 ? "1 question was" : `${last.diverged} questions were`} edited on the map, so changes to {last.diverged === 1 ? "its card no longer reach it" : "their cards no longer reach them"}.
+                  {last.diverged === 1 ? "1 question edited on the map no longer follows its card" : `${last.diverged} questions edited on the map no longer follow their cards`}
                 </p>
               )}
               <button className="popover-action" onClick={() => (linkCanvas(null), setOpen(false))}>
@@ -192,15 +191,13 @@ export function IdeatorConnector() {
             </>
           ) : ctl.canEdit() ? (
             <>
-              <p className="ideator-text">
-                {link ? "Cards go to another map now. Link this map to send them here instead." : "Link this map to bring your Ideator cards onto it as questions."}
-              </p>
+              {link && <p className="ideator-text">Cards go to another map now.</p>}
               <button className="popover-action" onClick={() => (linkCanvas(ctl.session.id), setOpen(false))}>
                 {link ? "Link this map instead" : "Link this map"}
               </button>
             </>
           ) : (
-            <p className="ideator-text">You can only view this map, so cards can’t be added to it.</p>
+            <p className="ideator-text">You can only view this map.</p>
           )}
         </div>
       )}

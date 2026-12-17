@@ -1,10 +1,12 @@
 /*
  * Thought Map design system — "Quiet Ink". The token sheet is thought-map-specs/specs/design/tokens.json;
  * this file is its CSS form. Three layers: neutral ink and paper for chrome, one Signal accent for every
- * system mark, and the paint table for what the user puts on the canvas. There is one theme, light.
+ * system mark, and the paint table for what the user puts on the canvas. Day is the default; night applies
+ * when the html element carries data-theme="night", and a subtree marked data-theme="day" stays day (SYS-007).
  */
 
-:root {
+:root,
+[data-theme="day"] {
   color-scheme: light;
 
   --bg-app: #f2f2f2;
@@ -68,6 +70,82 @@
   --paint-text-sepia: #8a6a43;
   --paint-text-white: #ffffff;
   --paint-text-coral: #d0604a;
+  --paint-on-fill-ink: #1c1c1a;
+  --paint-on-fill-gray: #8b8984;
+  --paint-on-fill-sepia: #8a6a43;
+  --paint-on-fill-white: #ffffff;
+  --paint-on-fill-coral: #d0604a;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+
+  --bg-app: #1a1a19;
+  --bg-sidebar: #1f1f1e;
+  --canvas: #1a1a19;
+  --canvas-dot: rgba(255, 255, 255, 0.075);
+  --surface: #222221;
+  --surface-raised: #2a2a29;
+  --surface-sunken: #181817;
+  --hover: rgba(255, 255, 255, 0.055);
+  --active: rgba(255, 255, 255, 0.095);
+  --line: #2f2f2d;
+  --line-strong: #3d3d3a;
+
+  --text: #e6e4df;
+  --text-2: #b3b1ab;
+  --text-3: #85837e;
+  --text-4: #5a5955;
+
+  --ink: #e6e4df;
+  --ink-hover: #ffffff;
+  --on-ink: #1a1a19;
+
+  --accent: #7b93f5;
+  --accent-hover: #93a7f8;
+  --accent-text: #a2b4ff;
+  --accent-soft: rgba(123, 147, 245, 0.16);
+  --accent-line: rgba(123, 147, 245, 0.6);
+
+  --danger: #f0766d;
+  --success: #4cc38a;
+  --text-selection: rgba(123, 147, 245, 0.32);
+  --highlight: #5a4a17;
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  --shadow-node: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 10px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 36px rgba(0, 0, 0, 0.4), 0 40px 96px rgba(0, 0, 0, 0.55);
+
+  /* Night desk: the fills keep their hue as dimmed paper, so text on a fill (on-fill) stays dark ink. */
+  --paint-fill-yellow: #d6c58b;
+  --paint-fill-peach: #d6beb2;
+  --paint-fill-lilac: #c3bdd3;
+  --paint-fill-sage: #b6c9bd;
+  --paint-fill-white: #d5d4d0;
+  --paint-fill-mist: #bfbebb;
+  --paint-fill-coral: #cf7d69;
+  --paint-fill-teal: #69aa97;
+  --paint-fill-mauve: #9b91b8;
+  --paint-fill-ink: #3a3a37;
+  --paint-stroke-ink: #d9d8d4;
+  --paint-stroke-line: #4a4946;
+  --paint-stroke-edge: #8a8781;
+  --paint-stroke-deep: #b8b6b1;
+  --paint-stroke-coral: #e9846c;
+  --paint-stroke-teal: #5cbca0;
+  --paint-stroke-gray: #6d6c68;
+  --paint-text-ink: #e6e4df;
+  --paint-text-gray: #8b8984;
+  --paint-text-sepia: #c9a47a;
+  --paint-text-white: #ffffff;
+  --paint-text-coral: #f08a73;
+  --paint-on-fill-ink: #1c1c1a;
+  --paint-on-fill-gray: #5f5e5a;
+  --paint-on-fill-sepia: #6b5233;
+  --paint-on-fill-white: #ffffff;
+  --paint-on-fill-coral: #a4472f;
 }
 
 :root {

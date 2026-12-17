@@ -8,19 +8,21 @@ The visual layer follows the Quiet Ink system in [system.md](system.md), [gramma
 
 ## Worked example
 
-Top right of the map, left of the layout control, two 26px circles overlap slightly: a Violet `JU` and a Forest `AR`, each ringed in the canvas color. The ink `Share` button follows. Over the map a small Violet arrow with a Violet tag reading "jun" drifts toward a question. The question already wears a thin Violet outline, 3px outside its own edge, because Jun has it selected. On the page beside it, a 2px Forest bar runs down the left edge of the gutter next to the paragraph Ari is typing in.
+Top right of the map, left of the layout control, two 26px circles overlap slightly: a Violet `JU` and a Forest `AR`, each ringed in the canvas color. A sunken moon button and the ink `Share` button follow. Over the map a small Violet arrow with a Violet tag reading "jun" drifts toward a question. The question already wears a thin Violet outline, 3px outside its own edge, because Jun has it selected. On the page beside it, a 2px Forest bar runs down the left edge of the gutter next to the paragraph Ari is typing in.
 
 ## Behaviors
 
 ### Presence strip
 
-CCOL-001 — Strip: absolute in the shell's main region at top 14 and right 14, or — while the layout control shows ([CDOC-060](components-document.md)) — 8px left of the leftmost of that control and the Full width switch ([CDOC-076](components-document.md)); flex, centered, height 26, z 40, pointer-events only on its squares and button. Order left to right: the initials squares, the `+N` square, the `Share` button with 8px before it.
+CCOL-001 — Strip: absolute in the shell's main region at top 14 and right 14, or — while the layout control shows ([CDOC-060](components-document.md)) — 8px left of the leftmost of that control and the Full width switch ([CDOC-076](components-document.md)); flex, centered, height 26, z 40, pointer-events only on its squares and buttons. Order left to right: the initials squares, the `+N` square, the night switch (CCOL-005), the `Share` button with 8px before it.
 
 CCOL-002 — Initials square: 24×24, background the person's ink, text `#FFFFFF` in the label face 8.5px, weight 700, letter-spacing 0.06em, centered, radius 0, `box-shadow: 0 0 0 1.5px #FFFFFF, 0 1px 3px rgba(58,42,20,0.18)`, cursor pointer when the click can act, default otherwise. Squares overlap by 4px (`margin-left: −4px` after the first); the leftmost sits on top.
 
 CCOL-003 — `+N` square: the same footprint and ring, background white, `1px solid #9A7B4F`, ink `#5E452C`, label face 8.5px 700, cursor default.
 
 CCOL-004 — `Share` button: height 26, padding 0 12px, white, `1px solid #9A7B4F`, the rest shadow, radius 0, heading face 800 11.5px `#3A2A14`, cursor pointer, hover background `--primary-50`; tooltip `Share`.
+
+CCOL-005 — Night switch ([SYS-007](system.md)): 30×30, margin-left 10, radius 8, `surface-sunken` with an inset 1px `line` ring and no border, glyph `text-3` stepping to `text` on hover, cursor pointer; the moon and sun glyphs of [CWS-045](components-workspace.md). Tooltip `Night mode` by day, `Day mode` at night ([COPY-068](motion-and-copy.md)). Pressing it starts no gesture on the map.
 
 ### Canvas marks (screen-fixed: divide px by zoom)
 

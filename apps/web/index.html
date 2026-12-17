@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Thought Map</title>
     <meta name="description" content="Map the questions. Compile the answers." />
+    <script>
+      try {
+        if (localStorage.getItem("thought-map-theme") === "night") document.documentElement.dataset.theme = "night";
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

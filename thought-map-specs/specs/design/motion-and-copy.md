@@ -104,9 +104,9 @@ COPY-063 — Canvas and overlays: the document's full name (frame tab); `Open do
 
 COPY-064 — Library and document: `Canvases — "<canvas name>" keeps its state` (compass and title); `Collapse library`; `Open the library (closes the document)`; `Expand library` (the Library tile with no document open); `Document actions`; `Insert block below`; `Block actions`; `Full width` / `Standard width` (the Full width switch); `Turn into`, `Bold — ⌘B`, `Highlight — ⇧⌘H` (the selection bar); the presentation tile `Presentation — N slides` / `Presentation — 1 slide`.
 
-COPY-065 — Workspace: `Canvases` (compass and title); `Rows`; `Tiles`; `Account`; `New canvas`; `Canvas actions`; `Folder actions`; `Double-click to rename`; `Back to Canvases`.
+COPY-065 — Workspace: `Canvases` (compass and title); `Rows`; `Tiles`; `Night mode` / `Day mode` (the night switch, by day and at night); `Account`; `New canvas`; `Canvas actions`; `Folder actions`; `Double-click to rename`; `Back to Canvases`.
 
-COPY-068 — Presence: `Share` (the `Share` button); initials squares `<name> — editing` / `<name> — viewing`, then ` · in "<document>"`, then ` · click to go there` ([COLLAB-032](../product/collaboration.md)); `+N` lists names joined by `, `.
+COPY-068 — Presence: `Night mode` / `Day mode` (the night switch, by day and at night); `Share` (the `Share` button); initials squares `<name> — editing` / `<name> — viewing`, then ` · in "<document>"`, then ` · click to go there` ([COLLAB-032](../product/collaboration.md)); `+N` lists names joined by `, `.
 
 COPY-069 — Presentation view: `Back to the map — Esc`; `Present`; `Download PDF`; `Slide actions` ([PRES-023](../product/presentation.md) to [PRES-061](../product/presentation.md)).
 

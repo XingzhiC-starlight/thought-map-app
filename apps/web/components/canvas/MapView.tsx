@@ -11,6 +11,7 @@ import {
   boxOf,
   center,
   contains,
+  drawnFill,
   edgeGeometry,
   insideWholly,
   intersects,
@@ -22,7 +23,7 @@ import {
   unionBox,
   type Point,
 } from "./geometry";
-import { paint } from "@/lib/paint";
+import { paint, textRole } from "@/lib/paint";
 import { NodeView } from "./NodeView";
 import { RESIZE_CURSOR, floorSize, framesInOrder, members, planMove, resizeHits, resizedFrame, written, type Handle } from "./ops";
 import { useShell, type Gesture, type ShellState } from "./shell";
@@ -899,7 +900,7 @@ function NodeEditor({ id }: { id: NodeId }) {
       ref={ref}
       className="node-editor"
       value={text}
-      style={{ left: node.x, top: node.y, width: node.w, minHeight: node.h, fontSize: st.textSize, fontWeight: st.bold ? 700 : 500, textAlign: st.align, color: paint(st.textColor, "text") }}
+      style={{ left: node.x, top: node.y, width: node.w, minHeight: node.h, fontSize: st.textSize, fontWeight: st.bold ? 700 : 500, textAlign: st.align, color: paint(st.textColor, textRole(drawnFill(st), st.opacity)) }}
       onChange={(e) => {
         setText(e.target.value);
         ctl.editText(e.target.value);

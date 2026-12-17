@@ -40,7 +40,7 @@ function useCanvasName(): string {
   return useWorld((w) => w.canvases.find((c) => c.id === ctl.session.id)?.name ?? "");
 }
 
-/** CPRS-020, CPRS-021: one slide at 1280 × 720 slide units; the caller scales it. */
+/** CPRS-020, CPRS-021: one slide at 1280 × 720 slide units; the caller scales it. SYS-051: always in day colors. */
 export function SlidePage({ slide, view, titleSlot, editingTitle }: { slide: Slide; view: CanvasView; titleSlot?: React.ReactNode; editingTitle?: boolean }) {
   const title = slideTitle(view, slide);
   const titleEl = useRef<HTMLDivElement>(null);
@@ -62,7 +62,7 @@ export function SlidePage({ slide, view, titleSlot, editingTitle }: { slide: Sli
     fit = { s, x: area.x + (area.w - bw * s) / 2 - (box.x - 24) * s, y: area.y + (area.h - bh * s) / 2 - (box.y - 24) * s };
   }
   return (
-    <div className="slide-page">
+    <div className="slide-page" data-theme="day">
       <div ref={titleEl} className={`slide-title${title.fallback ? " fallback" : ""}${editingTitle ? " editing" : ""}`}>
         {title.text}
         {titleSlot}

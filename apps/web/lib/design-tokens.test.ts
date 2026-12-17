@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { INKS } from "@/components/canvas/presence";
 
-// tokens.json is the design system's record and globals.css its CSS form: every color, paint and shadow
-// must agree.
+// tokens.json is the design system's record and globals.css its CSS form: every themed color, paint and
+// shadow must agree in both themes.
 
 const css = readFileSync(fileURLToPath(new URL("../globals.css", import.meta.url)), "utf8");
 const tokens = JSON.parse(readFileSync(fileURLToPath(new URL("../../../thought-map-specs/specs/design/tokens.json", import.meta.url)), "utf8"));
@@ -16,26 +16,26 @@ const blockAfter = (selector: string) => {
   const start = css.indexOf(selector);
   return css.slice(start, css.indexOf("\n}", start));
 };
-const light = vars(blockAfter(":root {\n  color-scheme: light;"));
+const day = vars(blockAfter(':root,\n[data-theme="day"] {'));
+const night = vars(blockAfter(':root[data-theme="night"] {'));
 
-type Token = { $value: string };
+type Token = { $value: string; $extensions: { "thoughtmap.night": string } };
 const themed: [string, Token][] = [
   ...Object.entries(tokens.color).filter(([k]) => !k.startsWith("$")).map(([k, t]) => [k, t] as [string, Token]),
-  ...["fill", "stroke", "text"].flatMap((role) => Object.entries(tokens.paint[role]).map(([k, t]) => [`paint-${role}-${k}`, t] as [string, Token])),
+  ...["fill", "stroke", "text", "on-fill"].flatMap((role) => Object.entries(tokens.paint[role]).map(([k, t]) => [`paint-${role}-${k}`, t] as [string, Token])),
   ...Object.entries(tokens.shadow).filter(([k]) => !k.startsWith("$")).map(([k, t]) => [`shadow-${k}`, t] as [string, Token]),
 ];
 
 describe("design tokens", () => {
-  it("covers every themed CSS variable", () => {
-    expect(themed.map(([k]) => k).sort()).toEqual([...light.keys()].sort());
+  it("covers every themed CSS variable in day and night", () => {
+    const names = themed.map(([k]) => k).sort();
+    expect([...day.keys()].sort()).toEqual(names);
+    expect([...night.keys()].sort()).toEqual(names);
   });
 
-  it.each(themed)("%s matches globals.css", (name, token) => {
-    expect(light.get(name)).toBe(token.$value);
-  });
-
-  it("has no dark theme", () => {
-    expect(css).not.toMatch(/data-theme|prefers-color-scheme/);
+  it.each(themed)("%s matches globals.css in day and night", (name, token) => {
+    expect(day.get(name)).toBe(token.$value);
+    expect(night.get(name)).toBe(token.$extensions["thoughtmap.night"]);
   });
 
   it("assigns the collaborator inks in token order", () => {

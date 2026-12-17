@@ -78,6 +78,8 @@ export type BlockOwner = { readonly doc: DocId } | { readonly answerOf: NodeId }
  * card's stable id there, `rev` the card revision last applied, and `applied` the fingerprint of the
  * text and answer that import wrote, so the next import can tell whether the map has edited them since.
  * `place` is the card's list whose color the import last gave the question (NEW-78), "" for none yet.
+ * `grouped` is whether the import has applied the card's stay in Archive to the question's membership
+ * (NEW-81); an origin saved before reads false, so a question NEW-78 made sage is grouped once.
  */
 export interface Origin {
   readonly source: string;
@@ -85,7 +87,11 @@ export interface Origin {
   readonly rev: string;
   readonly applied: string;
   readonly place: string;
+  readonly grouped: boolean;
 }
+/** NEW-81: what a document is to the canvas besides its content. */
+export type DocRole = "archive";
+const DOC_ROLES: readonly DocRole[] = ["archive"];
 
 /**
  * ACCT-012, NEW-28: every item kind, its field groups, and each group's fields. The single source.
@@ -133,6 +139,8 @@ export interface ItemGroups {
     place: { readonly pos: PositionKey; readonly createdAt: number };
     /** FRAME-010. */
     frame: { readonly frame: Rect };
+    /** NEW-81: written once, when the archive is made; optional, so an ordinary document stores none. */
+    role: { readonly role?: DocRole | null };
   };
   block: {
     /** OM-044: marks save and win with the text. A section marker stores none (OM-019): see GroupCodec.fallback. */
@@ -383,10 +391,17 @@ const origin: GroupCodec<G<"node", "origin">> = {
     const v = data.origin;
     if (v === undefined || v === null) return { origin: null };
     if (!isObject(v)) return bad("origin", "an origin");
-    const o = fields<Origin>(v, "origin", { source: str(""), ref: str(""), rev: str(""), applied: str(""), place: str("") });
+    const o = fields<Origin>(v, "origin", { source: str(""), ref: str(""), rev: str(""), applied: str(""), place: str(""), grouped: bool(false) });
     return isMalformed(o) ? o : { origin: o };
   },
-  encode: ({ origin: o }) => ({ origin: o ? { source: o.source, ref: o.ref, rev: o.rev, applied: o.applied, place: o.place } : null }),
+  encode: ({ origin: o }) => ({ origin: o ? { source: o.source, ref: o.ref, rev: o.rev, applied: o.applied, place: o.place, grouped: o.grouped } : null }),
+};
+/** NEW-81: a role this build does not know reads as an ordinary document, never as malformed. */
+const role: GroupCodec<G<"doc", "role">> = {
+  fallback: { role: null },
+  keys: ["role"],
+  parse: (data) => ({ role: DOC_ROLES.find((r) => r === data.role) ?? null }),
+  encode: ({ role: r }) => ({ role: r ?? null }),
 };
 
 export const SCHEMA: Schema = {
@@ -422,6 +437,7 @@ export const SCHEMA: Schema = {
     name: flat<G<"doc", "name">>({ name: "" }, { name: str("") }),
     place: flat<G<"doc", "place">>({ pos: UNPLACED, createdAt: 0 }, { pos: positionKey(UNPLACED), createdAt: num(0) }),
     frame: flat<G<"doc", "frame">>({ frame: { x: 0, y: 0, w: 0, h: 0 } }, { frame: rect({ x: 0, y: 0, w: 0, h: 0 }) }),
+    role,
   },
   block: {
     text: flat<G<"block", "text">>({ text: "", marks: [] }, { text: str(""), marks }),

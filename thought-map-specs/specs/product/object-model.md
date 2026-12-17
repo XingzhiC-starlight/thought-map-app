@@ -12,7 +12,7 @@ Mei signs in and opens her canvas "Human memory". On it sit a large circle shape
 
 ### Node
 
-OM-001 — A node is `{id, type: 'question' | 'shape', text, x, y, w, h, style}` with `style = {shape, fill, textColor, borderColor, borderStyle, textSize, bold, align, opacity}`. `x, y` is the top-left corner in canvas units (unscaled pixels), `w, h` the size in canvas units. A question made by an import also carries `origin = {source, ref, rev, applied, place}`: which connector and card it came from, the card revision last applied, a fingerprint of the text and answer that import wrote (NEW-77), and the card's list whose color the import last gave it (NEW-78). Nothing made on the map has one, and paste does not copy it.
+OM-001 — A node is `{id, type: 'question' | 'shape', text, x, y, w, h, style}` with `style = {shape, fill, textColor, borderColor, borderStyle, textSize, bold, align, opacity}`. `x, y` is the top-left corner in canvas units (unscaled pixels), `w, h` the size in canvas units. A question made by an import also carries `origin = {source, ref, rev, applied, place, grouped}`: which connector and card it came from, the card revision last applied, a fingerprint of the text and answer that import wrote (NEW-77), the card's list whose color the import last gave it (NEW-78), and whether the import has applied the card's stay in Archive to the question's membership (NEW-81); an origin saved without `grouped` reads as not grouped. Nothing made on the map has one, and paste does not copy it.
 
 OM-002 — `type` is set by the creating tool and changes only through the explicit Convert action ([SEL-033](canvas-selection.md), [DEL-030](deletion.md)); no styling operation ever changes a node's type.
 *Why:* fill = the user's; the system attaches no meaning to colors, except that an imported question starts in its card's list color (NEW-78).
@@ -49,7 +49,7 @@ OM-016 — No two edges share the same `{a, aAnchor, b, bAnchor}` pair in either
 
 ### Document and blocks
 
-OM-017 — A document is `{id, name, createdAt, frame: {x, y, w, h}, blocks: Block[]}`. `createdAt` is a Unix millisecond timestamp. `frame` is the document's rectangle on the map in canvas units ([FRAME-010](document-frames.md)).
+OM-017 — A document is `{id, name, createdAt, frame: {x, y, w, h}, role, blocks: Block[]}`. `createdAt` is a Unix millisecond timestamp. `frame` is the document's rectangle on the map in canvas units ([FRAME-010](document-frames.md)). `role` is `'archive'` on the canvas's archive ([FRAME-060](document-frames.md)) and absent on every other document; it is written once, when the archive is made, and a role this build does not know reads as absent (NEW-81).
 
 OM-018 — A block is one of: `{id, kind: 'h1', nodeId}` (a section marker), `{id, kind: 'p', text, marks}` (a paragraph), `{id, kind: 'li', list: 'ul' | 'ol', depth: 0..3, text, marks}` (a list item).
 

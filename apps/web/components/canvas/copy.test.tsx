@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DocId, NodeId } from "@/lib/model";
-import { moveEmptiesDialog, moveToasts } from "./copy";
+import { archiveLabel, archivedToast, moveEmptiesDialog, moveToasts } from "./copy";
 import type { Join, Leave, Stake } from "./ops";
 
 const stake = (name: string, ownText = false): Stake => ({ doc: name as DocId, name, sections: 1, written: false, emptied: true, ownText });
@@ -50,5 +50,19 @@ describe("moveToasts", () => {
 
   it("says nothing for a move that changed no document", () => {
     expect(moveToasts({ joins: [], leaves: [], emptied: [] })).toEqual([]);
+  });
+});
+
+describe("the archive's copy (NEW-81)", () => {
+  it("labels the chip with how many questions it would file", () => {
+    expect(archiveLabel(1)).toBe("Archive");
+    expect(archiveLabel(3)).toBe("Archive 3");
+  });
+
+  it("counts what was filed, what came from other documents and what was emptied", () => {
+    expect(archivedToast(1, 0, 0)).toBe("Archived 1 question");
+    expect(archivedToast(3, 0, 1)).toBe("Archived 3 questions — 1 emptied document deleted");
+    expect(archivedToast(3, 1, 0)).toBe("Archived 3 questions — 1 taken from another document");
+    expect(archivedToast(3, 2, 2)).toBe("Archived 3 questions — 2 taken from other documents, 2 emptied documents deleted");
   });
 });

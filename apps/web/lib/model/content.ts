@@ -312,3 +312,32 @@ export function emptiedDocs(before: CanvasView, after: CanvasView): DocId[] {
   const sections = (view: CanvasView, doc: DocId) => view.blocksOf(doc).some((b) => b.kind === "h1");
   return [...after.docs.keys()].filter((doc) => before.docs.has(doc) && sections(before, doc) && !sections(after, doc));
 }
+
+/**
+ * NEW-81: the documents in `before` that are gone in `after` yet still own blocks there. Undo skips
+ * a step that would leave a section marker or a free block behind a deleted document, as it skips
+ * one that would empty a document (DEL-023).
+ */
+export function strandedDocs(before: CanvasView, after: CanvasView): DocId[] {
+  return [...before.docs.keys()].filter((doc) => !after.docs.has(doc) && after.blocksOf(doc).length > 0);
+}
+
+/**
+ * Folds every `set` on an item that a `create` earlier in the list makes into that create, because
+ * CanvasSession.#commit drops a set on an item it does not show yet. Everything else keeps its order.
+ */
+export function coalesce(changes: readonly Change[]): Change[] {
+  const out: Change[] = [];
+  const made = new Map<ItemId, number>();
+  for (const change of changes) {
+    const at = change.op === "set" ? made.get(change.id) : undefined;
+    if (change.op === "set" && at !== undefined) {
+      const into = out[at] as CreateChange;
+      out[at] = { ...into, fields: { ...into.fields, ...change.value } } as CreateChange;
+      continue;
+    }
+    if (change.op === "create") made.set(change.id, out.length);
+    out.push(change);
+  }
+  return out;
+}

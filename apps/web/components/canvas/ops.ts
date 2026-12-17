@@ -1,5 +1,6 @@
 import {
   PALETTE,
+  coalesce,
   create,
   emptiedDocs,
   offStack,
@@ -12,6 +13,8 @@ import {
   type CanvasNode,
   type CanvasView,
   type Change,
+  type CreateChange,
+  type Doc,
   type DocId,
   type Edge,
   type EdgeId,
@@ -24,7 +27,7 @@ import {
   type ShapeKind,
 } from "@/lib/model";
 import type { Preferences, QuestionSetup, ShapeSetup } from "@/lib/world";
-import { FACTORY_SIZE, MIN_H, MIN_W, anchorPoint, boxOf, center, contains, edgeGeometry, nearestAnchor, readingOrder, unionBox } from "./geometry";
+import { FACTORY_SIZE, MIN_H, MIN_W, anchorPoint, boxOf, center, contains, edgeGeometry, freeSpot, nearestAnchor, readingOrder, unionBox } from "./geometry";
 
 // Pure builders of the changes a canvas act saves, read from the view as it shows now.
 
@@ -313,7 +316,6 @@ export function planMove(view: CanvasView, before: ReadonlyMap<NodeId, Rect>, af
   const membership = [...leaves, ...joined];
   const emptied = membership.length ? emptiedDocs(view, project(view, membership)) : [];
   const gone = new Set<DocId | null>(emptied);
-  const sealed = membership.map((c) => (gone.has(ownerDoc(view, c.id)) ? offStack(c) : c));
 
   const routes = new Set<DocId | null>();
   for (const id of moved) if (gone.has(docOf(view, id))) routes.add(joining.get(id) ?? null);
@@ -325,13 +327,134 @@ export function planMove(view: CanvasView, before: ReadonlyMap<NodeId, Rect>, af
     leaves: [...leaving].map(([doc, nodes]) => ({ doc, name: view.docs.get(doc)?.name ?? "", nodes })),
     emptied: stakesOfEmptied(view, emptied),
     into,
-    changes: [...boxes, ...sealed, ...deleteDocs(view, emptied)],
+    changes: [...boxes, ...sealEmptied(view, membership, emptied)],
   };
 }
 const ownerDoc = (view: CanvasView, id: ItemId): DocId | null => {
   const owner = (view.item(id) as { owner?: Block["owner"] } | undefined)?.owner;
   return owner && "doc" in owner ? owner.doc : null;
 };
+/** DEL-025, DEL-029: whatever belongs to an emptied document goes on no stack, then the document goes. */
+function sealEmptied(view: CanvasView, membership: readonly Change[], emptied: readonly DocId[]): Change[] {
+  const gone = new Set<DocId | null>(emptied);
+  return [...membership.map((c) => (gone.has(ownerDoc(view, c.id)) ? offStack(c) : c)), ...deleteDocs(view, emptied)];
+}
+
+// ---- the archive (NEW-81) ----
+
+const ARCHIVE_NAME = "Archive";
+const ARCHIVE_COLUMNS = 3;
+
+/** The oldest document marked archive, ties by id (FRAME-012's order); any other marked one is ordinary. */
+export function archiveOf(view: CanvasView): Doc | null {
+  return framesInOrder(view).find((d) => d.role === "archive") ?? null;
+}
+
+/** The questions among `nodes` not already in the archive, in order; shapes never (INV-001). */
+export function archivable(view: CanvasView, nodes: readonly NodeId[]): NodeId[] {
+  const archive = archiveOf(view)?.id;
+  return nodes.filter((id) => view.nodes.get(id)?.type === "question" && (!archive || docOf(view, id) !== archive));
+}
+
+export type Arrival = NodeId | CreateChange<"node">;
+export interface ArchiveRequest {
+  readonly file?: readonly Arrival[];
+  /** Into the open: an archive member leaves the archive, a new question is made there, any other question stays as it is. */
+  readonly free?: readonly Arrival[];
+  /** The visible map, in canvas units: where a new archive and freed questions go. */
+  readonly area: Rect;
+  /** The map's act takes a question out of its document (FRAME-002); the import never does (NEW-77 (4)). */
+  readonly takeFromDocs: boolean;
+  /** The createdAt of an archive this plan makes. */
+  readonly now: number;
+}
+export interface ArchivePlan {
+  /** Null when nothing is filed. */
+  readonly archive: { readonly id: DocId; readonly name: string; readonly made: boolean } | null;
+  readonly filed: readonly NodeId[];
+  /** Of `filed`, how many came out of another document. */
+  readonly taken: number;
+  /** Left in a user's document because the plan may not take from documents. */
+  readonly kept: readonly NodeId[];
+  /** Taken out of the archive, or made in the open. */
+  readonly freed: readonly NodeId[];
+  readonly emptied: readonly Stake[];
+  /** One act: every create once, already placed; changes owned by an emptied document are on no stack. */
+  readonly changes: readonly Change[];
+}
+
+/**
+ * FRAME-061 to FRAME-064: where questions stand relative to the archive, for the toolbar's act and
+ * the import alike. Every placement in one plan reads one taken list, so nothing it places overlaps.
+ */
+export function planArchive(view: CanvasView, request: ArchiveRequest): ArchivePlan {
+  const file = request.file ?? [];
+  const free = request.free ?? [];
+  const idOf = (a: Arrival) => (typeof a === "string" ? a : a.id);
+  const creates = [...file, ...free].filter((a): a is CreateChange<"node"> => typeof a !== "string");
+  const v0 = creates.length ? project(view, creates) : view;
+  const found = archiveOf(view);
+
+  const filing: NodeId[] = [];
+  const kept: NodeId[] = [];
+  for (const id of archivable(v0, file.map(idOf))) (request.takeFromDocs || !docOf(v0, id) ? filing : kept).push(id);
+  const freeing = free.filter((a) => typeof a !== "string" || (found !== null && docOf(view, a) === found.id)).map(idOf);
+  const moving = new Set<ItemId>([...filing, ...freeing]);
+
+  const boxes = new Map<NodeId, Rect>();
+  const place = (id: NodeId, area: Rect, taken: Rect[]) => {
+    const { w, h } = v0.nodes.get(id)!;
+    const box = { ...freeSpot(area, w, h, taken), w, h };
+    taken.push(box);
+    boxes.set(id, box);
+  };
+  let made: CreateChange<"doc"> | null = null;
+  let archive: ArchivePlan["archive"] = null;
+  let frame = found?.frame ?? null;
+  if (filing.length > 0 && found) {
+    const inner = { x: found.frame.x + FRAME_PAD, y: found.frame.y + FRAME_PAD, w: found.frame.w - 2 * FRAME_PAD, h: found.frame.h - 2 * FRAME_PAD };
+    const taken = obstacles(v0, new Set([...moving, found.id]));
+    for (const id of filing) place(id, inner, taken);
+    frame = grownFrame(found.frame, [...boxes.values()]);
+    archive = { id: found.id, name: found.name, made: false };
+  } else if (filing.length > 0) {
+    const widest = Math.max(...filing.map((id) => v0.nodes.get(id)!.w));
+    const inner = { x: 0, y: 0, w: ARCHIVE_COLUMNS * widest + (ARCHIVE_COLUMNS - 1) * FRAME_PAD, h: 0 };
+    const taken: Rect[] = [];
+    for (const id of filing) place(id, inner, taken);
+    const w = inner.w + 2 * FRAME_PAD;
+    const h = Math.max(...taken.map((b) => b.y + b.h)) + 2 * FRAME_PAD;
+    const at = freeSpot(request.area, w, h, obstacles(v0, moving));
+    for (const [id, b] of boxes) boxes.set(id, { ...b, x: b.x + at.x + FRAME_PAD, y: b.y + at.y + FRAME_PAD });
+    frame = { ...at, w, h };
+    made = create("doc", { name: ARCHIVE_NAME, pos: view.slot({ of: "library" }, "last"), createdAt: request.now, frame, role: "archive" });
+    archive = { id: made.id, name: ARCHIVE_NAME, made: true };
+  }
+  const open = [...obstacles(v0, moving), ...(frame ? [frame] : []), ...boxes.values()];
+  for (const id of freeing) place(id, request.area, open);
+
+  const head: Change[] = [...(made ? [made] : []), ...creates];
+  const leaves = leaveDoc(view, freeing);
+  const joined = archive ? joinDoc(project(view, [...head, ...leaves]), archive.id, filing, "last", boxes) : null;
+  const membership = [...leaves, ...(joined?.changes ?? [])];
+  const emptied = emptiedDocs(view, project(view, [...head, ...membership]));
+  const placed = [...boxes].map(([id, box]) => set(id, "box", box));
+  return {
+    archive,
+    filed: joined?.added ?? [],
+    taken: joined?.moved ?? 0,
+    kept,
+    freed: freeing,
+    emptied: stakesOfEmptied(view, emptied),
+    changes: coalesce([...head, ...placed, ...sealEmptied(view, membership, emptied)]),
+  };
+}
+
+function obstacles(view: CanvasView, except: ReadonlySet<ItemId>): Rect[] {
+  const boxes = [...view.nodes.values()].filter((n) => !except.has(n.id)).map(boxOf);
+  for (const d of view.docs.values()) if (!except.has(d.id) && d.frame.w > 0 && d.frame.h > 0) boxes.push(d.frame);
+  return boxes;
+}
 
 export type Handle = "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
 export const RESIZE_CURSOR: { readonly [H in Handle]: string } = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", nw: "nwse-resize", se: "nwse-resize", ne: "nesw-resize", sw: "nesw-resize" };

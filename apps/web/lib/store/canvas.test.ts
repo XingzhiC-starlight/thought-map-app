@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseItemRow, type Inbound } from "@/lib/items";
 import { SCHEMA, create, offStack, remove, set, type CanvasId, type DocId, type NodeId, type Version, type WriterId } from "@/lib/model";
 import type { World } from "@/lib/world";
+import { archiveOf, members, planArchive } from "@/components/canvas/ops";
 import { fakeClock } from "../../tests/fake-clock";
 import { fakeSupabase, type FakeSupabase } from "../../tests/fake-supabase";
 import { CanvasSuperseded, HeldElsewhere, isSuperseded, openCanvas, type CanvasSession } from "./canvas";
@@ -285,6 +286,51 @@ describe("a move that takes questions out of documents (NEW-79)", () => {
     expect(canvas.view().sectionOf(id)).toBeUndefined();
     await save();
     expect(server.items.get(m1)?.deleted).toBe(true);
+  });
+});
+
+describe("archiving (NEW-81)", () => {
+  const AREA = { x: 0, y: 0, w: 1600, h: 900 };
+  const archiving = (file: NodeId[], stack: "canvas" | "none" = "canvas") =>
+    canvas.act(stack, planArchive(canvas.view(), { file, area: AREA, takeFromDocs: true, now: 1 }).changes);
+  const addQuestion = (y: number) => {
+    const made = create("node", { text: "Why dream?", x: 0, y, w: 210, h: 88, style: questionStyle, type: "question", z: canvas.view().slot({ of: "stack" }, "last") });
+    canvas.act("none", [made]);
+    return made.id;
+  };
+
+  it("is one canvas step: undo puts the question back and removes the archive the act made; redo makes it again", () => {
+    archiving([id]);
+    const archive = archiveOf(canvas.view())!;
+    expect(members(canvas.view(), archive.id)).toEqual([id]);
+    expect(canvas.undo("canvas").applied).toBe(true);
+    expect(canvas.view().docs.size).toBe(0);
+    expect(canvas.view().sectionOf(id)).toBeUndefined();
+    expect(canvas.view().item(id)).toMatchObject({ x: 0, y: 0 });
+    expect(canvas.redo("canvas").applied).toBe(true);
+    expect(members(canvas.view(), archive.id)).toEqual([id]);
+  });
+
+  it("undo of filing into an existing archive puts the question back and the frame back, and keeps the archive", () => {
+    archiving([id]);
+    const archive = archiveOf(canvas.view())!;
+    const others = [addQuestion(1200), addQuestion(1400), addQuestion(1600)];
+    archiving(others);
+    expect(canvas.view().docs.get(archive.id)!.frame.h).toBeGreaterThan(archive.frame.h);
+    expect(canvas.undo("canvas").applied).toBe(true);
+    expect(canvas.view().docs.get(archive.id)!.frame).toEqual(archive.frame);
+    expect(members(canvas.view(), archive.id)).toEqual([id]);
+    expect(canvas.view().item(others[0])).toMatchObject({ x: 0, y: 1200 });
+  });
+
+  it("undo skips the act that made the archive once another act has filed into it, so no section is stranded", () => {
+    archiving([id]);
+    const archive = archiveOf(canvas.view())!;
+    const other = addQuestion(1200);
+    archiving([other], "none");
+    expect(canvas.undo("canvas").applied).toBe(false);
+    expect(canvas.view().docs.has(archive.id)).toBe(true);
+    expect(members(canvas.view(), archive.id)).toEqual([id, other]);
   });
 });
 

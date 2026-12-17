@@ -62,6 +62,7 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Drop into a frame** — releasing a move with a question's center newly inside a frame, which puts the question into that frame's document.
 - **Drag out of a frame** — releasing a move with a member question's center outside its own frame, which takes it out of that document.
 - **Merge** — dropping one document's frame onto another's: its sections join the other document and it is deleted.
+- **Archive** — the one document per canvas that archived questions are filed into, made by the first act that files one; otherwise an ordinary document.
 - **Compile** — turn the selected questions into a new document in reading order, framed on the map, taking them out of any document they were in.
 - **Mint** — create a question node from inside a document (`+ → Question` or `# `).
 - **Live link** — header text = node text; section body = canonical answer; edits anywhere show everywhere.

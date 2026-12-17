@@ -4,8 +4,9 @@ import { useCanvasView } from "@/lib/store";
 import { COLOR_NAMES, SLASH, ShapeGlyph, useOutside } from "./Chrome";
 import { useCtl, type Controller } from "./controller";
 import { SHAPE_NAMES, SHAPE_ORDER, boxOf, edgeGeometry, unionBox } from "./geometry";
+import { archiveLabel } from "./copy";
 import { NoteCard } from "./NoteView";
-import { docOf, members } from "./ops";
+import { archivable, docOf, members } from "./ops";
 import { paint, type PaintRole } from "@/lib/paint";
 import { useShell, type ShellState } from "./shell";
 
@@ -131,6 +132,7 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
   const pureShapes = questions.length === 0;
   const st = ref.style;
   const doc = s.doc && view.docs.has(s.doc) ? s.doc : null;
+  const filing = archivable(view, questions.map((q) => q.id)).length;
   // SPLIT-015: the document chip.
   let docChip: ReactNode = null;
   if (doc && questions.length > 0) {
@@ -325,6 +327,11 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
             <NoteCard view={view} question={questions[0]} />
           </Popover>
         </span>
+      )}
+      {filing > 0 && (
+        <button className="chip outline" title="Archive" onClick={() => ctl.archive(nodes.map((n) => n.id))}>
+          {archiveLabel(filing)}
+        </button>
       )}
       {questions.length > 0 && (
         <button className="chip primary" title="Compile" onClick={() => ctl.compile()}>

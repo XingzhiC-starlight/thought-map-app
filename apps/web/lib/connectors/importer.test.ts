@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_CONTENT,
   PALETTE,
+  SCHEMA,
   buildView,
   create,
+  createAt,
   derivedId,
   project,
   remove,
+  sectionMarker,
   set,
   type CanvasId,
   type CanvasView,
@@ -14,9 +17,11 @@ import {
   type ItemFields,
   type NodeId,
   type PositionKey,
+  type Rect,
 } from "@/lib/model";
+import { archiveOf, members, planArchive } from "@/components/canvas/ops";
 import { parseFeed, tidyMarks, type CardFeed, type FeedCard } from "./feed";
-import { PLACE_FILLS, fingerprint, freeSpot, questionIdOf, runImport, type ImportTarget, type Ledger } from "./importer";
+import { PLACE_FILLS, fingerprint, questionIdOf, runImport, type ImportTarget, type Ledger } from "./importer";
 
 const CANVAS = "c0ffee00-0000-4000-8000-000000000001" as CanvasId;
 
@@ -27,7 +32,12 @@ function question(text: string, z: PositionKey): ItemFields<"node"> {
   };
 }
 
-/** A map held in memory: acts project onto the view, and `held` refuses acts that touch an id. */
+const AREA = { x: 0, y: 0, w: 1200, h: 800 };
+
+/**
+ * A map held in memory: acts project onto the view, dropping a set on an item not shown yet as the
+ * store does, and `held` refuses acts that touch an id.
+ */
 function board(view: CanvasView = buildView(EMPTY_CONTENT)) {
   const held = new Set<string>();
   const target: ImportTarget & { now: CanvasView } = {
@@ -36,11 +46,11 @@ function board(view: CanvasView = buildView(EMPTY_CONTENT)) {
     view: () => target.now,
     act: (changes: readonly Change[]) => {
       if (changes.some((c) => held.has(c.id))) return false;
-      target.now = project(target.now, changes);
+      target.now = project(target.now, changes.filter((c) => c.op !== "set" || target.now.item(c.id) !== undefined));
       return true;
     },
     question,
-    area: () => ({ x: 0, y: 0, w: 1200, h: 800 }),
+    place: (v, moves) => planArchive(v, { ...moves, area: AREA, takeFromDocs: false, now: 1 }).changes,
   };
   return { target, held };
 }
@@ -85,7 +95,7 @@ describe("the Ideator import (NEW-77)", () => {
     const feed = feedOf(card("x", "One", "r1"));
     await runImport(target, feed, ledger());
     const again = await runImport(target, feed, ledger());
-    expect(again).toEqual({ created: [], updated: 0, diverged: 0, busy: 0 });
+    expect(again).toEqual({ created: [], moved: [], updated: 0, diverged: 0, busy: 0 });
     expect(target.now.nodes.size).toBe(1);
   });
 
@@ -145,8 +155,6 @@ describe("the Ideator import (NEW-77)", () => {
       for (const b of boxes.slice(i + 1)) expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
     }
     for (const id of created as NodeId[]) expect(target.now.nodes.get(id)!.x).toBeLessThan(1200);
-    expect(freeSpot({ x: 0, y: 0, w: 100, h: 100 }, 210, 88, [])).toEqual({ x: 0, y: 0 });
-    expect(freeSpot({ x: 0, y: 0, w: 500, h: 500 }, 210, 88, [{ x: 0, y: 0, w: 210, h: 88 }])).toEqual({ x: 234, y: 0 });
   });
 });
 
@@ -195,6 +203,138 @@ describe("colors by list (NEW-78)", () => {
     expect(target.now.nodes.get(id)!.origin).toMatchObject({ place: "" });
     await runImport(target, feedOf(inList(card("x", "X", "r1"), "backlog")), ledger());
     expect(target.now.nodes.get(id)!.style.fill).toBe(PLACE_FILLS.backlog);
+  });
+});
+
+describe("the archive group (NEW-81)", () => {
+  const boxOf = (v: CanvasView, id: NodeId): Rect => {
+    const n = v.nodes.get(id)!;
+    return { x: n.x, y: n.y, w: n.w, h: n.h };
+  };
+  const within = (b: Rect, f: Rect) => b.x >= f.x + 24 && b.y >= f.y + 24 && b.x + b.w <= f.x + f.w - 24 && b.y + b.h <= f.y + f.h - 24;
+  const apart = (a: Rect, b: Rect) => a.x + a.w + 24 <= b.x || b.x + b.w + 24 <= a.x || a.y + a.h + 24 <= b.y || b.y + b.h + 24 <= a.y;
+  const docOf = (v: CanvasView, id: NodeId) => {
+    const m = v.sectionOf(id);
+    return m && "doc" in m.owner ? m.owner.doc : null;
+  };
+
+  it("makes a new Archive card's question inside the archive frame as a member, making the archive if there is none", async () => {
+    const { target } = board();
+    const seen = ledger();
+    const feed = feedOf(inList(card("a", "A", "r1"), "archive"), inList(card("b", "B", "r1"), "current"));
+    const result = await runImport(target, feed, seen);
+    const [a, b] = [await questionIdOf(CANVAS, "ideator-local", "a"), await questionIdOf(CANVAS, "ideator-local", "b")];
+    expect(result.created).toEqual([a, b]);
+    const archive = archiveOf(target.now)!;
+    expect(archive).toMatchObject({ name: "Archive", role: "archive" });
+    expect(members(target.now, archive.id)).toEqual([a]);
+    expect(within(boxOf(target.now, a), archive.frame)).toBe(true);
+    expect(docOf(target.now, b)).toBeNull();
+    expect(apart(boxOf(target.now, b), archive.frame)).toBe(true);
+    expect(target.now.nodes.get(a)!.origin).toMatchObject({ place: "archive", grouped: true });
+    expect(target.now.nodes.get(b)!.origin).toMatchObject({ place: "current", grouped: false });
+
+    const before = target.now;
+    expect(await runImport(target, feed, seen)).toMatchObject({ created: [], moved: [], busy: 0 });
+    expect(target.now).toBe(before);
+  });
+
+  it("files a question when its card moves into Archive, lets it go into the open when it moves out, and deletes the emptied archive", async () => {
+    const { target } = board();
+    const seen = ledger();
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "current"), inList(card("y", "Y", "r1"), "current")), seen);
+    const [x, y] = [await questionIdOf(CANVAS, "ideator-local", "x"), await questionIdOf(CANVAS, "ideator-local", "y")];
+
+    const filed = await runImport(target, feedOf(inList(card("x", "X", "r1"), "archive"), inList(card("y", "Y", "r1"), "current")), seen);
+    expect(filed.moved).toEqual([x]);
+    const archive = archiveOf(target.now)!;
+    expect(members(target.now, archive.id)).toEqual([x]);
+    expect(within(boxOf(target.now, x), archive.frame)).toBe(true);
+    expect(apart(boxOf(target.now, y), archive.frame)).toBe(true);
+
+    const freed = await runImport(target, feedOf(inList(card("x", "X", "r1"), "backlog"), inList(card("y", "Y", "r1"), "current")), seen);
+    expect(freed.moved).toEqual([x]);
+    expect(target.now.docs.size).toBe(0);
+    expect(target.now.sectionOf(x)).toBeUndefined();
+    expect(target.now.nodes.get(x)!.origin).toMatchObject({ place: "backlog", grouped: false });
+    const box = boxOf(target.now, x);
+    expect(box.x + box.w <= AREA.x + AREA.w && box.y + box.h <= AREA.y + AREA.h).toBe(true);
+    expect(apart(box, boxOf(target.now, y))).toBe(true);
+  });
+
+  it("groups a question NEW-78 colored sage but never grouped, once", async () => {
+    const x = await questionIdOf(CANVAS, "ideator-local", "x");
+    const legacy = SCHEMA.node.origin.parse({ origin: { source: "ideator-local", ref: "x", rev: "r1", applied: fingerprint("X", []), place: "archive" } });
+    if ("malformed" in legacy) throw new Error(legacy.malformed);
+    const fields = question("X", "a0" as PositionKey);
+    const { target } = board(project(buildView(EMPTY_CONTENT), [createAt("node", x, { ...fields, x: 500, y: 500, style: { ...fields.style, fill: PLACE_FILLS.archive }, origin: legacy.origin })]));
+    const seen = ledger();
+    const feed = feedOf(inList(card("x", "X", "r1"), "archive"));
+
+    expect(await runImport(target, feed, seen)).toMatchObject({ moved: [x], busy: 0 });
+    const archive = archiveOf(target.now)!;
+    expect(members(target.now, archive.id)).toEqual([x]);
+
+    const m = target.now.sectionOf(x)!;
+    target.now = project(target.now, [remove(m.id), remove(archive.id), set(x, "box", { x: 900, y: 600, w: 210, h: 88 })]);
+    expect(await runImport(target, feed, seen)).toMatchObject({ moved: [] });
+    expect(target.now.sectionOf(x)).toBeUndefined();
+    expect(target.now.nodes.get(x)).toMatchObject({ x: 900, y: 600 });
+  });
+
+  it("never takes a question out of a user's document, and does not try again once it leaves it", async () => {
+    const { target } = board();
+    const seen = ledger();
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "current")), seen);
+    const x = await questionIdOf(CANVAS, "ideator-local", "x");
+    const mine = create("doc", { name: "Mine", pos: "V" as PositionKey, createdAt: 1, frame: { x: 0, y: 0, w: 1, h: 1 } });
+    const marker = sectionMarker(x, mine.id, "V" as PositionKey);
+    target.now = project(target.now, [mine, marker]);
+    const where = boxOf(target.now, x);
+
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "archive")), seen);
+    expect(docOf(target.now, x)).toBe(mine.id);
+    expect(boxOf(target.now, x)).toEqual(where);
+    expect(archiveOf(target.now)).toBeNull();
+    expect(target.now.nodes.get(x)!.origin).toMatchObject({ grouped: true });
+
+    target.now = project(target.now, [remove(marker.id)]);
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "archive")), seen);
+    expect(target.now.sectionOf(x)).toBeUndefined();
+    expect(archiveOf(target.now)).toBeNull();
+  });
+
+  it("leaves a question the map took out of the archive where the map put it when its card leaves Archive", async () => {
+    const { target } = board();
+    const seen = ledger();
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "archive"), inList(card("y", "Y", "r1"), "archive")), seen);
+    const x = await questionIdOf(CANVAS, "ideator-local", "x");
+    target.now = project(target.now, [remove(target.now.sectionOf(x)!.id), set(x, "box", { x: 1500, y: 900, w: 210, h: 88 })]);
+
+    const result = await runImport(target, feedOf(inList(card("x", "X", "r1"), "current"), inList(card("y", "Y", "r1"), "archive")), seen);
+    expect(result.moved).toEqual([]);
+    expect(target.now.nodes.get(x)).toMatchObject({ x: 1500, y: 900, origin: { grouped: false } });
+  });
+
+  it("counts a held question as busy, flips nothing and leaves new cards unseen until the retry applies it all", async () => {
+    const { target, held } = board();
+    const seen = ledger();
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "current")), seen);
+    const [x, y] = [await questionIdOf(CANVAS, "ideator-local", "x"), await questionIdOf(CANVAS, "ideator-local", "y")];
+    held.add(x);
+    const feed = feedOf(inList(card("x", "X", "r1"), "archive"), inList(card("y", "Y", "r1"), "archive"));
+
+    const refused = await runImport(target, feed, seen);
+    expect(refused.busy).toBeGreaterThan(0);
+    expect(refused.created).toEqual([]);
+    expect(target.now.nodes.has(y)).toBe(false);
+    expect(seen.has("y")).toBe(false);
+    expect(target.now.nodes.get(x)!.origin).toMatchObject({ grouped: false });
+
+    held.delete(x);
+    const retried = await runImport(target, feed, seen);
+    expect(retried).toMatchObject({ created: [y], moved: [x], busy: 0 });
+    expect(members(target.now, archiveOf(target.now)!.id)).toEqual([x, y]);
   });
 });
 

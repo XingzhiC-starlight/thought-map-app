@@ -25,6 +25,7 @@ import type { DocState, Posture, Preferences } from "@/lib/world";
 import { FACTORY_SIZE, boxOf, readingOrder, unionBox, type Point } from "./geometry";
 import {
   addedToast,
+  archivedToast,
   compiledToast,
   convertDialog,
   convertedToast,
@@ -41,6 +42,7 @@ import {
 } from "./copy";
 import {
   EDGE_DEFAULTS,
+  archivable,
   deleteDocs,
   docOf,
   edgesTouching,
@@ -54,6 +56,7 @@ import {
   members,
   ownText,
   pastedStyle,
+  planArchive,
   planMove,
   questionFields,
   restack,
@@ -369,6 +372,14 @@ export class Controller {
     const { w, h } = this.shell.get().viewport;
     const zoom = clamp(Math.min((w - 180) / Math.max(1, box.w), (h - 180) / Math.max(1, box.h)), ZOOM_MIN, cap);
     this.shell.set({ zoom, pan: { x: w / 2 - (box.x + box.w / 2) * zoom, y: h / 2 - (box.y + box.h / 2) * zoom } });
+  }
+  /** The visible map, inset past the dock (left) and the top and bottom chrome, in canvas units. */
+  visibleArea(): Rect {
+    const s = this.shell.get();
+    const [left, top, right, bottom] = [80, 72, 24, 72];
+    const w = Math.max(0, s.viewport.w - left - right);
+    const h = Math.max(0, s.viewport.h - top - bottom);
+    return { x: (left - s.pan.x) / s.zoom, y: (top - s.pan.y) / s.zoom, w: w / s.zoom, h: h / s.zoom };
   }
   /** FRAME-053: a frame with its tab. */
   frameExtent(doc: DocId): Rect | null {
@@ -767,6 +778,28 @@ export class Controller {
     const st = stakesOfEmptied(view, emptied);
     const d = moveEmptiesDialog(st, name);
     this.dialog({ title: d.title, body: d.body, rows: st.map((s) => ({ name: s.name || "Untitled", note: stakeNote(s) })), actions: [{ label: d.confirm, dark: true, run }] });
+  }
+
+  /** FRAME-063: one canvas step. */
+  archive(nodes: readonly NodeId[]): void {
+    const plan = () => {
+      const view = this.view();
+      const file = readingOrder(archivable(view, nodes).map((id) => view.nodes.get(id)!)).map((n) => n.id);
+      return planArchive(view, { file, area: this.visibleArea(), takeFromDocs: true, now: Date.now() });
+    };
+    const run = () => {
+      const p = plan();
+      if (!p.archive) return;
+      this.act("canvas", p.changes);
+      this.clearSelection();
+      this.toast(archivedToast(p.filed.length, p.taken, p.emptied.length));
+      if (this.shell.get().doc === p.archive.id) this.revealNodes(p.archive.id, p.filed);
+    };
+    const first = plan();
+    if (!first.archive) return;
+    if (first.emptied.length === 0) return run();
+    const d = moveEmptiesDialog(first.emptied, first.archive.name);
+    this.dialog({ title: d.title, body: d.body, rows: first.emptied.map((x) => ({ name: x.name || "Untitled", note: stakeNote(x) })), actions: [{ label: d.confirm, dark: true, run }] });
   }
 
   /** SPLIT-016, SPLIT-023: one action, appended or at a slot; on the page's stack. */

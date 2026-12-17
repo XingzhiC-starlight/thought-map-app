@@ -15,7 +15,7 @@ Mei signs in and opens her canvas "Human memory". On it sit a large circle shape
 OM-001 — A node is `{id, type: 'question' | 'shape', text, x, y, w, h, style}` with `style = {shape, fill, textColor, borderColor, borderStyle, textSize, bold, align, opacity}`. `x, y` is the top-left corner in canvas units (unscaled pixels), `w, h` the size in canvas units. A question made by an import also carries `origin = {source, ref, rev, applied, place}`: which connector and card it came from, the card revision last applied, a fingerprint of the text and answer that import wrote (NEW-77), and the card's list whose color the import last gave it (NEW-78). Nothing made on the map has one, and paste does not copy it.
 
 OM-002 — `type` is set by the creating tool and changes only through the explicit Convert action ([SEL-033](canvas-selection.md), [DEL-030](deletion.md)); no styling operation ever changes a node's type.
-*Why:* badge = type, fill = the user's; the system attaches no meaning to colors, except that an imported question starts in its card's list color (NEW-78).
+*Why:* fill = the user's; the system attaches no meaning to colors, except that an imported question starts in its card's list color (NEW-78).
 
 OM-003 — Only question nodes compile into document sections; shape nodes never produce anything in a document.
 
@@ -27,7 +27,7 @@ OM-006 — `style.borderColor` is a hex color or `none`; `style.borderStyle` is 
 
 OM-007 — `style.textSize` is one of 12, 14, 18, 24 for tool-created nodes (the factory text node uses 16); `style.bold` is a boolean; `style.align` is `left | center | right`.
 
-OM-008 — `style.opacity` is an integer percent 0–100 (default 100) applied to the fill only; border, text and the type badge never fade. A question always carries 100.
+OM-008 — `style.opacity` is an integer percent 0–100 (default 100) applied to the fill only; border and text never fade. A question always carries 100.
 
 OM-009 — Empty `text` is a legal state for any node, questions included. The node renders without text; document surfaces show the placeholder "Untitled question" for a question with empty text (presentation only, never stored).
 
@@ -84,9 +84,9 @@ OM-030 — Ordering is manual, never recency. Items carry an integer `ord`; the 
 
 OM-031 — A created or moved item takes the FIRST slot of its container: `min(ord) − 10` over the container's remaining items (both root canvases and folders count at the root; an empty container seeds at 0). A reorder drop rewrites the whole container's `ord`s as multiples of ten (0, 10, 20, …).
 
-OM-032 — A user's world is `{canvases, folders, preferences}` — the canvases they own or are a member of, each seen through their own placement, and their own folders and preferences — where preferences = `{atHome, curCanvasId, homeView: 'grid' | 'list', homeLoc: folderId | null, settings: {showTypeBadge, grid}, qColor, shapeKind, shapeColor, qSetup, shapeSetup}`. Preferences are tool and posture state, not map content; sealing governs content only.
+OM-032 — A user's world is `{canvases, folders, preferences}` — the canvases they own or are a member of, each seen through their own placement, and their own folders and preferences — where preferences = `{atHome, curCanvasId, homeView: 'grid' | 'list', homeLoc: folderId | null, settings: {grid}, qColor, shapeKind, shapeColor, qSetup, shapeSetup}`. Preferences are tool and posture state, not map content; sealing governs content only.
 
-OM-033 — The Question tool's working setup is `qSetup = {textColor, textSize, bold, align, w, h}` (factory `#2D2D2D`, 14, false, center, 210, 88); its working color is `qColor` (factory `#F7D774`).
+OM-033 — The Ideator tool's working setup is `qSetup = {textColor, textSize, bold, align, w, h}` (factory `#2D2D2D`, 14, false, center, 210, 88); its working color is `qColor` (factory `#F7D774`).
 
 OM-034 — The Shape tool's working setup is `shapeSetup = {textColor, textSize, bold, align, borderColor, borderStyle, opacity, w: number | null, h: number | null}` (factory `#2D2D2D`, 14, false, center, `#2D2D2D`, solid, 100, null, null); its working choice is `shapeKind` (factory `square`) and `shapeColor` (factory `none`).
 

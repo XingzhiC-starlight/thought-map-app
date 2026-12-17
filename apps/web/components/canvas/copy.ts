@@ -31,10 +31,7 @@ const emptiedSentence = (e: number) =>
 /** DEL-031, DEL-032. */
 export function convertDialog(q: number, stakes: readonly Stake[], writtenCount: number) {
   const title = q === 1 ? "Convert this question to a shape?" : `Convert ${q} questions to shapes?`;
-  let body =
-    q === 1
-      ? "It keeps its look and loses its badge."
-      : "They keep their look and lose their badges.";
+  let body = q === 1 ? "It keeps its look." : "They keep their look.";
   if (stakes.length === 0) {
     if (writtenCount > 0)
       body += q === 1 ? " Its written answer is destroyed." : ` ${writtenCount} written answers are destroyed.`;

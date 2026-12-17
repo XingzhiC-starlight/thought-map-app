@@ -6,7 +6,7 @@ How nodes and arrows are selected, moved and resized (frames: [document-frames.m
 
 ## Worked example
 
-Mei drags a marquee across three yellow questions. Each gets a thin dark outline and a white toolbar floats 48px above the group: Fill, Text, Bold, Align, Copy style (dimmed, since three are selected), Paste, `→ 3 shapes`, and a dark `Compile 3 questions` chip. She clicks Fill: the popover titled `QUESTION FILL — THE FOUR PALETTE COLORS` shows four swatches; she picks Sage and all three turn sage, and the Question tool's dock swatch turns sage too. She clicks one question alone: corner handles, invisible edge strips and four teal connection dots appear. She drags its right edge strip; the width snaps to a neighbor's width and a thin amber tick run appears above both; on release the Question tool remembers the new size.
+Mei drags a marquee across three yellow questions. Each gets a thin dark outline and a white toolbar floats 48px above the group: Fill, Text, Bold, Align, Copy style (dimmed, since three are selected), Paste, `→ 3 shapes`, and a dark `Compile 3 questions` chip. She clicks Fill: the popover titled `QUESTION FILL — THE FOUR PALETTE COLORS` shows four swatches; she picks Sage and all three turn sage, and the card on the dock's Ideator button turns sage too. She clicks one question alone: corner handles, invisible edge strips and four teal connection dots appear. She drags its right edge strip; the width snaps to a neighbor's width and a thin amber tick run appears above both; on release the Question tool remembers the new size.
 
 ## Behaviors
 
@@ -93,7 +93,7 @@ SEL-045 — Bring to front and Send to back — two icon buttons in the node bar
 
 SEL-033 — The Convert control depends on the selection: pure questions → an outlined chip `→ Shape` (`→ N shapes` for several) that requests question-to-shape conversion ([DEL-030](deletion.md)); pure shapes → `→ Question` (`→ N questions`) that converts at once (SEL-034); a mix → a `Convert ▾` trigger opening the popover `CONVERT — APPLIES TO THE MATCHING NODES` with two chips `SHAPES → QUESTIONS (N)` and `QUESTIONS → SHAPES (N)`, each acting on its matching subset.
 
-SEL-034 — Shape → question snaps the node to question form: `type: 'question'`, `shape: 'square'`, `fill` = the working question color, `borderColor: 'none'`, `borderStyle: 'solid'`, `opacity: 100`, the badge on, compilable and palette-constrained from then on — keeping its text, text color, position, size and arrows. No document content is created; the new question is born unanswered. One undo step. Toast `Now a question` for one, `N shapes are now questions` for several.
+SEL-034 — Shape → question snaps the node to question form: `type: 'question'`, `shape: 'square'`, `fill` = the working question color, `borderColor: 'none'`, `borderStyle: 'solid'`, `opacity: 100`, compilable and palette-constrained from then on — keeping its text, text color, position, size and arrows. No document content is created; the new question is born unanswered. One undo step. Toast `Now a question` for one, `N shapes are now questions` for several.
 
 SEL-035 — Compile ([DOC-010](documents.md)) acts on the question nodes of the selection, members of other documents included; shapes and arrows in it are ignored.
 

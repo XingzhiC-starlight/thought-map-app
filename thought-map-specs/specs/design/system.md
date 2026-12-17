@@ -6,7 +6,7 @@ Thought Map is a thinking canvas: you lay questions out on a map, connect them, 
 
 ## Worked example
 
-A yellow question on the canvas: a 4px-radius card filled with `paint.fill.yellow #FBE6A2`, lifted by `shadow.node` (a 1px ring plus a soft 2px and 8px blur), its text Inter 500 14px in `paint.on-fill.ink`. A small ink disc with a white `?` sits on its corner. Selected, it gains a 2px Signal-blue `#3E63DD` outline, four 2px-radius white handles ringed in Signal, and four Signal connection dots. Its toolbar floats above: white, 10px radius, `shadow.pop`, 28px cells with 6px radius. At night the same node is dimmed paper, `#D6C58B`, on a `#1A1A19` board, its text still the dark `paint.on-fill.ink`, and the same Signal, lifted to `#7B93F5`, draws the same marks. Nothing else on screen is blue.
+A yellow question on the canvas: a 4px-radius card filled with `paint.fill.yellow #FBE6A2`, lifted by `shadow.node` (a 1px ring plus a soft 2px and 8px blur), its text Inter 500 14px in `paint.on-fill.ink`. Selected, it gains a 2px Signal-blue `#3E63DD` outline, four 2px-radius white handles ringed in Signal, and four Signal connection dots. Its toolbar floats above: white, 10px radius, `shadow.pop`, 28px cells with 6px radius. At night the same node is dimmed paper, `#D6C58B`, on a `#1A1A19` board, its text still the dark `paint.on-fill.ink`, and the same Signal, lifted to `#7B93F5`, draws the same marks. Nothing else on screen is blue.
 
 ## Principles
 
@@ -18,7 +18,7 @@ SYS-003 — **Typography does the structure.** Hierarchy comes from size, weight
 
 SYS-004 — **Elevation by ring and blur, never by border.** Floating things float: a 1px hairline ring and a soft shadow, in three steps (float, pop, modal). Panes sit flat and are divided by a single 1px line.
 
-SYS-005 — **Soft, not round.** Chrome corners are small and consistent (4, 6, 8, 10, 12), so the canvas reads as precise. Circles are reserved for marks (dots, handles, the badge, avatars) and for the user's own circle and oval shapes.
+SYS-005 — **Soft, not round.** Chrome corners are small and consistent (4, 6, 8, 10, 12), so the canvas reads as precise. Circles are reserved for marks (dots, handles, avatars) and for the user's own circle and oval shapes.
 
 SYS-006 — **Calm motion.** Feedback within 120ms, things that appear within 180ms, all on one easing curve, and nothing moves that the user did not cause. With reduced motion, nothing moves at all.
 
@@ -32,7 +32,7 @@ SYS-009 — **Say it once.** Copy names a thing or states a consequence. It neve
 
 ### Color layers
 
-SYS-010 — Neutral layer: paper (`bg-app` and `canvas`, both the board color `#F2F2F2`; `bg-sidebar`, `surface`, `surface-raised`, `surface-sunken`), lines (`line`, `line-strong`), washes (`hover`, `active`), and four text steps (`text`, `text-2`, `text-3`, `text-4`). Ink (`ink`, `on-ink`) is the darkest neutral by day and the lightest at night, and is the only fill a primary action wears: dark buttons, the badge, the pill, the toast and the Share button. At night (SYS-007) the paper is charcoal: `bg-app` and `canvas` `#1A1A19`, `bg-sidebar` `#1F1F1E`, `surface` `#222221`, `surface-raised` `#2A2A29`, `surface-sunken` `#181817`; the text steps run from `#E6E4DF` to `#5A5955`, and `on-ink` is the charcoal.
+SYS-010 — Neutral layer: paper (`bg-app` and `canvas`, both the board color `#F2F2F2`; `bg-sidebar`, `surface`, `surface-raised`, `surface-sunken`), lines (`line`, `line-strong`), washes (`hover`, `active`), and four text steps (`text`, `text-2`, `text-3`, `text-4`). Ink (`ink`, `on-ink`) is the darkest neutral by day and the lightest at night, and is the only fill a primary action wears: dark buttons, the pill, the toast and the Share button. At night (SYS-007) the paper is charcoal: `bg-app` and `canvas` `#1A1A19`, `bg-sidebar` `#1F1F1E`, `surface` `#222221`, `surface-raised` `#2A2A29`, `surface-sunken` `#181817`; the text steps run from `#E6E4DF` to `#5A5955`, and `on-ink` is the charcoal.
 
 SYS-011 — Signal layer: `accent`, `accent-text`, `accent-soft`, `accent-line`, plus the two state colors with one job each: `danger` (destructive rows and failure notes) and `success` (the Saved dot).
 

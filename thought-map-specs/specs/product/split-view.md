@@ -69,7 +69,7 @@ SPLIT-027 — Esc during a chip drag does nothing to the drag; the drag ends onl
 
 ### The viewer's read-only map
 
-SPLIT-028 — A viewer's map ([COLLAB-003](collaboration.md)) is READ-ONLY in every layout: the same renderer with editing disabled — the same settings (badge, grid), full pan and zoom; a left drag anywhere on it, ground or node, pans; the pointer shows `grab` / `grabbing`. No selection, no selection marks, no toolbar, no dock, no tools, no canvas undo, no paste, no in-place editing and no way to add to the document. The one system exception is the member highlight (SPLIT-030). This is the map the specs mean wherever they say "the read-only map".
+SPLIT-028 — A viewer's map ([COLLAB-003](collaboration.md)) is READ-ONLY in every layout: the same renderer with editing disabled — the same grid setting, full pan and zoom; a left drag anywhere on it, ground or node, pans; the pointer shows `grab` / `grabbing`. No selection, no selection marks, no toolbar, no dock, no tools, no canvas undo, no paste, no in-place editing and no way to add to the document. The one system exception is the member highlight (SPLIT-030). This is the map the specs mean wherever they say "the read-only map".
 
 SPLIT-029 — Its sole state marker is the `VIEWING MAP` pill at the top center of the canvas ([COMP-050](../design/components.md)); it is non-interactive. No other chrome marks the state.
 

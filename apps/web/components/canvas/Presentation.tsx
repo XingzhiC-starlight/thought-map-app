@@ -41,7 +41,7 @@ function useCanvasName(): string {
 }
 
 /** CPRS-020, CPRS-021: one slide at 1280 × 720 slide units; the caller scales it. SYS-051: always in day colors. */
-export function SlidePage({ slide, view, badge, titleSlot, editingTitle }: { slide: Slide; view: CanvasView; badge: boolean; titleSlot?: React.ReactNode; editingTitle?: boolean }) {
+export function SlidePage({ slide, view, titleSlot, editingTitle }: { slide: Slide; view: CanvasView; titleSlot?: React.ReactNode; editingTitle?: boolean }) {
   const title = slideTitle(view, slide);
   const titleEl = useRef<HTMLDivElement>(null);
   const [titleH, setTitleH] = useState(50);
@@ -86,7 +86,7 @@ export function SlidePage({ slide, view, badge, titleSlot, editingTitle }: { sli
           })}
         </svg>
         {nodes.map((n) => (
-          <NodeView key={n.id} node={n} x={n.x} y={n.y} w={n.w} h={n.h} zoom={fit.s} selected={false} highlighted={false} minted={false} target={false} badge={badge} editing={false} cursor="default" />
+          <NodeView key={n.id} node={n} x={n.x} y={n.y} w={n.w} h={n.h} zoom={fit.s} selected={false} highlighted={false} minted={false} target={false} editing={false} cursor="default" />
         ))}
       </div>
     </div>
@@ -117,7 +117,6 @@ function useSize(ref: React.RefObject<HTMLElement | null>): { w: number; h: numb
 export function PresentationView() {
   const ctl = useCtl();
   const view = useCanvasView((v) => v);
-  const badge = useWorld((w) => w.preferences.settings.showTypeBadge);
   const name = useCanvasName();
   const slides = useMemo(() => [...view.slides.values()], [view]);
   const editable = ctl.canEdit();
@@ -287,7 +286,6 @@ export function PresentationView() {
         <Sorter
           slides={slides}
           view={view}
-          badge={badge}
           current={current}
           editable={editable}
           menu={menu}
@@ -303,7 +301,6 @@ export function PresentationView() {
               <SlidePage
                 slide={slide}
                 view={view}
-                badge={badge}
                 editingTitle={editing?.slide === slide.id}
                 titleSlot={
                   editing?.slide === slide.id ? (
@@ -321,7 +318,7 @@ export function PresentationView() {
           )}
         </div>
       </div>
-      {presenting && slide && <Presenting slides={slides} view={view} badge={badge} start={index} end={(i) => {
+      {presenting && slide && <Presenting slides={slides} view={view} start={index} end={(i) => {
             setPresenting(false);
             if (slides[i]) setCurrent(slides[i].id);
           }} />}
@@ -329,7 +326,7 @@ export function PresentationView() {
         <div className="pres-export" ref={exportRoot} aria-hidden="true">
           {exporting.map((id) => {
             const s = view.slides.get(id);
-            return s ? <SlidePage key={id} slide={s} view={view} badge={badge} /> : null;
+            return s ? <SlidePage key={id} slide={s} view={view} /> : null;
           })}
         </div>
       )}
@@ -372,7 +369,6 @@ function TitleField({ text, change, commit }: { text: string; change: (t: string
 function Sorter(props: {
   slides: readonly Slide[];
   view: CanvasView;
-  badge: boolean;
   current: SlideId | null;
   editable: boolean;
   menu: SlideId | null;
@@ -382,7 +378,7 @@ function Sorter(props: {
   deleteSlide: (id: SlideId) => void;
   downloadPng: (id: SlideId) => void;
 }) {
-  const { slides, view, badge, current, editable, menu, setMenu, select, reorder } = props;
+  const { slides, view, current, editable, menu, setMenu, select, reorder } = props;
   const [target, setTarget] = useState<SlideId | "end" | null>(null);
   const rowRefs = useRef(new Map<SlideId, HTMLDivElement>());
   useEffect(() => {
@@ -445,7 +441,7 @@ function Sorter(props: {
               </button>
             </div>
             <Scaled scale={0.15} className="sorter-thumb">
-              <SlidePage slide={s} view={view} badge={badge} />
+              <SlidePage slide={s} view={view} />
             </Scaled>
             <div className={t.fallback ? "sorter-title fallback" : "sorter-title"}>{t.text}</div>
             {menu === s.id && (
@@ -469,7 +465,7 @@ function Sorter(props: {
 }
 
 /** PRES-050 to PRES-053, CPRS-030. */
-function Presenting({ slides, view, badge, start, end }: { slides: readonly Slide[]; view: CanvasView; badge: boolean; start: number; end: (index: number) => void }) {
+function Presenting({ slides, view, start, end }: { slides: readonly Slide[]; view: CanvasView; start: number; end: (index: number) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(Math.max(0, start));
   const [idle, setIdle] = useState(false);
@@ -543,7 +539,7 @@ function Presenting({ slides, view, badge, start, end }: { slides: readonly Slid
     <div ref={root} className="presenting" style={{ cursor: idle ? "none" : "default" }} onClick={() => setI((x) => Math.min(count - 1, x + 1))}>
       {s && size.w > 0 && (
         <Scaled scale={scale}>
-          <SlidePage slide={s} view={view} badge={badge} />
+          <SlidePage slide={s} view={view} />
         </Scaled>
       )}
     </div>

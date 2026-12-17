@@ -38,7 +38,7 @@ CPRS-014 — Title field (owner and editors, on click): a textarea over the titl
 
 CPRS-020 — Page: 1280 × 720 slide units, background `#FFFFFF`, overflow hidden. The page and everything on it render in day colors in either theme ([SYS-051](system.md)). Title box: left 64, top 56, width 1152; heading face 800 40px, line-height 1.25, letter-spacing −0.01em, `#3F3020`, `overflow-wrap: anywhere`, clamped to two lines with an ellipsis; the fallback titles `Untitled question` and `Untitled slide` in `#BFA37A` italic. Graph area: left 64, width 1152, top = the title box's bottom + 32, bottom at 664 (56 above the page's foot).
 
-CPRS-021 — Graph: nodes exactly as [COMP-010](components.md) to [COMP-022](components.md) — fills, borders, silhouettes, text, badge, resting shadows — and arrows as [COMP-033](components.md) without the halo or hit path, all inside one layer translated and scaled by the fit of [PRES-042](../product/presentation.md). No mark of COMP-030 to COMP-038 and no presence mark of [components-collab.md](components-collab.md) ever renders on a slide.
+CPRS-021 — Graph: nodes exactly as [COMP-010](components.md) to [COMP-022](components.md) — fills, borders, silhouettes, text, resting shadows — and arrows as [COMP-033](components.md) without the halo or hit path, all inside one layer translated and scaled by the fit of [PRES-042](../product/presentation.md). No mark of COMP-030 to COMP-038 and no presence mark of [components-collab.md](components-collab.md) ever renders on a slide.
 
 ### Presenting
 

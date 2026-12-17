@@ -4,6 +4,7 @@ import { useCanvasView } from "@/lib/store";
 import { COLOR_NAMES, SLASH, ShapeGlyph, useOutside } from "./Chrome";
 import { useCtl, type Controller } from "./controller";
 import { SHAPE_NAMES, SHAPE_ORDER, boxOf, edgeGeometry, unionBox } from "./geometry";
+import { NoteCard } from "./NoteView";
 import { docOf, members } from "./ops";
 import { paint, type PaintRole } from "@/lib/paint";
 import { useShell, type ShellState } from "./shell";
@@ -314,6 +315,17 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
         </span>
       )}
       <Divider />
+      {/* NEW-76: one question, in no document yet, shows its note. */}
+      {nodes.length === 1 && questions.length === 1 && !view.sectionOf(questions[0].id) && (
+        <span className="popover-anchor note-anchor">
+          <Trigger ctl={ctl} s={s} id="note" title="Read this question’s note" className="chip trigger">
+            Note ▾
+          </Trigger>
+          <Popover id="note" s={s} title="Note" flip={flip} width={340}>
+            <NoteCard view={view} question={questions[0]} />
+          </Popover>
+        </span>
+      )}
       {questions.length > 0 && (
         <button className="chip primary" title="Compile the selected questions into a document" onClick={() => ctl.compile()}>
           {questions.length === 1 ? "Compile 1 question" : `Compile ${questions.length} questions`}

@@ -8,7 +8,7 @@ const codecs = (kind: ItemKind) => Object.entries(SCHEMA[kind]) as [string, Grou
 describe("the schema", () => {
   it("derives ACCT-012's groups from the codec table", () => {
     expect(FIELD_GROUPS).toEqual({
-      node: ["text", "box", "style", "type", "order"],
+      node: ["text", "box", "style", "type", "order", "origin"],
       edge: ["ends", "heads", "look"],
       doc: ["name", "place", "frame"],
       block: ["text", "form", "place"],
@@ -78,6 +78,14 @@ describe("the schema", () => {
       const keys = codecs(kind).flatMap(([, c]) => c.keys);
       expect(new Set(keys).size, kind).toBe(keys.length);
     }
+  });
+
+  it("an origin round-trips, and a node without one stores none (NEW-77)", () => {
+    const value = { origin: { source: "ideator-local", ref: "2026-12-16 101500", rev: "a1b2", applied: "f00" } };
+    expect(SCHEMA.node.origin.parse(SCHEMA.node.origin.encode(value))).toEqual(value);
+    expect(SCHEMA.node.origin.encode({})).toEqual({ origin: null });
+    expect(sameValue("node", "origin", {}, SCHEMA.node.origin.fallback)).toBe(true);
+    expect(SCHEMA.node.origin.parse({ origin: "x" })).toMatchObject({ malformed: expect.stringContaining("origin") });
   });
 
   it("sameValue compares by encoding and the palette holds the four fills", () => {

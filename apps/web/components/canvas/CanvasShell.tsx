@@ -5,6 +5,7 @@ import type { DocId } from "@/lib/model";
 import { FRESH_POSTURE } from "@/lib/world";
 import { Controller, ControllerContext, useCtl } from "./controller";
 import { DocPane } from "./DocPane";
+import { IdeatorConnector } from "./ideator";
 import { Library } from "./Library";
 import { MapView } from "./MapView";
 import { PresentationView } from "./Presentation";
@@ -60,6 +61,7 @@ function Frame() {
         {doc && <DocPane key={doc} doc={doc} />}
         <div className={doc && layout === "doc" ? "map-region hidden" : "map-region"}>
           <MapView />
+          <IdeatorConnector />
         </div>
         {doc && <LayoutControl layout={layout} />}
         {doc && layout === "doc" && <FullWidthSwitch doc={doc} />}

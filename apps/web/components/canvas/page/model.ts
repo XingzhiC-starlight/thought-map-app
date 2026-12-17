@@ -107,12 +107,15 @@ export function listNumber(rows: readonly Row[], i: number): number {
   }
   return n;
 }
+/** DOC-064: the marker of a run's `n`th item at `depth` (a bullet ignores `n`). The note view uses it too (NEW-76). */
+export function listMark(list: "ul" | "ol", depth: 0 | 1 | 2 | 3, n: number): string {
+  if (list === "ul") return BULLETS[depth];
+  return [`${n}.`, `${alpha(n)}.`, `${roman(n)}.`, `${n})`][depth];
+}
 export function listMarker(rows: readonly Row[], i: number): string {
   const r = rows[i] as Body;
   if (r.block.kind !== "li") return "";
-  if (r.block.list === "ul") return BULLETS[r.block.depth];
-  const n = listNumber(rows, i);
-  return [`${n}.`, `${alpha(n)}.`, `${roman(n)}.`, `${n})`][r.block.depth];
+  return listMark(r.block.list, r.block.depth, r.block.list === "ul" ? 0 : listNumber(rows, i));
 }
 
 // ---- marks (OM-044) ----

@@ -15,13 +15,15 @@ type Props = {
   minted: boolean;
   target: boolean;
   badge: boolean;
+  /** NEW-76: the question's note has text and no document holds the question. */
+  note?: boolean;
   editing: boolean;
   cursor: string;
   opacity?: number;
 };
 
 /** CANVAS-018 to CANVAS-022, COMP-010 to COMP-013. */
-export const NodeView = memo(function NodeView({ node, x, y, w, h, zoom, selected, highlighted, minted, target, badge, editing, cursor, opacity }: Props) {
+export const NodeView = memo(function NodeView({ node, x, y, w, h, zoom, selected, highlighted, minted, target, badge, note, editing, cursor, opacity }: Props) {
   const { style } = node;
   const silhouette = isSilhouette(style.shape);
   const op = opacity ?? style.opacity;
@@ -84,6 +86,9 @@ export const NodeView = memo(function NodeView({ node, x, y, w, h, zoom, selecte
       >
         {node.text}
       </div>
+      {note && !editing && (
+        <div className="note-glyph" title="This question has a note" style={{ color: paint(style.textColor, "text"), transform: `scale(${Math.max(1, 0.7 / zoom)})` }} />
+      )}
       {node.type === "question" && badge && (
         <div className="badge" title="Question node — compiles into documents" style={{ transform: `scale(${Math.max(1, 11 / (16 * zoom))})` }}>
           ?

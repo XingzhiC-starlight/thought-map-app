@@ -42,6 +42,18 @@ export function mint<K extends ItemKind>(kind: K): ItemId<K> {
   void kind;
   return newId() as ItemId<K>;
 }
+/**
+ * NEW-77, amending OM-035 for imports: an id derived from its parts (122 bits of SHA-256, in UUID
+ * version 8 form), so every tab and device that imports one card names the same item. Callers
+ * include the canvas id among the parts, which keeps derived ids apart from every minted one.
+ */
+export async function derivedId<K extends ItemKind>(kind: K, ...parts: readonly string[]): Promise<ItemId<K>> {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode([kind, ...parts].join("\u0000"))));
+  bytes[6] = (bytes[6] & 0x0f) | 0x80;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes.subarray(0, 16)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}` as ItemId<K>;
+}
 export function newCreateKey(): CreateKey {
   return newId() as CreateKey;
 }

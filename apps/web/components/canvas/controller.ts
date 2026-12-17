@@ -373,7 +373,6 @@ export class Controller {
     const zoom = clamp(Math.min((w - 180) / Math.max(1, box.w), (h - 180) / Math.max(1, box.h)), ZOOM_MIN, cap);
     this.shell.set({ zoom, pan: { x: w / 2 - (box.x + box.w / 2) * zoom, y: h / 2 - (box.y + box.h / 2) * zoom } });
   }
-  /** FRAME-053: a frame with its tab. */
   /** The visible map, inset past the dock (left) and the top and bottom chrome, in canvas units. */
   visibleArea(): Rect {
     const s = this.shell.get();
@@ -382,6 +381,7 @@ export class Controller {
     const h = Math.max(0, s.viewport.h - top - bottom);
     return { x: (left - s.pan.x) / s.zoom, y: (top - s.pan.y) / s.zoom, w: w / s.zoom, h: h / s.zoom };
   }
+  /** FRAME-053: a frame with its tab. */
   frameExtent(doc: DocId): Rect | null {
     const d = this.view().docs.get(doc);
     if (!d) return null;
@@ -780,10 +780,7 @@ export class Controller {
     this.dialog({ title: d.title, body: d.body, rows: st.map((s) => ({ name: s.name || "Untitled", note: stakeNote(s) })), actions: [{ label: d.confirm, dark: true, run }] });
   }
 
-  /**
-   * NEW-81: files the questions among `nodes` not already in the archive, in reading order, as one
-   * canvas step; DEL-029's dialog first when another document would empty.
-   */
+  /** FRAME-063: one canvas step. */
   archive(nodes: readonly NodeId[]): void {
     const plan = () => {
       const view = this.view();

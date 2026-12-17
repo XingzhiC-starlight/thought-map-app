@@ -37,7 +37,6 @@ export const PLACE_FILLS: Readonly<Record<FeedPlace, PaletteFill>> = {
   archive: "#DDEFE7",
 };
 
-/** A question on the map, or a new one to place. */
 type Arrival = NodeId | CreateChange<"node">;
 /** NEW-81: where the import wants questions to stand. */
 export interface Placement {
@@ -53,9 +52,8 @@ export interface ImportTarget {
   /** A new question's fields from the map's question setup, sized to `text`, before placement. */
   question(text: string, z: PositionKey): ItemFields<"node">;
   /**
-   * NEW-77 (3), NEW-81: the map's placement of `moves` against `view`, saving nothing: filed questions
-   * into the archive group, freed ones and new ones in the visible map, clear of what is there. A
-   * question in a user's document stays in it. Every create comes back once, placed.
+   * NEW-77 (3), FRAME-064: the map's placement of `moves` against `view`, saving nothing. A question
+   * in a user's document stays in it; every create comes back once, placed.
    */
   place(view: CanvasView, moves: Placement): readonly Change[];
 }
@@ -156,9 +154,8 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
   for (const changes of updates) if (!target.act(changes)) busy++;
   const updated = updates.length - busy;
 
-  // NEW-81: one act for the new questions and the archive group's comings and goings, planned on the
-  // view the updates left. A card's stay in Archive applies once, keyed on `grouped`, so a refused
-  // act leaves the flag as it was and the next run tries the same move again.
+  // FRAME-064: keyed on `grouped`, not on a change of list, so a refused act leaves the flag as it
+  // was and the next run tries the same move again.
   const now = target.view();
   const file: Arrival[] = [];
   const free: Arrival[] = [];

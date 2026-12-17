@@ -494,7 +494,7 @@ describe("the archive (NEW-81)", () => {
   it("files into the oldest document marked archive, whatever its name; any other stays ordinary", () => {
     const v = view({
       node: [question("q", GROUND.x, GROUND.y)],
-      doc: [{ ...archive("A2", { x: 1000, y: 0, w: ARCHIVE_W, h: 136 }, 5) }, { ...archive("A1", { x: 0, y: 0, w: ARCHIVE_W, h: 136 }, 3), name: "Old stuff" }, archive("A0", T_FRAME, 5)],
+      doc: [archive("A2", { x: 1000, y: 0, w: ARCHIVE_W, h: 136 }, 5), { ...archive("A1", { x: 0, y: 0, w: ARCHIVE_W, h: 136 }, 3), name: "Old stuff" }, archive("A0", T_FRAME, 5)],
     });
     expect(archiveOf(v)?.id).toBe("A1");
     const { after } = archived(v, { file: [id("q")] });

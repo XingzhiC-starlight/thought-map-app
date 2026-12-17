@@ -342,8 +342,7 @@ function sealEmptied(view: CanvasView, membership: readonly Change[], emptied: r
 
 // ---- the archive (NEW-81) ----
 
-export const ARCHIVE_NAME = "Archive";
-/** A new archive's frame holds this many columns of its widest question. */
+const ARCHIVE_NAME = "Archive";
 const ARCHIVE_COLUMNS = 3;
 
 /** The oldest document marked archive, ties by id (FRAME-012's order); any other marked one is ordinary. */
@@ -351,16 +350,14 @@ export function archiveOf(view: CanvasView): Doc | null {
   return framesInOrder(view).find((d) => d.role === "archive") ?? null;
 }
 
-/** The questions among `nodes` not already in the archive, in order; shapes never (INV-001). The toolbar's chip and planArchive share it. */
+/** The questions among `nodes` not already in the archive, in order; shapes never (INV-001). */
 export function archivable(view: CanvasView, nodes: readonly NodeId[]): NodeId[] {
   const archive = archiveOf(view)?.id;
   return nodes.filter((id) => view.nodes.get(id)?.type === "question" && (!archive || docOf(view, id) !== archive));
 }
 
-/** A question on the map, or a new one for the planner to place. */
 export type Arrival = NodeId | CreateChange<"node">;
 export interface ArchiveRequest {
-  /** Into the archive, in this order. */
   readonly file?: readonly Arrival[];
   /** Into the open: an archive member leaves the archive, a new question is made there, any other question stays as it is. */
   readonly free?: readonly Arrival[];
@@ -372,7 +369,7 @@ export interface ArchiveRequest {
   readonly now: number;
 }
 export interface ArchivePlan {
-  /** The archive filed into; null when nothing is filed. */
+  /** Null when nothing is filed. */
   readonly archive: { readonly id: DocId; readonly name: string; readonly made: boolean } | null;
   readonly filed: readonly NodeId[];
   /** Of `filed`, how many came out of another document. */
@@ -387,10 +384,8 @@ export interface ArchivePlan {
 }
 
 /**
- * NEW-81: where questions stand relative to the archive, for the toolbar's act and the import alike.
- * Filed questions join the archive's end and stand in its free slots, row by row; the frame grows
- * down to hold them (FRAME-014). With no archive yet, one is made in `area` clear of every node and
- * frame. Every placement in one plan reads one taken list, so nothing it places overlaps.
+ * FRAME-061 to FRAME-064: where questions stand relative to the archive, for the toolbar's act and
+ * the import alike. Every placement in one plan reads one taken list, so nothing it places overlaps.
  */
 export function planArchive(view: CanvasView, request: ArchiveRequest): ArchivePlan {
   const file = request.file ?? [];
@@ -455,7 +450,6 @@ export function planArchive(view: CanvasView, request: ArchiveRequest): ArchiveP
   };
 }
 
-/** Every node box and document frame on the map but those of `except`. */
 function obstacles(view: CanvasView, except: ReadonlySet<ItemId>): Rect[] {
   const boxes = [...view.nodes.values()].filter((n) => !except.has(n.id)).map(boxOf);
   for (const d of view.docs.values()) if (!except.has(d.id) && d.frame.w > 0 && d.frame.h > 0) boxes.push(d.frame);

@@ -16,7 +16,7 @@ import {
   type PositionKey,
 } from "@/lib/model";
 import { parseFeed, tidyMarks, type CardFeed, type FeedCard } from "./feed";
-import { fingerprint, freeSpot, questionIdOf, runImport, type ImportTarget, type Ledger } from "./importer";
+import { PLACE_FILLS, fingerprint, freeSpot, questionIdOf, runImport, type ImportTarget, type Ledger } from "./importer";
 
 const CANVAS = "c0ffee00-0000-4000-8000-000000000001" as CanvasId;
 
@@ -51,6 +51,7 @@ function ledger(): Ledger & { refs: Set<string> } {
 }
 
 const card = (ref: string, title: string, rev: string, blocks: FeedCard["blocks"] = []): FeedCard => ({ ref, title, rev, blocks });
+const inList = (c: FeedCard, place: FeedCard["place"]): FeedCard => ({ ...c, place });
 const feedOf = (...cards: FeedCard[]): CardFeed => ({ source: { id: "ideator-local", name: "Ideator Local" }, cards });
 
 describe("the Ideator import (NEW-77)", () => {
@@ -149,6 +150,54 @@ describe("the Ideator import (NEW-77)", () => {
   });
 });
 
+describe("colors by list (NEW-78)", () => {
+  it("gives each new question its list's color", async () => {
+    const { target } = board();
+    const feed = feedOf(inList(card("a", "A", "r1"), "current"), inList(card("b", "B", "r1"), "backlog"), inList(card("c", "C", "r1"), "archive"), card("d", "D", "r1"));
+    await runImport(target, feed, ledger());
+    const fill = async (ref: string) => target.now.nodes.get(await questionIdOf(CANVAS, "ideator-local", ref))!.style.fill;
+    expect([await fill("a"), await fill("b"), await fill("c"), await fill("d")]).toEqual([PLACE_FILLS.current, PLACE_FILLS.backlog, PLACE_FILLS.archive, PALETTE[0]]);
+    expect(new Set(Object.values(PLACE_FILLS)).size).toBe(3);
+    for (const f of Object.values(PLACE_FILLS)) expect(PALETTE).toContain(f);
+  });
+
+  it("recolors a question when its card moves to another list, and only then", async () => {
+    const { target } = board();
+    const seen = ledger();
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "current")), seen);
+    const id = await questionIdOf(CANVAS, "ideator-local", "x");
+    const recolor = (fill: string) => (target.now = project(target.now, [set(id, "style", { style: { ...target.now.nodes.get(id)!.style, fill } })]));
+
+    recolor(PALETTE[1]);
+    expect(await runImport(target, feedOf(inList(card("x", "X", "r2"), "current")), seen)).toMatchObject({ updated: 1 });
+    expect(target.now.nodes.get(id)!.style.fill).toBe(PALETTE[1]);
+
+    expect(await runImport(target, feedOf(inList(card("x", "X", "r2"), "archive")), seen)).toMatchObject({ updated: 1 });
+    expect(target.now.nodes.get(id)!.style.fill).toBe(PLACE_FILLS.archive);
+    expect(target.now.nodes.get(id)!.origin).toMatchObject({ place: "archive", rev: "r2" });
+    expect(await runImport(target, feedOf(inList(card("x", "X", "r2"), "archive")), seen)).toMatchObject({ updated: 0 });
+  });
+
+  it("recolors a question the map has edited, and leaves its text alone", async () => {
+    const { target } = board();
+    await runImport(target, feedOf(inList(card("x", "Title", "r1"), "current")), ledger());
+    const id = await questionIdOf(CANVAS, "ideator-local", "x");
+    target.now = project(target.now, [set(id, "text", { text: "edited on the map" })]);
+    const result = await runImport(target, feedOf(inList(card("x", "Title 2", "r2"), "backlog")), ledger());
+    expect(result).toMatchObject({ updated: 1, diverged: 1 });
+    expect(target.now.nodes.get(id)).toMatchObject({ text: "edited on the map", style: { fill: PLACE_FILLS.backlog } });
+  });
+
+  it("colors a question imported before places once, by its list", async () => {
+    const { target } = board();
+    await runImport(target, feedOf(card("x", "X", "r1")), ledger());
+    const id = await questionIdOf(CANVAS, "ideator-local", "x");
+    expect(target.now.nodes.get(id)!.origin).toMatchObject({ place: "" });
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "backlog")), ledger());
+    expect(target.now.nodes.get(id)!.style.fill).toBe(PLACE_FILLS.backlog);
+  });
+});
+
 describe("the card feed (NEW-77)", () => {
   it("drops a malformed feed and skips a malformed card", () => {
     expect(parseFeed({ v: 2, source: { id: "a", name: "A" }, cards: [] })).toBeNull();
@@ -164,6 +213,15 @@ describe("the card feed (NEW-77)", () => {
       ],
     });
     expect(feed?.cards.map((c) => [c.ref, c.title])).toEqual([["a", "Title"]]);
+    const placed = parseFeed({
+      v: 1,
+      source: { id: "s", name: "S" },
+      cards: [
+        { ref: "a", title: "A", rev: "1", blocks: [], place: "archive" },
+        { ref: "b", title: "B", rev: "1", blocks: [], place: "trash" },
+      ],
+    });
+    expect(placed?.cards.map((c) => c.place)).toEqual(["archive", undefined]);
   });
 
   it("tidies marks to OM-044: sorted, same-kind runs merged where they touch", () => {

@@ -24,14 +24,16 @@ The map shows an Ideator pill in its bottom left corner once the connector is on
 - the local dev server: set `VITE_IDEATOR_BRIDGE=http://127.0.0.1:55340` in `apps/web/.env.development.local`;
 - any other copy of the app: open it once with `?ideator=on` at the end of its address (`?ideator=off` turns it off).
 
-Click the pill, then **Link this map**. Every card in Ideator Local's current list and Backlog arrives
-as a question (Archive is left out), and new or changed cards follow while that map is open.
+Click the pill, then **Link this map**. Every card in Ideator Local's Current, Backlog and Archive
+arrives as a question, and new or changed cards follow while that map is open.
 
 ## What it does and doesn't do
 
 - One way only: nothing on the map is ever written back to Ideator.
 - Once you edit an imported question's text or note on the map, the map wins: later edits to its card
   no longer reach it. Moving, resizing, recoloring or compiling it doesn't count.
+- A question's color tells its card's list (NEW-78): Current yellow, Backlog lilac, Archive sage. It
+  changes when the card moves to another list; a recolor on the map stays until then.
 - Nothing is deleted: deleting a card leaves its question, and deleting the question on the map keeps
   it deleted.
 - Select a question that isn't in a document yet and click **Note ▾** to read its note. Questions with

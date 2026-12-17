@@ -81,8 +81,10 @@ describe("the schema", () => {
   });
 
   it("an origin round-trips, and a node without one stores none (NEW-77)", () => {
-    const value = { origin: { source: "ideator-local", ref: "2026-12-16 101500", rev: "a1b2", applied: "f00" } };
+    const value = { origin: { source: "ideator-local", ref: "2026-12-16 101500", rev: "a1b2", applied: "f00", place: "backlog" } };
     expect(SCHEMA.node.origin.parse(SCHEMA.node.origin.encode(value))).toEqual(value);
+    // NEW-78: an origin saved before places reads as one whose color was never given.
+    expect(SCHEMA.node.origin.parse({ origin: { source: "s", ref: "r", rev: "1", applied: "f" } })).toEqual({ origin: { source: "s", ref: "r", rev: "1", applied: "f", place: "" } });
     expect(SCHEMA.node.origin.encode({})).toEqual({ origin: null });
     expect(sameValue("node", "origin", {}, SCHEMA.node.origin.fallback)).toBe(true);
     expect(SCHEMA.node.origin.parse({ origin: "x" })).toMatchObject({ malformed: expect.stringContaining("origin") });

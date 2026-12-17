@@ -77,12 +77,14 @@ export type BlockOwner = { readonly doc: DocId } | { readonly answerOf: NodeId }
  * NEW-77: where an imported question came from. `source` names the connector instance, `ref` the
  * card's stable id there, `rev` the card revision last applied, and `applied` the fingerprint of the
  * text and answer that import wrote, so the next import can tell whether the map has edited them since.
+ * `place` is the card's list whose color the import last gave the question (NEW-78), "" for none yet.
  */
 export interface Origin {
   readonly source: string;
   readonly ref: string;
   readonly rev: string;
   readonly applied: string;
+  readonly place: string;
 }
 
 /**
@@ -381,10 +383,10 @@ const origin: GroupCodec<G<"node", "origin">> = {
     const v = data.origin;
     if (v === undefined || v === null) return { origin: null };
     if (!isObject(v)) return bad("origin", "an origin");
-    const o = fields<Origin>(v, "origin", { source: str(""), ref: str(""), rev: str(""), applied: str("") });
+    const o = fields<Origin>(v, "origin", { source: str(""), ref: str(""), rev: str(""), applied: str(""), place: str("") });
     return isMalformed(o) ? o : { origin: o };
   },
-  encode: ({ origin: o }) => ({ origin: o ? { source: o.source, ref: o.ref, rev: o.rev, applied: o.applied } : null }),
+  encode: ({ origin: o }) => ({ origin: o ? { source: o.source, ref: o.ref, rev: o.rev, applied: o.applied, place: o.place } : null }),
 };
 
 export const SCHEMA: Schema = {

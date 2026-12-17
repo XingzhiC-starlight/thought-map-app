@@ -9,6 +9,10 @@ export type FeedBlock =
   | { readonly kind: "p"; readonly text: string; readonly marks: readonly Mark[] }
   | { readonly kind: "li"; readonly list: "ul" | "ol"; readonly depth: 0 | 1 | 2 | 3; readonly text: string; readonly marks: readonly Mark[] };
 
+/** NEW-78: the list a card is in at its source, which colors its question. */
+export type FeedPlace = "current" | "backlog" | "archive";
+const PLACES: readonly FeedPlace[] = ["current", "backlog", "archive"];
+
 export interface FeedCard {
   /** Stable for the card's whole life in its source. */
   readonly ref: string;
@@ -18,6 +22,8 @@ export interface FeedCard {
   readonly blocks: readonly FeedBlock[];
   /** Changes whenever the card does. */
   readonly rev: string;
+  /** Optional: a feed without places, or a place this build doesn't know, leaves the question's color alone. */
+  readonly place?: FeedPlace;
 }
 
 export interface CardFeed {
@@ -57,7 +63,8 @@ function parseCard(c: unknown): FeedCard | null {
     if (!block) return null;
     blocks.push(block);
   }
-  return { ref: c.ref, title: c.title.trim(), blocks, rev: c.rev };
+  const place = PLACES.find((p) => p === c.place);
+  return { ref: c.ref, title: c.title.trim(), blocks, rev: c.rev, ...(place && { place }) };
 }
 
 function parseBlock(b: unknown): FeedBlock | null {

@@ -114,15 +114,16 @@ export function parseCard(fileName, contents) {
   };
 }
 
-/** The places the System Map shows. Archive is Ideator's done pile and stays off the map. */
+/** Ideator's three lists, each a place the System Map colors its questions by (NEW-78). */
 const PLACES = [
   ["current", ""],
   ["backlog", "Backlog"],
+  ["archive", "Archive"],
 ];
 
 /**
- * Every card in the folder: Current's, then Backlog's, each in the order they were made. A card with
- * neither a title nor a body (a card just made in Ideator) is left out until it has one. `missing`
+ * Every card in the folder: Current's, then Backlog's, then Archive's, each in the order they were
+ * made. A card with neither a title nor a body (a card just made in Ideator) is left out until it has one. `missing`
  * is true while the folder doesn't exist.
  */
 export async function readCards(folder) {

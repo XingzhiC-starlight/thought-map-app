@@ -24,7 +24,6 @@ export type Ink = 0 | 1 | 2 | 3 | 4 | 5;
 /** OM-027's per-document state. */
 export interface DocState {
   readonly layout?: "doc" | "split" | "map";
-  readonly outlineCollapsed?: boolean;
   readonly scroll?: number;
   readonly fullWidth?: boolean;
 }
@@ -35,7 +34,6 @@ export interface Posture {
   readonly openDocId: DocId | null;
   readonly layout: "doc" | "split" | "map";
   readonly libCollapsed: boolean;
-  readonly docLibCollapsed: boolean;
   /** DOC-033. */
   readonly fitPending: boolean;
   /** Keyed by DocId. */
@@ -97,8 +95,6 @@ export interface Preferences {
   readonly curCanvasId: CanvasId | null;
   readonly homeView: "grid" | "list";
   readonly homeLoc: FolderId | null;
-  readonly outlineWidth: number;
-  readonly outlineWidthDoc: number;
   readonly settings: { readonly showTypeBadge: boolean; readonly grid: boolean };
   readonly qColor: PaletteFill;
   readonly shapeKind: ShapeKind;
@@ -120,8 +116,6 @@ export const FACTORY_PREFERENCES: Preferences = {
   curCanvasId: null,
   homeView: "grid",
   homeLoc: null,
-  outlineWidth: 172,
-  outlineWidthDoc: 240,
   settings: { showTypeBadge: true, grid: true },
   qColor: "#F7D774",
   shapeKind: "square",
@@ -136,7 +130,6 @@ export const FRESH_POSTURE: Posture = {
   openDocId: null,
   layout: "split",
   libCollapsed: false,
-  docLibCollapsed: false,
   fitPending: false,
   docStates: {},
 };
@@ -162,7 +155,6 @@ function parseDocState(raw: unknown): DocState | undefined {
   if (!isRec(raw)) return undefined;
   const out: { -readonly [P in keyof DocState]: DocState[P] } = {};
   if (oneOf(LAYOUTS)(raw.layout)) out.layout = raw.layout as DocState["layout"];
-  if (isBool(raw.outlineCollapsed)) out.outlineCollapsed = raw.outlineCollapsed as boolean;
   if (isNum(raw.scroll)) out.scroll = raw.scroll as number;
   if (isBool(raw.fullWidth)) out.fullWidth = raw.fullWidth as boolean;
   return out;
@@ -184,7 +176,6 @@ export function parsePosture(raw: unknown): Posture {
     openDocId: pick(raw.openDocId, null, isStrOrNull),
     layout: pick(raw.layout, FRESH_POSTURE.layout, oneOf(LAYOUTS)),
     libCollapsed: pick(raw.libCollapsed, false, isBool),
-    docLibCollapsed: pick(raw.docLibCollapsed, false, isBool),
     fitPending: pick(raw.fitPending, false, isBool),
     docStates,
   };
@@ -229,8 +220,6 @@ export function parsePreferences(raw: unknown): Preferences {
     curCanvasId: pick(raw.curCanvasId, null, isStrOrNull),
     homeView: pick(raw.homeView, f.homeView, oneOf(["grid", "list"])),
     homeLoc: pick(raw.homeLoc, null, isStrOrNull),
-    outlineWidth: pick(raw.outlineWidth, f.outlineWidth, isNum),
-    outlineWidthDoc: pick(raw.outlineWidthDoc, f.outlineWidthDoc, isNum),
     settings: isRec(raw.settings)
       ? { showTypeBadge: pick(raw.settings.showTypeBadge, true, isBool), grid: pick(raw.settings.grid, true, isBool) }
       : f.settings,

@@ -859,7 +859,7 @@ export function Page({ doc, editable }: { doc: DocId; editable: boolean }) {
                 contentEditable={false}
                 onClick={() => editable && apply(insertBelow(ctx(), 0, "p"))}
               >
-                Write the answer — or paste one back from your AI chat.
+                Write the answer…
               </div>
             )}
           </RowView>
@@ -1001,7 +1001,6 @@ function InsertMenu({ onPick }: { onPick: (what: "p" | "ul" | "ol" | "question")
     <div className="page-menu insert-menu" onMouseDown={(e) => e.preventDefault()}>
       <button className="insert-question" onClick={() => onPick("question")}>
         <span className="insert-question-word">Question</span>
-        <span className="insert-badge">New question · adds to map</span>
       </button>
       <button className="insert-list" onClick={() => onPick("ul")}>
         <span className="insert-lead">•</span>Bullet list
@@ -1012,7 +1011,6 @@ function InsertMenu({ onPick }: { onPick: (what: "p" | "ul" | "ol" | "question")
       <button className="insert-text" onClick={() => onPick("p")}>
         Text
       </button>
-      <div className="insert-footer">Type #, -, 1. + space · Tab indents lists</div>
     </div>
   );
 }

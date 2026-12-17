@@ -85,7 +85,7 @@ export const NodeView = memo(function NodeView({ node, x, y, w, h, zoom, selecte
         {node.text}
       </div>
       {node.type === "question" && badge && (
-        <div className="badge" title="Question node — compiles into documents" style={{ transform: `scale(${Math.max(1, 11 / (16 * zoom))})` }}>
+        <div className="badge" title="Question" style={{ transform: `scale(${Math.max(1, 11 / (16 * zoom))})` }}>
           ?
         </div>
       )}

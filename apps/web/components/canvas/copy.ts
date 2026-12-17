@@ -14,12 +14,11 @@ export function deleteQuestionsDialog(q: number, arrows: number, stakes: readonl
   body += q === 1 && arrows === 0 ? " is" : " are";
   body += " removed from the map.";
   if (stakes.length === 0) {
-    if (writtenCount === 0) body += q === 1 ? " No document contains it." : " No document contains them.";
-    else body += q === 1 ? " No document contains it, but it holds a written answer — deleting destroys the answer too." : ` No document contains them, but ${writtenCount} hold written answers — deleting destroys those too.`;
+    if (writtenCount > 0) body += q === 1 ? " Its written answer is destroyed too." : ` ${writtenCount} written answers are destroyed too.`;
   } else {
     body += q === 1 ? " Its section is" : " Their sections are";
     body += stakes.length === 1 ? " removed from the 1 document named below" : ` removed from all ${stakes.length} documents named below`;
-    if (writtenCount > 0) body += q === 1 ? ", and its written answer is destroyed — there is no undo across documents." : ", and their written answers are destroyed — there is no undo across documents.";
+    if (writtenCount > 0) body += q === 1 ? ", and its written answer is destroyed. There is no undo." : ", and their written answers are destroyed. There is no undo.";
     else body += ".";
     body += emptiedSentence(stakes.filter((s) => s.emptied).length);
   }
@@ -34,17 +33,17 @@ export function convertDialog(q: number, stakes: readonly Stake[], writtenCount:
   const title = q === 1 ? "Convert this question to a shape?" : `Convert ${q} questions to shapes?`;
   let body =
     q === 1
-      ? "The node keeps its look but loses its badge and stops compiling — a shape can never be added to a document."
-      : "The nodes keep their look but lose their badges and stop compiling — a shape can never be added to a document.";
+      ? "It keeps its look and loses its badge."
+      : "They keep their look and lose their badges.";
   if (stakes.length === 0) {
     if (writtenCount > 0)
-      body += q === 1 ? " No document contains it, but it holds a written answer — converting destroys the answer. A shape carries no answer." : ` No document contains them, but ${writtenCount} hold written answers — converting destroys those. A shape carries no answer.`;
+      body += q === 1 ? " Its written answer is destroyed." : ` ${writtenCount} written answers are destroyed.`;
   } else {
     body += q === 1 ? " It appears in " : " They appear in ";
     body += stakes.length === 1 ? "the 1 document named below — " : `the ${stakes.length} documents named below — `;
     body += q === 1 ? "converting removes its section" : "converting removes their sections";
-    if (writtenCount > 0) body += q === 1 ? ", and destroys its written answer — there is no undo across documents." : ", and destroys their written answers — there is no undo across documents.";
-    else body += "; numbering closes the gap.";
+    if (writtenCount > 0) body += q === 1 ? ", and destroys its written answer. There is no undo." : ", and destroys their written answers. There is no undo.";
+    else body += ".";
     body += emptiedSentence(stakes.filter((s) => s.emptied).length);
   }
   return { title, body, confirm: q === 1 ? "Convert to shape" : "Convert to shapes" };
@@ -56,7 +55,7 @@ export const deletedEverywhereToast = (e: number) => (e === 0 ? "Deleted everywh
 export function convertedToast(q: number, docs: number, emptied: number, anyWritten: boolean): string {
   if (docs > 0) return `Converted — sections removed from ${docs} ${plural(docs, "document", "documents")}${emptied > 0 ? `, ${emptied} emptied ${plural(emptied, "document", "documents")} deleted` : ""}`;
   if (anyWritten) return "Now a shape — answer discarded";
-  return q === 1 ? "Now a shape — badge off, no longer compiles" : `${q} questions are now shapes`;
+  return q === 1 ? "Now a shape" : `${q} questions are now shapes`;
 }
 
 /** DEL-029. */
@@ -76,7 +75,7 @@ export function addedToast(name: string, moved: boolean, emptied: number): strin
 }
 /** DOC-014. */
 export function compiledToast(n: number, taken: number, emptied: number): string {
-  let t = taken === 0 ? `Compiled ${n} ${plural(n, "question", "questions")} — saved to the library` : `Compiled ${n} ${plural(n, "question", "questions")} — ${taken} taken from ${taken === 1 ? "another document" : "other documents"}`;
+  let t = taken === 0 ? `Compiled ${n} ${plural(n, "question", "questions")}` : `Compiled ${n} ${plural(n, "question", "questions")} — ${taken} taken from ${taken === 1 ? "another document" : "other documents"}`;
   if (emptied > 0) t += `, ${emptied} emptied ${plural(emptied, "document", "documents")} deleted`;
   return t;
 }
@@ -84,7 +83,7 @@ export function compiledToast(n: number, taken: number, emptied: number): string
 export function deleteDocDialog(name: string) {
   return {
     title: `Delete ${quoted(name)}?`,
-    body: "The document and its frame are destroyed. The questions and their written answers stay on the map, untouched.",
+    body: "Its questions and answers stay on the map.",
     confirm: "Delete document",
   };
 }
@@ -92,7 +91,7 @@ export function deleteDocDialog(name: string) {
 export function lastSectionDialog(name: string, own: boolean) {
   return {
     title: `Delete ${quoted(name)}?`,
-    body: `This is its last section, so removing it deletes the document. The question and its written answer stay on the map, untouched.${own ? " Its own text is destroyed with it." : ""} There is no undo.`,
+    body: `This is its last section, so the document is deleted too.${own ? " Its own text is destroyed with it." : ""} There is no undo.`,
     confirm: "Delete document",
   };
 }
@@ -100,7 +99,7 @@ export function lastSectionDialog(name: string, own: boolean) {
 export function mergeDialog(b: string, a: string, sections: number) {
   return {
     title: `Merge ${quoted(b)} into ${quoted(a)}?`,
-    body: `${sections === 1 ? "Its 1 section joins" : `Its ${sections} sections join`} the end of ${quoted(a)}, and ${quoted(b)} is deleted. The questions and their written answers stay where you dropped them. There is no undo.`,
+    body: `${sections === 1 ? "Its 1 section joins" : `Its ${sections} sections join`} the end of ${quoted(a)}, and ${quoted(b)} is deleted. There is no undo.`,
     confirm: "Merge documents",
   };
 }

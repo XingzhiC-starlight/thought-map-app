@@ -7,7 +7,6 @@ import { FRESH_POSTURE } from "@/lib/world";
 import { paint } from "@/lib/paint";
 import { Compass } from "./Brand";
 import { StatusWord } from "./StatusWord";
-import { ThemeSwitch } from "./ThemeSwitch";
 
 // WS-001 to WS-034, WSO-001 to WSO-024, CWS-001 to CWS-044: the Canvases page.
 
@@ -166,12 +165,12 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
         const at = root.findIndex((x) => idOf(x) === i.f.id);
         const next = [...root.slice(0, at), ...inside, ...root.slice(at + 1)];
         act([{ op: "deleteFolder", folder: i.f.id }, ...reorder(next)]);
-        toast(inside.length === 0 ? "Folder deleted" : `Folder deleted — ${inside.length === 1 ? "1 canvas" : `${inside.length} canvases`} back at Canvases`);
+        toast("Folder deleted");
       };
       if (inside.length === 0) return run();
       return setDialog({
         title: `Delete "${trunc(nameOf(i))}"?`,
-        body: inside.length === 1 ? "Its 1 canvas moves back to Canvases. No maps or documents are touched." : `Its ${inside.length} canvases move back to Canvases. No maps or documents are touched.`,
+        body: inside.length === 1 ? "Its 1 canvas moves back to Canvases." : `Its ${inside.length} canvases move back to Canvases.`,
         confirm: "Delete folder",
         run,
       });
@@ -180,7 +179,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
     if (c.role !== "owner") {
       return setDialog({
         title: `Leave "${trunc(nameOf(i))}"?`,
-        body: "You lose access to its map and documents. Nothing in it changes for anyone else, and the owner can invite you again.",
+        body: "You lose access to its map and documents.",
         confirm: "Leave canvas",
         run: () => {
           act([{ op: "leaveCanvas", canvas: c.id }, ...(prefs.curCanvasId === c.id ? [{ op: "preferences", patch: { curCanvasId: null } } as WorldChange] : [])]);
@@ -190,7 +189,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
     }
     const q = c.questionCount;
     const parts = q > 0 ? (q === 1 ? "1 question" : `${q} questions`) : "";
-    let body = parts ? `Its map — ${parts} — is destroyed.` : "The canvas is empty — nothing is on its map and no documents were compiled from it.";
+    let body = parts ? `Its map — ${parts} — is destroyed.` : "The canvas is empty.";
     if (c.shared) body += " It is also destroyed for the people it is shared with.";
     if (parts) body += " There is no undo.";
     setDialog({
@@ -212,7 +211,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
       {i.kind === "folder" ? (
         <>
           <button className="menu-row" onClick={() => (setMenu(null), setRenaming(i.f.id))}>
-            Rename <span className="menu-hint">or double-click</span>
+            Rename
           </button>
           <div className="menu-divider" />
           <button className="menu-row danger" onClick={() => requestDelete(i)}>
@@ -223,7 +222,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
         <>
           {i.c.role !== "viewer" && (
             <button className="menu-row" onClick={() => (setMenu(null), setRenaming(i.c.id))}>
-              Rename <span className="menu-hint">or double-click</span>
+              Rename
             </button>
           )}
           {i.c.role === "owner" && (
@@ -308,7 +307,6 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
           <div className="title" title="Canvases" onClick={goRoot}>
             Thought Map
           </div>
-          <div className="tagline">Map the questions. Compile the answers.</div>
         </div>
         <div className="status-slot">
           <StatusWord word={word} />
@@ -325,6 +323,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
             </svg>
           </button>
         </div>
+        {(email || signOut || deleteAccount) && (
         <div className="account">
           <button
             className="icon-button account-button"
@@ -339,9 +338,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
           </button>
           {account && (
             <div className="menu" role="menu">
-              <div className="menu-email">{email}</div>
-              <div className="menu-label">Appearance</div>
-              <ThemeSwitch />
+              {email && <div className="menu-email">{email}</div>}
               {(signOut || deleteAccount) && <div className="menu-divider" />}
               {signOut && (
                 <button className="menu-row" role="menuitem" onClick={signOut}>
@@ -356,6 +353,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
             </div>
           )}
         </div>
+        )}
       </header>
       <section className="workspace-content">
         {folder ? (

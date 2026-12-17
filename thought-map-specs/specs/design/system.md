@@ -6,7 +6,7 @@ Thought Map is a thinking canvas: you lay questions out on a map, connect them, 
 
 ## Worked example
 
-A yellow question on the light canvas: a 4px-radius card filled with `paint.fill.yellow #FBE6A2`, lifted by `shadow.node` (a 1px ring plus a soft 2px and 8px blur), its text Inter 500 14px in `paint.text.ink`. A small ink disc with a white `?` sits on its corner. Selected, it gains a 2px Signal-blue `#3E63DD` outline, four 2px-radius white handles ringed in Signal, and four Signal connection dots. Its toolbar floats above: white, 10px radius, `shadow.pop`, 28px cells with 6px radius. In dark mode the same node is `#544618` with `#EDEDEB` text on a `#1C1C1B` canvas, and the same Signal, lifted to `#7B93F5`, draws the same marks. Nothing else on screen is blue.
+A yellow question on the canvas: a 4px-radius card filled with `paint.fill.yellow #FBE6A2`, lifted by `shadow.node` (a 1px ring plus a soft 2px and 8px blur), its text Inter 500 14px in `paint.text.ink`. A small ink disc with a white `?` sits on its corner. Selected, it gains a 2px Signal-blue `#3E63DD` outline, four 2px-radius white handles ringed in Signal, and four Signal connection dots. Its toolbar floats above: white, 10px radius, `shadow.pop`, 28px cells with 6px radius. Nothing else on screen is blue.
 
 ## Principles
 
@@ -22,19 +22,21 @@ SYS-005 — **Soft, not round.** Chrome corners are small and consistent (4, 6, 
 
 SYS-006 — **Calm motion.** Feedback within 120ms, things that appear within 180ms, all on one easing curve, and nothing moves that the user did not cause. With reduced motion, nothing moves at all.
 
-SYS-007 — **Two themes, one system.** Every color has a light and a dark value. Dark mode follows the system unless the person pins a choice (System, Light, Dark in the account menu and MAP SETTINGS). Slides and their exports are always light, because they leave the app.
+SYS-007 — **One theme, on the board color.** The app is light only, whatever the operating system prefers, and has no appearance setting. The canvas and the pages behind it wear Miro's board color, `#F2F2F2`, a calm off-white that is easier on the eyes than paper white; floating chrome, panes and the document page stay white so they read above it ([NEW-74](../_extraction-notes.md)).
 
-SYS-008 — **Stored color is a name.** A node stores the hex of the swatch it was given; the paint table decides how that swatch looks in each theme ([tokens.json](tokens.json) `paint`, `lib/paint.ts`). So the design can change without touching anyone's data, and a hex outside the table still renders as itself.
+SYS-008 — **Stored color is a name.** A node stores the hex of the swatch it was given; the paint table decides how that swatch looks ([tokens.json](tokens.json) `paint`, `lib/paint.ts`). So the design can change without touching anyone's data, and a hex outside the table still renders as itself.
+
+SYS-009 — **Say it once.** Copy names a thing or states a consequence. It never explains how to use the app: no taglines, no how-to lines in empty states, no notes that restate a control, no explanation after a tooltip's name and shortcut. A dialog states what the act destroys and stops ([GRAM-009](grammar.md), [NEW-74](../_extraction-notes.md)).
 
 ## Behaviors
 
 ### Color layers
 
-SYS-010 — Neutral layer: paper (`bg-app`, `bg-sidebar`, `canvas`, `surface`, `surface-raised`, `surface-sunken`), lines (`line`, `line-strong`), washes (`hover`, `active`), and four text steps (`text`, `text-2`, `text-3`, `text-4`). Ink (`ink`, `on-ink`) is the darkest neutral and is the only fill a primary action wears: dark buttons, the badge, the pill, the toast, the Share button, the current document tile.
+SYS-010 — Neutral layer: paper (`bg-app` and `canvas`, both the board color `#F2F2F2`; `bg-sidebar`, `surface`, `surface-raised`, `surface-sunken`), lines (`line`, `line-strong`), washes (`hover`, `active`), and four text steps (`text`, `text-2`, `text-3`, `text-4`). Ink (`ink`, `on-ink`) is the darkest neutral and is the only fill a primary action wears: dark buttons, the badge, the pill, the toast and the Share button.
 
 SYS-011 — Signal layer: `accent`, `accent-text`, `accent-soft`, `accent-line`, plus the two state colors with one job each: `danger` (destructive rows and failure notes) and `success` (the Saved dot).
 
-SYS-012 — Paint layer: the closed question palette (Yellow, Peach, Lilac, Sage), the extra shape fills (White, Mist, Coral, Teal, Mauve, Ink), the stroke colors for borders and arrows, and the text colors. Light fills are soft pastels that hold `paint.text.ink` at better than 10:1; dark fills are deep tints of the same hue that hold the light text at better than 8:1.
+SYS-012 — Paint layer: the closed question palette (Yellow, Peach, Lilac, Sage), the extra shape fills (White, Mist, Coral, Teal, Mauve, Ink), the stroke colors for borders and arrows, and the text colors. Light fills are soft pastels that hold `paint.text.ink` at better than 10:1.
 
 SYS-013 — Collaborator inks (six, [GRAM-033](grammar.md)) sit outside all three layers: deep, distinct from Signal blue and from every palette fill, and used for presence only.
 
@@ -66,7 +68,6 @@ SYS-042 — Document frames are an 8px-radius wash with a 1px `line-strong` ring
 
 SYS-050 — Where a token and a literal value in an older component file disagree, the token and [grammar.md](grammar.md) win. Component files keep their layout and behaviors. Their colors, faces, type sizes, radii, shadows and control sizes follow this file and the stylesheets that implement it.
 
-SYS-051 — Exports (PNG, PDF) render the slide in the light theme whatever the app's theme is.
 
 ## Out of scope
 

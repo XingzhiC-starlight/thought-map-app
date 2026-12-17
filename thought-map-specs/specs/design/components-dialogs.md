@@ -26,13 +26,13 @@ CDLG-005 — Actions: flex, `justify-content: flex-end`, 8px gap, margin-top 18,
 
 ### The sign-in screen
 
-CDLG-020 — The signed-out page is the bare `--bg` frame with no scrim. Centered vertically and horizontally: a brand header — the compass at 19×19 in a 24×24 box (`#3F3020`) beside "Thought Map" in the heading face 800 19px `#3F3020` (letter-spacing −0.01em) over the tagline `Map the questions. Compile the answers.` (11px muted) — with 18px below it, then the dialog box of CDLG-001 (without scrim) holding the sign-in content of [ACCT-002](../product/account-and-data.md): title `Sign in`, body, the optional note line (session expired), the email field, and the actions.
+CDLG-020 — The signed-out page is the bare `--bg` frame with no scrim. Centered vertically and horizontally: a brand header — the compass at 19×19 in a 24×24 box (`#3F3020`) beside "Thought Map" in the heading face 800 19px `#3F3020` (letter-spacing −0.01em) — with 18px below it, then the dialog box of CDLG-001 (without scrim) holding the sign-in content of [ACCT-002](../product/account-and-data.md): title `Sign in`, the optional note line (session expired), the email field, and the actions.
 
 CDLG-021 — The sent state replaces the body text, removes the field and shows one equal-weight `Back` button. The failed state adds the note line under the body.
 
 ### Status word
 
-CDLG-030 — The save-status word: label face 8px, letter-spacing 0.12em, `white-space: nowrap`, `user-select: none`, no hover, not interactive. `● SAVED` in `#4E9B84`; `○ SAVING` and `○ OFFLINE` in `var(--text-muted) #8A8A8A`. Placements: the workspace header slot ([CWS-003](components-workspace.md)); the sidebar canvas-name line, right-aligned ([CDOC-003](components-document.md)); the document title row after the title ([CDOC-021](components-document.md)). `○ VIEW ONLY` ([COLLAB-005](../product/collaboration.md)) uses the muted ink like `○ SAVING`.
+CDLG-030 — The save-status word: label face 8px, letter-spacing 0.12em, `white-space: nowrap`, `user-select: none`, no hover, not interactive. `● SAVED` in `#4E9B84`; `○ SAVING` and `○ OFFLINE` in `var(--text-muted) #8A8A8A`. Placements: the workspace header slot ([CWS-003](components-workspace.md)); the sidebar canvas-name line, right-aligned ([CDOC-003](components-document.md)); the document meta line after the compile date ([CDOC-022](components-document.md)). `○ VIEW ONLY` ([COLLAB-005](../product/collaboration.md)) uses the muted ink like `○ SAVING`.
 
 ### Failure sentence
 

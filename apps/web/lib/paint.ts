@@ -1,7 +1,6 @@
 // The paint table. A node, shape or arrow stores its color as the hex of a swatch it was given; that hex
-// names the swatch, and the theme decides how the swatch looks (globals.css, --paint-*). So stored data
-// never changes when the design does, and every swatch has a light and a dark rendering. A hex outside
-// the table renders as itself.
+// names the swatch, and globals.css (--paint-*) decides how the swatch looks. So stored data never
+// changes when the design does. A hex outside the table renders as itself.
 
 export type PaintRole = "fill" | "stroke" | "text";
 

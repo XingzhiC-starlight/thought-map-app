@@ -16,8 +16,8 @@ const n1 = "n1" as NodeId;
 const n2 = "n2" as NodeId;
 const n3 = "n3" as NodeId;
 const questionStyle = { ...SCHEMA.node.style.fallback.style, fill: "#F7D774" as const };
-const placement = { folderId: null, ord: 0, lastOpened: 0, view: { pan: { x: 0, y: 0 }, zoom: 1, openDocId: null, layout: "split" as const, libCollapsed: false, docLibCollapsed: false, fitPending: false, docStates: {} } };
-const preferences: World["preferences"] = { atHome: true, curCanvasId: null, homeView: "grid", homeLoc: null, outlineWidth: 172, outlineWidthDoc: 240, settings: { showTypeBadge: true, grid: true }, qColor: "#F7D774", shapeKind: "square", shapeColor: "none", qSetup: { textColor: "#2D2D2D", textSize: 14, bold: false, align: "center", w: 210, h: 88 }, shapeSetup: { textColor: "#2D2D2D", textSize: 14, bold: false, align: "center", borderColor: "#2D2D2D", borderStyle: "solid", opacity: 100, w: null, h: null } };
+const placement = { folderId: null, ord: 0, lastOpened: 0, view: { pan: { x: 0, y: 0 }, zoom: 1, openDocId: null, layout: "split" as const, libCollapsed: false, fitPending: false, docStates: {} } };
+const preferences: World["preferences"] = { atHome: true, curCanvasId: null, homeView: "grid", homeLoc: null, settings: { showTypeBadge: true, grid: true }, qColor: "#F7D774", shapeKind: "square", shapeColor: "none", qSetup: { textColor: "#2D2D2D", textSize: 14, bold: false, align: "center", w: 210, h: 88 }, shapeSetup: { textColor: "#2D2D2D", textSize: 14, bold: false, align: "center", borderColor: "#2D2D2D", borderStyle: "solid", opacity: 100, w: null, h: null } };
 const world = (): World => ({ canvases: [{ id: canvasId, name: "Sleep", nameVersion: 1 as Version, role: "owner", ink: 0, shared: false, questionCount: 0, placement }], folders: [], preferences });
 
 function seed(server: ReturnType<typeof fakeSupabase>, ...ids: string[]) {
@@ -53,12 +53,12 @@ describe("the records outbox", () => {
 
     a.server.tables.preferences = [{ user_id: "u1", data: { ...preferences } }];
     a.server.failure = "retry";
-    a.store.act([{ op: "preferences", patch: { outlineWidth: 210 } }]);
+    a.store.act([{ op: "preferences", patch: { qColor: "#FCE7DA" } }]);
     await a.clock.advance(DEBOUNCE_MS); // fails
     a.server.failure = null;
-    a.store.act([{ op: "preferences", patch: { outlineWidth: 220 } }]);
+    a.store.act([{ op: "preferences", patch: { qColor: "#EBE3F0" } }]);
     await a.clock.advance(60_000);
-    expect((a.server.tables.preferences[0].data as { outlineWidth: number }).outlineWidth).toBe(220);
+    expect((a.server.tables.preferences[0].data as { qColor: string }).qColor).toBe("#EBE3F0");
     expect(a.sync.state()).toMatchObject({ unsaved: false, retrying: false });
     await a.sync.stop();
   });

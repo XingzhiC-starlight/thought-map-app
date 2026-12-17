@@ -67,7 +67,7 @@ export default function App() {
       try {
         const { world, landing } = await openWorld(sync); // load, then replay every canvas but `landing`
         if (!live) return;
-        const email = session.user.is_anonymous ? "Guest (no sign-in yet)" : (session.user.email ?? "");
+        const email = session.user.is_anonymous ? "" : (session.user.email ?? "");
         booted.current = { sync, world, email };
         setScreen({ kind: "workspace", email, sync, world });
         if (arrived) showToast(`Signed in as ${email}`);

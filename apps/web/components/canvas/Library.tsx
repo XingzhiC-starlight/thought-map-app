@@ -6,7 +6,7 @@ import { useCtl } from "./controller";
 import { sectionCount } from "./ops";
 import { useShell } from "./shell";
 
-// The library: the expanded sidebar (CDOC-001 to CDOC-009), the rail (CDOC-010 to CDOC-012), and
+// The library: the expanded sidebar (CDOC-001 to CDOC-009), the rail (CDOC-010, CDOC-012, CDOC-015), and
 // the row reorder drag (DOC-075 to DOC-081).
 
 export function Compass({ size = 17 }: { size?: number }) {
@@ -26,28 +26,23 @@ export function PresentationGlyph() {
   );
 }
 
-/** DOC-006. */
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "U";
-  return words
-    .slice(0, 2)
-    .map((w) => [...w][0].toUpperCase())
-    .join("");
+/** COMP-083: books on a shelf, for the rail's Library tile. */
+function LibraryGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M2.5 3 H5.5 V15 H2.5 Z M7 3 H10 V15 H7 Z M11.4 4.6 L14.2 3.9 L16.6 14.4 L13.8 15.1 Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 const docsOf = (v: CanvasView) => v.docs;
 const slidesOf = (v: CanvasView) => v.slides.size;
 
-/** DOC-009: which library shows. */
+/** DOC-009: which library shows. With a document open, in any layout, it is the rail. */
 export function useLibraryExpanded(): boolean {
   const doc = useShell((s) => s.doc);
-  const layout = useShell((s) => s.layout);
   const libCollapsed = useShell((s) => s.libCollapsed);
-  const docLibCollapsed = useShell((s) => s.docLibCollapsed);
-  if (!doc) return !libCollapsed;
-  if (layout === "doc") return !docLibCollapsed;
-  return false;
+  return !doc && !libCollapsed;
 }
 
 export function Library() {
@@ -63,8 +58,6 @@ function Sidebar() {
   const docs = useCanvasView(docsOf);
   const view = useCanvasView((v) => v);
   const slides = useCanvasView(slidesOf);
-  const open = useShell((s) => s.doc);
-  const layout = useShell((s) => s.layout);
   const word = useStatusWord("canvas");
   const name = useWorld(canvasNameOf(ctl.session.id));
   const viewer = !ctl.canEdit();
@@ -87,11 +80,11 @@ function Sidebar() {
     };
   }, [menu, ctl]);
 
-  const collapse = () => ctl.shell.set(open && layout === "doc" ? { docLibCollapsed: true } : { libCollapsed: true });
+  const collapse = () => ctl.shell.set({ libCollapsed: true });
   const rows = [...docs.values()];
 
   return (
-    <aside className="library" onPointerDown={() => ctl.shell.get().doc && ctl.shell.get().layout === "doc" && ctl.shell.set({ active: "page" })}>
+    <aside className="library">
       <div className="library-header">
         <button className="compass-button" title="Canvases" onClick={ctl.leave}>
           <Compass />
@@ -109,12 +102,12 @@ function Sidebar() {
       </div>
       <div className="eyebrow library-eyebrow">Library</div>
       <div className="library-rows" ref={list}>
-        {rows.length === 0 && <div className="library-empty">No documents yet — select questions on the map and press Compile.</div>}
+        {rows.length === 0 && <div className="library-empty">No documents yet</div>}
         {rows.map((d) => (
           <div
             key={d.id}
             data-doc={d.id}
-            className={d.id === open ? "library-row active" : "library-row"}
+            className="library-row"
             onPointerDown={(e) => {
               if (renaming === d.id || (e.target as Element).closest(".row-more, .row-menu")) return;
               drag.arm(e, d);
@@ -122,7 +115,7 @@ function Sidebar() {
             onClick={(e) => {
               if (drag.consumedClick() || renaming === d.id || (e.target as Element).closest(".row-more, .row-menu")) return;
               setMenu(null);
-              if (d.id !== open) ctl.openDoc(d.id, "library");
+              ctl.openDoc(d.id);
             }}
             onDoubleClick={(e) => {
               if (viewer || (e.target as Element).closest(".row-more, .row-menu")) return;
@@ -158,7 +151,7 @@ function Sidebar() {
                     setRenaming(d.id);
                   }}
                 >
-                  Rename <span className="hint">or double-click</span>
+                  Rename
                 </button>
                 <button
                   className="danger"
@@ -178,7 +171,7 @@ function Sidebar() {
       <div className="presentation-section">
         <div className="eyebrow library-eyebrow">Presentation</div>
         {slides === 0 ? (
-          <div className="library-empty">No slides yet — select nodes on the map and press Add slide.</div>
+          <div className="library-empty">No slides yet</div>
         ) : (
           <div className="library-row presentation-row" onClick={() => ctl.openPresentation()}>
             <div className="library-row-name">Presentation</div>
@@ -337,21 +330,16 @@ function useLibraryDrag(list: React.RefObject<HTMLDivElement | null>, docs: Read
   return { arm, chip, line, consumedClick: () => clicked.current };
 }
 
+/** DOC-006: the rail lists no documents. They open from the library, which the Library tile shows. */
 function Rail() {
   const ctl = useCtl();
-  const docs = useCanvasView(docsOf);
   const slides = useCanvasView(slidesOf);
   const open = useShell((s) => s.doc);
-  const layout = useShell((s) => s.layout);
-  // DOC-007, DOC-008: the rail's ground browses.
-  const browse = () => {
-    if (open && layout === "doc") return ctl.closeDoc();
-    if (open) return ctl.closeDoc();
-    ctl.shell.set({ libCollapsed: false });
-  };
-  const groundTitle = open ? "Open the library (closes the document)" : undefined;
+  // DOC-007, DOC-008: the rail's ground and its Library tile browse, in every layout.
+  const browse = () => (open ? ctl.closeDoc() : ctl.shell.set({ libCollapsed: false }));
+  const tip = open ? "Open the library (closes the document)" : undefined;
   return (
-    <aside className="rail" title={groundTitle} onClick={browse}>
+    <aside className="rail" title={tip} onClick={browse}>
       <button
         className="rail-tile compass-tile"
         title="Canvases"
@@ -364,22 +352,16 @@ function Rail() {
       </button>
       <div className="rail-divider" />
       <button
-        className="rail-tile chevron-tile"
-        title={open && layout === "doc" ? "Show the library beside the document" : open ? "Open the library (closes the document)" : "Expand library"}
+        className="library-tile"
+        title={tip ?? "Expand library"}
         onClick={(e) => {
           e.stopPropagation();
-          if (open && layout === "doc") ctl.shell.set({ docLibCollapsed: false });
-          else browse();
+          browse();
         }}
       >
-        ⟩
+        <LibraryGlyph />
+        Library
       </button>
-      <div className="rail-divider" />
-      {[...docs.values()].map((d) => (
-        <div key={d.id} className={d.id === open ? "doc-tile active" : "doc-tile"} title={d.name || "Untitled"}>
-          {initials(d.name)}
-        </div>
-      ))}
       {slides > 0 && (
         <>
           <div className="rail-divider" />

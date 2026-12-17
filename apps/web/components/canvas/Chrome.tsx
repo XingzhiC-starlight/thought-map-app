@@ -4,7 +4,6 @@ import { useCanvas, useCanvasView, useWorld } from "@/lib/store";
 import { useCtl } from "./controller";
 import { SHAPE_GLYPHS, SHAPE_NAMES, SHAPE_ORDER } from "./geometry";
 import { paint } from "@/lib/paint";
-import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { useShell, type ShellState } from "./shell";
 
 // The dock and its flyouts, the zoom widget, MAP SETTINGS and the VIEWING MAP pill.
@@ -42,7 +41,6 @@ export function Dock() {
   const f = useShell(flyout);
   const prefs = useWorld((w) => w.preferences);
   const depth = useCanvasDepth();
-  const color = COLOR_NAMES[prefs.qColor]?.toLowerCase() ?? "yellow";
   return (
     <div className="dock" onPointerDown={(e) => e.stopPropagation()}>
       <button className={t === "select" ? "dock-button active" : "dock-button"} title="Select — V" onClick={() => ctl.arm("select")}>
@@ -52,7 +50,7 @@ export function Dock() {
       </button>
       <button
         className={t === "question" ? "dock-button active" : "dock-button"}
-        title={`Question — Q · places one in ${color}, then back to Select · click for colors`}
+        title="Question — Q"
         onClick={() => ctl.arm("question", "toggle")}
       >
         ?
@@ -60,7 +58,7 @@ export function Dock() {
       </button>
       <button
         className={t === "shape" ? "dock-button active" : "dock-button"}
-        title={`Shape — S · places one ${SHAPE_NAMES[prefs.shapeKind].toLowerCase()}, then back to Select · click for the library`}
+        title="Shape — S"
         onClick={() => ctl.arm("shape", "toggle")}
       >
         <ShapeGlyph kind={prefs.shapeKind} size={17} width={1.7} />
@@ -84,7 +82,7 @@ export function Dock() {
                 key={c}
                 className={prefs.qColor === c ? "swatch active" : "swatch"}
                 style={{ background: paint(c, "fill") }}
-                title={c === "#F7D774" ? "Yellow — factory default" : COLOR_NAMES[c]}
+                title={COLOR_NAMES[c]}
                 onClick={() => ctl.pickQuestionColor(c)}
               />
             ))}
@@ -180,11 +178,6 @@ export function MapSettingsPanel() {
       <button className="check-row" onClick={() => toggle("grid")}>
         <span className={settings.grid ? "check on" : "check"}>{settings.grid ? "✓" : ""}</span>Grid
       </button>
-      <div className="settings-note">Question colors live on the Question tool in the dock.</div>
-      <div className="account-rows">
-        <div className="eyebrow">Appearance</div>
-        <ThemeSwitch />
-      </div>
       {(account.email || account.signOut || account.deleteAccount) && (
         <div className="account-rows">
           {account.email && <div className="account-email">{account.email}</div>}

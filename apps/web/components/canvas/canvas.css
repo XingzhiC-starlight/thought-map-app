@@ -151,13 +151,23 @@ body {
   line-height: 22px;
   color: var(--text-2);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 48px;
-  max-width: 100%;
   pointer-events: auto;
   box-sizing: border-box;
   cursor: grab;
+}
+
+/* NEW-79 */
+.frame-leaving {
+  outline-style: dashed;
+  outline-color: var(--accent);
+}
+
+/* NEW-79 */
+.frame-hit {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
 }
 
 .frame-tab .untitled {
@@ -172,6 +182,23 @@ body {
   outline: none;
   background: transparent;
   padding: 0;
+}
+
+.frame-tab-edit {
+  display: inline-grid;
+}
+
+.frame-tab-edit::after {
+  content: attr(data-value) " ";
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.frame-tab-edit > input {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 1ch;
 }
 
 /* COMP-033, COMP-034: arrows. */

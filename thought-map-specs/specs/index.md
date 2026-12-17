@@ -22,7 +22,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/canvas-snapping.md](product/canvas-snapping.md) | Alignment guides, equal spacing, dimension matching | `SNAP-` |
 | [product/documents.md](product/documents.md) | Library and rail, library order and reorder, compile, membership and live link, open/close, page chrome, block rendering, page width and the room below | `DOC-` |
 | [product/documents-editing.md](product/documents-editing.md) | Row menus, exact keyboard behavior, markdown triggers, minting, selecting across blocks, the selection bar, bold and highlight, page copy and paste, the page's undo | `EDIT-` |
-| [product/document-frames.md](product/document-frames.md) | The frame each document draws on the map, one document per question, dropping questions into a frame, merging documents by dropping one frame onto another | `FRAME-` |
+| [product/document-frames.md](product/document-frames.md) | The frame each document draws on the map, one document per question, dropping questions into a frame and dragging them out, merging documents by dropping one frame onto another | `FRAME-` |
 | [product/split-view.md](product/split-view.md) | Layout states, the editable map beside the document and the active side, add-to-document (toolbar chip, drag onto the page), the viewer's read-only map, member highlight | `SPLIT-` |
 | [product/presentation.md](product/presentation.md) | The canvas's presentation: slides from a selection, default titles, the presentation view, presenting full screen, PNG and PDF download | `PRES-` |
 | [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, emptied documents deleted with their last section, the dialog for a move that empties a document, document/canvas/folder deletion | `DEL-` |
@@ -58,8 +58,9 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Canonical answer** — the single body of paragraphs and list items a question owns, rendered in the one document it belongs to.
 - **Document-local block** — a paragraph or list item owned by a document itself: a **free block** above the first section, or, in documents saved before NEW-59, a frozen copy left by the retired "Keep in documents" below it.
 - **Membership** — a question's presence in a document; a question belongs to at most one document, with one section there.
-- **Frame** — the rectangle a document draws on the map around its questions, named by its **tab**; it grows to keep its questions inside and never shrinks on its own.
+- **Frame** — the rectangle a document draws on the map around its questions, named by its **tab**; it grows when a question joins, never follows a dragged member, and otherwise changes size only by hand.
 - **Drop into a frame** — releasing a move with a question's center newly inside a frame, which puts the question into that frame's document.
+- **Drag out of a frame** — releasing a move with a member question's center outside its own frame, which takes it out of that document.
 - **Merge** — dropping one document's frame onto another's: its sections join the other document and it is deleted.
 - **Compile** — turn the selected questions into a new document in reading order, framed on the map, taking them out of any document they were in.
 - **Mint** — create a question node from inside a document (`+ → Question` or `# `).
@@ -133,7 +134,7 @@ INV-019 — Shared content is the same for everyone in a canvas; placement, post
 
 INV-020 — A slide never owns map content: it names nodes and shows them as they are now; nothing done on a slide changes the map, and nothing done on the map changes which nodes a slide names ([OM-043](product/object-model.md), [PRES-003](product/presentation.md)).
 
-INV-021 — Every document has exactly one frame on its canvas's map, and the frame always holds its member questions inside it; it grows to do so and never shrinks on its own. A frame is not a node: it never compiles, takes no arrows, is never copied and never shows on a slide ([FRAME-010](product/document-frames.md), [FRAME-014](product/document-frames.md)).
+INV-021 — Every document has exactly one frame on its canvas's map. It grows to hold a question that joins, and otherwise changes size only by hand; a member whose center leaves it on a move leaves the document. A frame is not a node: it never compiles, takes no arrows, is never copied and never shows on a slide ([FRAME-010](product/document-frames.md), [FRAME-014](product/document-frames.md)).
 
 ## Edge cases
 

@@ -3,9 +3,9 @@
 A second, personal copy of Ideator whose cards show up on the System Map by themselves (NEW-77).
 A card's title becomes a question's text; the rest of the card becomes that question's note.
 
-It is the installed Ideator, run on its own folder (`~/Documents/Ideator Local`) with Ideator's
-`-CardsFolder` option, plus a small read-only bridge that serves that folder to the map. Your everyday
-Ideator, its cards and its AI tools setup are untouched.
+It is a copy of the installed Ideator, run on its own folder (`~/Documents/Ideator Local`) with
+Ideator's `-CardsFolder` option, plus a small read-only bridge that serves that folder to the map.
+Your everyday Ideator, its cards and its AI tools setup are untouched.
 
 ## Start it
 
@@ -16,6 +16,13 @@ open ~/Applications/Ideator\ Local.app   # starts the bridge, then Ideator Local
 
 Or without the app: `tools/ideator-local/ideator-local.sh` (`bridge` starts only the bridge, `stop`
 stops it). The bridge logs to `~/Library/Logs/ideator-bridge.log`.
+
+Ideator Local runs its own copy of Ideator, named Ideator Local with a blue icon, so you can tell the
+two apart in the Dock. The copy lives in `~/Library/Application Support/Ideator Local` and is remade
+from the installed Ideator whenever Ideator updates. At every start it takes Ideator's settings, license
+included, so it can write. It is signed for this Mac only, so its first start may ask once for access
+to the Documents folder. After pulling a change to the icon or the launcher, quit Ideator Local and
+run `make-app.sh` again.
 
 ## Link a map
 
@@ -44,4 +51,6 @@ arrives as a question, and new or changed cards follow while that map is open.
 - `bridge.mjs`: the bridge, Node with no dependencies, on 127.0.0.1:55340 only.
 - `cards.mjs`: reads Ideator's card files (`# Title` and one line per row) into the card feed.
 - `ideator-local.sh`, `make-app.sh`: the launcher and the app that wraps it.
+- `AppIcon.icns`: Ideator Local's blue icon. `AppIcon.svg` is its source, the Ideator mark on the
+  cobalt tile from the Instagram profile pictures.
 - `cards.test.mjs`: `node --test tools/ideator-local/cards.test.mjs`.

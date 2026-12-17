@@ -88,7 +88,7 @@ COPY-044 — Selection bar ([EDIT-063](../product/documents-editing.md)): the Tu
 
 COPY-050 — Metas: `N sections` (library, every N); `N questions` / `1 question` and `N canvases` / `1 canvas` (workspace), with the canvas suffixes ` · Shared` and ` · View only` ([WS-012](../product/workspace.md)); document meta `N questions · compiled MMM D` / `1 question · …`; presentation row `Presentation` over `N slides` / `1 slide` ([PRES-020](../product/presentation.md)).
 
-COPY-051 — Fallback names: `Untitled` (document name in the library, on a frame's tab and on rename), `Untitled document` (compile of an empty first question), `Untitled canvas`, `Untitled folder`, `Untitled question` (headers, popover, chip), `Untitled slide` (the title of a slide with no question). Auto-name truncation: 52 characters plus `…`. Download names: `<canvas name> — slide 0N.png`, `<canvas name> — presentation.pdf` ([PRES-062](../product/presentation.md)).
+COPY-051 — Fallback names: `Untitled` (document name in the library, on a frame's tab and on rename), `Untitled document` (compile of an empty first question), `Untitled canvas`, `Untitled folder`, `Untitled question` (headers, popover, chip), `Untitled slide` (the title of a slide with no question). Auto-names are not truncated ([DOC-013](../product/documents.md)); names in dialogs and toasts are, to 52 characters plus `…`. Download names: `<canvas name> — slide 0N.png`, `<canvas name> — presentation.pdf` ([PRES-062](../product/presentation.md)).
 
 COPY-052 — Placeholders and empty states: `Untitled question` (header placeholder, italic); `Write the answer…`; `No documents yet`; `No slides yet`.
 

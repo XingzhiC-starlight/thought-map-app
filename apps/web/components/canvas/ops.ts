@@ -1,7 +1,9 @@
 import {
   PALETTE,
   create,
+  emptiedDocs,
   offStack,
+  project,
   remove,
   sectionMarker,
   set,
@@ -14,6 +16,7 @@ import {
   type Edge,
   type EdgeId,
   type ItemFields,
+  type ItemId,
   type NodeId,
   type NodeStyle,
   type PaletteFill,
@@ -223,21 +226,16 @@ export function deleteDocs(view: CanvasView, docs: readonly DocId[]): Change[] {
   return docs.flatMap((d) => [...view.blocksOf(d).filter((b) => b.kind !== "h1").map((b) => offStack(remove(b.id))), offStack(remove(d))]);
 }
 
-/** FRAME-014 after a move or resize: every frame grown around its members' new boxes. */
-export function frameGrowth(view: CanvasView, boxes: ReadonlyMap<NodeId, Rect>, skip?: ReadonlySet<DocId>): Change[] {
-  const out: Change[] = [];
-  for (const d of view.docs.values()) {
-    if (skip?.has(d.id)) continue;
-    const ms = members(view, d.id);
-    if (!ms.some((id) => boxes.has(id))) continue;
-    const frame = grownFrame(d.frame, ms.map((id) => boxes.get(id) ?? boxOf(view.nodes.get(id)!)));
-    if (!sameRect(frame, d.frame)) out.push(set(d.id, "frame", { frame }));
-  }
-  return out;
+/** DEL-020: each question leaves its document; its canonical answer stays with it and no frame changes. */
+export function leaveDoc(view: CanvasView, nodes: readonly NodeId[]): Change[] {
+  return nodes.flatMap((id) => {
+    const m = view.sectionOf(id);
+    return m && "doc" in m.owner ? [remove(m.id)] : [];
+  });
 }
 
 /** FRAME-030: for each moved question, the document of the topmost frame its center newly entered. */
-export function dropTargets(view: CanvasView, before: ReadonlyMap<NodeId, Rect>, after: ReadonlyMap<NodeId, Rect>): Map<DocId, NodeId[]> {
+function dropTargets(view: CanvasView, before: ReadonlyMap<NodeId, Rect>, after: ReadonlyMap<NodeId, Rect>): Map<DocId, NodeId[]> {
   const frames = framesInOrder(view);
   const out = new Map<DocId, NodeId[]>();
   for (const [id, box] of after) {
@@ -251,6 +249,126 @@ export function dropTargets(view: CanvasView, before: ReadonlyMap<NodeId, Rect>,
   }
   for (const [d, ids] of out) out.set(d, readingOrder(ids.map((id) => ({ id, ...after.get(id)! }))).map((n) => n.id));
   return out;
+}
+
+/** A document gaining questions by a drop (FRAME-030). */
+export interface Join {
+  readonly doc: DocId;
+  readonly name: string;
+  /** In reading order (DOC-011). */
+  readonly added: readonly NodeId[];
+  /** Some came from another document. */
+  readonly moved: boolean;
+}
+/** A document losing moved members whose centers ended outside its frame (NEW-79). */
+export interface Leave {
+  readonly doc: DocId;
+  readonly name: string;
+  readonly nodes: readonly NodeId[];
+}
+/** Everything the release of a node move does (DEL-029). */
+export interface MovePlan {
+  readonly joins: readonly Join[];
+  readonly leaves: readonly Leave[];
+  readonly emptied: readonly Stake[];
+  /** The one document every question out of an emptied document went to; null when any went to open ground. */
+  readonly into: string | null;
+  /** One canvas step; whatever belongs to an emptied document is on no stack, then the document goes (DEL-025). */
+  readonly changes: readonly Change[];
+}
+
+/**
+ * FRAME-030, NEW-79: a moved question whose center newly entered a frame joins the topmost one; any
+ * other moved member whose center ends outside its own frame leaves. No frame changes except a join
+ * target's growth, which never reaches a question going out of it. `after` holds whole-unit boxes.
+ */
+export function planMove(view: CanvasView, before: ReadonlyMap<NodeId, Rect>, after: ReadonlyMap<NodeId, Rect>): MovePlan {
+  const boxes: Change[] = [];
+  const moved: NodeId[] = [];
+  for (const [id, box] of after) {
+    const b = before.get(id)!;
+    if (b.x === box.x && b.y === box.y) continue;
+    boxes.push(set(id, "box", box));
+    moved.push(id);
+  }
+  const targets = dropTargets(view, before, after);
+  const joining = new Map([...targets].flatMap(([doc, ids]) => ids.map((id) => [id, doc] as const)));
+  const leaving = new Map<DocId, NodeId[]>();
+  for (const id of moved) {
+    const d = docOf(view, id);
+    if (!d || joining.has(id) || view.nodes.get(id)?.type !== "question" || contains(view.docs.get(d)!.frame, center(after.get(id)!))) continue;
+    leaving.set(d, [...(leaving.get(d) ?? []), id]);
+  }
+  const leaves = leaveDoc(view, [...leaving.values()].flat());
+
+  const joins: Join[] = [];
+  const joined: Change[] = [];
+  for (const [doc, ids] of targets) {
+    const out = [...(leaving.get(doc) ?? []), ...[...joining.keys()].filter((id) => docOf(view, id) === doc)];
+    const j = joinDoc(out.length ? project(view, leaveDoc(view, out)) : view, doc, ids, "last", after);
+    joined.push(...j.changes);
+    joins.push({ doc, name: view.docs.get(doc)?.name ?? "", added: j.added, moved: j.moved > 0 });
+  }
+
+  const membership = [...leaves, ...joined];
+  const emptied = membership.length ? emptiedDocs(view, project(view, membership)) : [];
+  const gone = new Set<DocId | null>(emptied);
+  const sealed = membership.map((c) => (gone.has(ownerDoc(view, c.id)) ? offStack(c) : c));
+
+  const routes = new Set<DocId | null>();
+  for (const id of moved) if (gone.has(docOf(view, id))) routes.add(joining.get(id) ?? null);
+  const [only] = routes;
+  const into = routes.size === 1 && only ? (view.docs.get(only)?.name ?? "") : null;
+
+  return {
+    joins,
+    leaves: [...leaving].map(([doc, nodes]) => ({ doc, name: view.docs.get(doc)?.name ?? "", nodes })),
+    emptied: stakesOfEmptied(view, emptied),
+    into,
+    changes: [...boxes, ...sealed, ...deleteDocs(view, emptied)],
+  };
+}
+const ownerDoc = (view: CanvasView, id: ItemId): DocId | null => {
+  const owner = (view.item(id) as { owner?: Block["owner"] } | undefined)?.owner;
+  return owner && "doc" in owner ? owner.doc : null;
+};
+
+export type Handle = "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
+export const RESIZE_CURSOR: { readonly [H in Handle]: string } = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", nw: "nwse-resize", se: "nwse-resize", ne: "nesw-resize", sw: "nesw-resize" };
+/** FRAME-022. */
+export const FRAME_MIN = { w: 120, h: 80 } as const;
+
+/**
+ * FRAME-022, NEW-79: the frame after dragging `handle` by (dx, dy) from where it was at the press.
+ * Enlarging is free; shrinking stops FRAME_PAD from the members' box, but never past where the edge
+ * already was, so touching a handle never grows a frame a member pokes out of. `members` is their union.
+ */
+export function resizedFrame(frame: Rect, handle: Handle, dx: number, dy: number, members: Rect | null): Rect {
+  let left = frame.x, top = frame.y, right = frame.x + frame.w, bottom = frame.y + frame.h;
+  if (handle.includes("w")) left = Math.min(left + dx, right - FRAME_MIN.w, members ? Math.max(left, members.x - FRAME_PAD) : Infinity);
+  if (handle.includes("e")) right = Math.max(right + dx, left + FRAME_MIN.w, members ? Math.min(right, members.x + members.w + FRAME_PAD) : -Infinity);
+  if (handle.includes("n")) top = Math.min(top + dy, bottom - FRAME_MIN.h, members ? Math.max(top, members.y - FRAME_PAD) : Infinity);
+  if (handle.includes("s")) bottom = Math.max(bottom + dy, top + FRAME_MIN.h, members ? Math.min(bottom, members.y + members.h + FRAME_PAD) : -Infinity);
+  const x = Math.round(left), y = Math.round(top);
+  return { x, y, w: Math.round(right) - x, h: Math.round(bottom) - y };
+}
+
+/** SEL-013, SEL-014: the press areas of a box's eight resize handles, sized in screen pixels at zoom z. */
+export function resizeHits(box: Rect, z: number): { handle: Handle; kind: "corner" | "strip"; rect: Rect; cursor: string }[] {
+  const px = (n: number) => n / z;
+  const { x, y, w, h } = box;
+  const strip = (handle: Handle, rx: number, ry: number, rw: number, rh: number) => ({ handle, kind: "strip" as const, rect: { x: rx, y: ry, w: Math.max(0, rw), h: Math.max(0, rh) }, cursor: RESIZE_CURSOR[handle] });
+  const corner = (handle: Handle, cx: number, cy: number) => ({ handle, kind: "corner" as const, rect: { x: cx - px(7), y: cy - px(7), w: px(14), h: px(14) }, cursor: RESIZE_CURSOR[handle] });
+  return [
+    strip("n", x + px(7), y - px(6), w - px(14), px(10)),
+    strip("s", x + px(7), y + h - px(4), w - px(14), px(10)),
+    strip("w", x - px(6), y + px(7), px(10), h - px(14)),
+    strip("e", x + w - px(4), y + px(7), px(10), h - px(14)),
+    corner("nw", x, y),
+    corner("ne", x + w, y),
+    corner("sw", x, y + h),
+    corner("se", x + w, y + h),
+  ];
 }
 
 // ---- ending questions (DEL-010 to DEL-034) ----
@@ -276,6 +394,17 @@ export function stakes(view: CanvasView, questions: readonly NodeId[]): Stake[] 
     sections: qs.length,
     written: qs.some((q) => written(view, q)),
     emptied: sectionCount(view, doc) <= qs.length,
+    ownText: ownText(view, doc),
+  }));
+}
+/** DEL-029: the rows of the documents a move or a join would empty. */
+export function stakesOfEmptied(view: CanvasView, docs: readonly DocId[]): Stake[] {
+  return docs.map((doc) => ({
+    doc,
+    name: view.docs.get(doc)?.name ?? "",
+    sections: sectionCount(view, doc),
+    written: members(view, doc).some((q) => written(view, q)),
+    emptied: true,
     ownText: ownText(view, doc),
   }));
 }

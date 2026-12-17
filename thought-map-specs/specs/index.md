@@ -49,8 +49,9 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Folder** — a one-level container of canvases on the workspace page.
 - **World** — everything in the account: canvases, folders, preferences.
 - **Node** — a canvas item; either a **question** (compiles) or a **shape** (never compiles). A **text node** is a shape born borderless and fill-less from the Text tool.
+- **Ideator tool** — the dock tool, `Q`, that places a question; named for the Ideator app whose cards are imported as questions (NEW-77).
 - **Palette** — the four question fills: Yellow, Peach, Lilac, Sage.
-- **Working choice / working setup** — what the Question and Shape tools will create next: the color and kind (choice) and the remembered style and size (setup).
+- **Working choice / working setup** — what the Ideator and Shape tools will create next: the color and kind (choice) and the remembered style and size (setup).
 - **Edge / arrow** — a connection between two nodes bound to one **anchor** (left, right, top, bottom) at each end; **end A** is where the creating drag started, **end B** where it dropped.
 - **Document** — a compiled page: free blocks and section markers in order.
 - **Section** — a question's presence in a document: its **marker** (an `h1` block holding only the question's id) rendered as the question's text (the **header**) followed by its canonical answer.

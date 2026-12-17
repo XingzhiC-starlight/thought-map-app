@@ -6,7 +6,7 @@ How nodes and arrows are selected, moved and resized (frames: [document-frames.m
 
 ## Worked example
 
-Mei drags a marquee across three yellow questions. Each gets a thin dark outline and a white toolbar floats 48px above the group: Fill, Text, Bold, Align, Copy style (dimmed, since three are selected), Paste, `→ 3 shapes`, and a dark `Compile 3 questions` chip. She clicks Fill: the popover titled `QUESTION FILL — THE FOUR PALETTE COLORS` shows four swatches; she picks Sage and all three turn sage, and the Question tool's dock swatch turns sage too. She clicks one question alone: corner handles, invisible edge strips and four teal connection dots appear. She drags its right edge strip; the width snaps to a neighbor's width and a thin amber tick run appears above both; on release the Question tool remembers the new size.
+Mei drags a marquee across three yellow questions. Each gets a thin dark outline and a white toolbar floats 48px above the group: Fill, Text, Bold, Align, Copy style (dimmed, since three are selected), Paste, `→ 3 shapes`, and a dark `Compile 3 questions` chip. She clicks Fill: the popover titled `QUESTION FILL — THE FOUR PALETTE COLORS` shows four swatches; she picks Sage and all three turn sage, and the card on the dock's Ideator button turns sage too. She clicks one question alone: corner handles, invisible edge strips and four teal connection dots appear. She drags its right edge strip; the width snaps to a neighbor's width and a thin amber tick run appears above both; on release the Question tool remembers the new size.
 
 ## Behaviors
 

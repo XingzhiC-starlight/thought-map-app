@@ -94,7 +94,7 @@ COPY-052 — Placeholders and empty states: `Untitled question` (header placehol
 
 ### Copy: tooltips (native `title`)
 
-COPY-060 — Dock: `Select — V`; `Question — Q`; `Shape — S`; `Text — T`; `Undo — ⌘Z`; `Redo — ⇧⌘Z`. Flyouts: `Yellow`, `Peach`, `Lilac`, `Sage`, `No fill (default)`, and the kind names `Square`, `Rounded square`, `Circle`, `Triangle`, `Diamond`, `Hexagon`, `Speech bubble`, `Block arrow`, `Left brace`, `Right brace`, `Oval`, `Parallelogram`.
+COPY-060 — Dock: `Select — V`; `Ideator — Q`; `Shape — S`; `Text — T`; `Undo — ⌘Z`; `Redo — ⇧⌘Z`. Flyouts: `Yellow`, `Peach`, `Lilac`, `Sage`, `No fill (default)`, and the kind names `Square`, `Rounded square`, `Circle`, `Triangle`, `Diamond`, `Hexagon`, `Speech bubble`, `Block arrow`, `Left brace`, `Right brace`, `Oval`, `Parallelogram`.
 
 COPY-061 — Toolbar: `Fill color`, `Question fill — palette only`, `Border`, `Text color & size`, `Bold`, `Align: <left|center|right>`, `Shape`, `Copy this node’s style`, `Copy style — select one node` ([SEL-032](../product/canvas-selection.md)), `Paste the copied style`, `Convert to shape`, `Convert to question`, `Convert`, `Compile`, `Add to document`, `In the open document`, `Bring to front — ⇧⌘]`, `Send to back — ⇧⌘[`, `Add slide`, `Fill opacity`. Swatches: the color name for palette swatches, the hex for others, `None` for `none`.
 

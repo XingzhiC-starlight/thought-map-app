@@ -86,7 +86,7 @@ OM-031 — A created or moved item takes the FIRST slot of its container: `min(o
 
 OM-032 — A user's world is `{canvases, folders, preferences}` — the canvases they own or are a member of, each seen through their own placement, and their own folders and preferences — where preferences = `{atHome, curCanvasId, homeView: 'grid' | 'list', homeLoc: folderId | null, settings: {grid}, qColor, shapeKind, shapeColor, qSetup, shapeSetup}`. Preferences are tool and posture state, not map content; sealing governs content only.
 
-OM-033 — The Question tool's working setup is `qSetup = {textColor, textSize, bold, align, w, h}` (factory `#2D2D2D`, 14, false, center, 210, 88); its working color is `qColor` (factory `#F7D774`).
+OM-033 — The Ideator tool's working setup is `qSetup = {textColor, textSize, bold, align, w, h}` (factory `#2D2D2D`, 14, false, center, 210, 88); its working color is `qColor` (factory `#F7D774`).
 
 OM-034 — The Shape tool's working setup is `shapeSetup = {textColor, textSize, bold, align, borderColor, borderStyle, opacity, w: number | null, h: number | null}` (factory `#2D2D2D`, 14, false, center, `#2D2D2D`, solid, 100, null, null); its working choice is `shapeKind` (factory `square`) and `shapeColor` (factory `none`).
 

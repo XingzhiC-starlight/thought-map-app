@@ -14,16 +14,26 @@ import {
   type Mark,
   type NodeId,
   type Origin,
+  type PaletteFill,
   type PositionKey,
   type Rect,
 } from "@/lib/model";
-import type { CardFeed, FeedBlock, FeedCard } from "./feed";
+import type { CardFeed, FeedBlock, FeedCard, FeedPlace } from "./feed";
 
 // NEW-77: a card feed becomes questions. One way only: a card's title is its question's text and its
 // body the question's canonical answer (OM-022). The map's own edits win: once the text or answer of
 // an imported question differs from what the last import wrote, later imports leave it alone. Nothing
 // is ever deleted: a card that leaves the feed leaves its question standing, and a question deleted on
 // the map is not made again (the seen ledger here, and save_items's "id taken" on every other device).
+// NEW-78: a question's fill tells which list its card is in. The import gives it when it makes the
+// question and again whenever the card moves to another list; a recolor on the map stands until then.
+
+/** NEW-78: each list's question fill (OM-005's yellow, lilac and sage). */
+export const PLACE_FILLS: Readonly<Record<FeedPlace, PaletteFill>> = {
+  current: "#F7D774",
+  backlog: "#EBE3F0",
+  archive: "#DDEFE7",
+};
 
 export interface ImportTarget {
   readonly canvas: CanvasId;
@@ -103,17 +113,25 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
     }
     known.push(card.ref);
     const origin = node.origin;
-    if (node.type !== "question" || !origin || origin.source !== source || origin.ref !== card.ref || origin.rev === card.rev) return;
-    if (fingerprint(node.text, view.answerOf(id)) !== origin.applied) {
-      diverged++;
-      return;
-    }
+    if (node.type !== "question" || !origin || origin.source !== source || origin.ref !== card.ref) return;
     const changes: Change[] = [];
-    if (node.text !== card.title) changes.push(set(id, "text", { text: card.title }));
-    for (const b of view.answerOf(id)) changes.push(remove(b.id));
-    const keys = keysBetween(null, null, card.blocks.length);
-    card.blocks.forEach((b, k) => changes.push(create("block", answerFields(id, b, keys[k]))));
-    const next: Origin = { source, ref: card.ref, rev: card.rev, applied: fingerprint(card.title, card.blocks) };
+    let next: Origin = origin;
+    if (origin.rev !== card.rev) {
+      if (fingerprint(node.text, view.answerOf(id)) !== origin.applied) diverged++;
+      else {
+        if (node.text !== card.title) changes.push(set(id, "text", { text: card.title }));
+        for (const b of view.answerOf(id)) changes.push(remove(b.id));
+        const keys = keysBetween(null, null, card.blocks.length);
+        card.blocks.forEach((b, k) => changes.push(create("block", answerFields(id, b, keys[k]))));
+        next = { ...next, rev: card.rev, applied: fingerprint(card.title, card.blocks) };
+      }
+    }
+    // The color follows the card's list even once the map has edited the text: it is not an edit (NEW-77 (4)).
+    if (card.place && card.place !== origin.place) {
+      changes.push(set(id, "style", { style: { ...node.style, fill: PLACE_FILLS[card.place] } }));
+      next = { ...next, place: card.place };
+    }
+    if (next === origin) return;
     changes.push(set(id, "origin", { origin: next }));
     updates.push(changes);
   });
@@ -127,10 +145,11 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
     const taken = obstacles(view);
     const changes: Change[] = [];
     creates.forEach(({ card, id, blocks }, n) => {
-      const fields = target.question(card.title, zs[n]);
+      const made = target.question(card.title, zs[n]);
+      const fields = card.place ? { ...made, style: { ...made.style, fill: PLACE_FILLS[card.place] } } : made;
       const at = freeSpot(target.area(), fields.w, fields.h, taken);
       taken.push({ x: at.x, y: at.y, w: fields.w, h: fields.h });
-      const origin: Origin = { source, ref: card.ref, rev: card.rev, applied: fingerprint(card.title, card.blocks) };
+      const origin: Origin = { source, ref: card.ref, rev: card.rev, applied: fingerprint(card.title, card.blocks), place: card.place ?? "" };
       changes.push(createAt("node", id, { ...fields, x: at.x, y: at.y, origin }));
       const keys = keysBetween(null, null, card.blocks.length);
       card.blocks.forEach((b, k) => changes.push(createAt("block", blocks[k], answerFields(id, b, keys[k]))));

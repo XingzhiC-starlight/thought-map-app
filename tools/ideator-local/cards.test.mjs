@@ -78,7 +78,7 @@ test("a card file: its first line is the title, without the #", () => {
   assert.notEqual(parseCard("x.md", "# Idea\n\n- one\n").rev, card.rev);
 });
 
-test("the folder: Current then Backlog, oldest first; Archive, hidden files and blank cards left out", async () => {
+test("the folder: Current, Backlog, then Archive, oldest first; hidden files and blank cards left out", async () => {
   const folder = await mkdtemp(path.join(os.tmpdir(), "ideator-cards-"));
   try {
     await mkdir(path.join(folder, "Backlog"));
@@ -93,7 +93,7 @@ test("the folder: Current then Backlog, oldest first; Archive, hidden files and 
     assert.equal(missing, false);
     assert.deepEqual(
       cards.map((c) => `${c.place} ${c.title}`),
-      ["current Earlier", "current Later", "backlog Someday"],
+      ["current Earlier", "current Later", "backlog Someday", "archive Done"],
     );
     assert.equal((await readCards(path.join(folder, "nope"))).missing, true);
   } finally {

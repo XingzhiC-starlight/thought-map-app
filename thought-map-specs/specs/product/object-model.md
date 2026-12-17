@@ -12,10 +12,10 @@ Mei signs in and opens her canvas "Human memory". On it sit a large circle shape
 
 ### Node
 
-OM-001 — A node is `{id, type: 'question' | 'shape', text, x, y, w, h, style}` with `style = {shape, fill, textColor, borderColor, borderStyle, textSize, bold, align, opacity}`. `x, y` is the top-left corner in canvas units (unscaled pixels), `w, h` the size in canvas units. A question made by an import also carries `origin = {source, ref, rev, applied}`: which connector and card it came from, the card revision last applied, and a fingerprint of the text and answer that import wrote (NEW-77). Nothing made on the map has one, and paste does not copy it.
+OM-001 — A node is `{id, type: 'question' | 'shape', text, x, y, w, h, style}` with `style = {shape, fill, textColor, borderColor, borderStyle, textSize, bold, align, opacity}`. `x, y` is the top-left corner in canvas units (unscaled pixels), `w, h` the size in canvas units. A question made by an import also carries `origin = {source, ref, rev, applied, place}`: which connector and card it came from, the card revision last applied, a fingerprint of the text and answer that import wrote (NEW-77), and the card's list whose color the import last gave it (NEW-78). Nothing made on the map has one, and paste does not copy it.
 
 OM-002 — `type` is set by the creating tool and changes only through the explicit Convert action ([SEL-033](canvas-selection.md), [DEL-030](deletion.md)); no styling operation ever changes a node's type.
-*Why:* badge = type, fill = the user's; the system attaches no meaning to colors.
+*Why:* badge = type, fill = the user's; the system attaches no meaning to colors, except that an imported question starts in its card's list color (NEW-78).
 
 OM-003 — Only question nodes compile into document sections; shape nodes never produce anything in a document.
 

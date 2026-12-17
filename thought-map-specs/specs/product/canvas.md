@@ -29,7 +29,7 @@ CANVAS-006 — The Shape flyout shows the 12 shape kinds in a 4-column × 3-row 
 
 CANVAS-007 — The working choices (question color; shape kind and color) persist until changed, are stored in the account's preferences ([OM-032](object-model.md)), and never restyle existing nodes.
 
-CANVAS-008 — Tooltips: Select `Select — V`; Question `Question — Q · places one in <color name>, then back to Select · click for colors` (color name lowercase: yellow, peach, lilac, sage); Shape `Shape — S · places one <kind name>, then back to Select · click for the library` (kind name lowercase, e.g. `rounded square`); Text `Text — T`; Undo `Undo — ⌘Z`; Redo `Redo — ⇧⌘Z`. Flyout swatches: the color name, with ` — factory default` appended to Yellow; the shape flyout's `none` swatch `No fill (default)`; shape cells their kind name.
+CANVAS-008 — Tooltips: Select `Select — V`; Question `Question — Q`; Shape `Shape — S`; Text `Text — T`; Undo `Undo — ⌘Z`; Redo `Redo — ⇧⌘Z`. Flyout swatches: the color name; the shape flyout's `none` swatch `No fill (default)`; shape cells their kind name.
 
 ### Working setups
 
@@ -57,7 +57,7 @@ CANVAS-017 — A press on an existing node or arrow while a creation tool is arm
 
 ### Nodes
 
-CANVAS-018 — Every question renders a "?" type badge at its top-left corner, offset (−7, −7) canvas units, 16×16 canvas units, scaling with the node but with a screen-size floor: it is scaled up by `max(1, 11 / (16 × zoom))` so it never renders smaller than about 11 screen px (below 68.75% zoom it stops shrinking). The badge renders wherever the canvas renders, including the read-only map, and never in any document surface. It is system-drawn and no styling operation can override it; conversion moves it instantly. Tooltip `Question node — compiles into documents`.
+CANVAS-018 — Every question renders a "?" type badge at its top-left corner, offset (−7, −7) canvas units, 16×16 canvas units, scaling with the node but with a screen-size floor: it is scaled up by `max(1, 11 / (16 × zoom))` so it never renders smaller than about 11 screen px (below 68.75% zoom it stops shrinking). The badge renders wherever the canvas renders, including the read-only map, and never in any document surface. It is system-drawn and no styling operation can override it; conversion moves it instantly. Tooltip `Question`.
 
 CANVAS-019 — The badge is hidden when the `Show type badge on questions` setting is off (default on).
 
@@ -95,7 +95,7 @@ CANVAS-033 — Pan and zoom changes are never undoable and never dismiss the mem
 
 ### Map settings
 
-CANVAS-034 — The gear (tooltip `Map settings`) toggles the MAP SETTINGS popover above the widget ([COMP-052](../design/components.md)): the eyebrow `MAP SETTINGS`, two checkbox rows `Show type badge on questions` and `Grid` (both default on), the footer note `Question colors live on the Question tool in the dock.`, and past a hairline the account rows ([ACCT-030](account-and-data.md)). Clicking a row toggles its setting. These two checkboxes are the only settings in the product.
+CANVAS-034 — The gear (tooltip `Map settings`) toggles the MAP SETTINGS popover above the widget ([COMP-052](../design/components.md)): the eyebrow `MAP SETTINGS`, two checkbox rows `Show type badge on questions` and `Grid` (both default on), and past a hairline the account rows when there are any ([ACCT-030](account-and-data.md)). Clicking a row toggles its setting. These two checkboxes are the only settings in the product.
 
 CANVAS-035 — Both settings are account-wide preferences and apply to every canvas and to the read-only map alike.
 

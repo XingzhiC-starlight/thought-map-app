@@ -84,7 +84,7 @@ function LayoutControl({ layout }: { layout: Layout }) {
       {seg("doc", "Full document — [", <span className="glyph-doc" />)}
       {seg(
         "split",
-        "Split — document beside the map",
+        "Split",
         <span className="glyph-split">
           <span />
           <span />
@@ -130,7 +130,7 @@ function SectionChip() {
         <span className="section-chip-ordinal">{String(g.ordinal).padStart(2, "0")}</span>
         <span className={text.trim() ? "section-chip-text" : "section-chip-text untitled"}>{text.trim() || "Untitled question"}</span>
       </div>
-      {g.member && <div className="section-chip-note">{g.over ? "Already in this document · release to jump" : "Already in this document"}</div>}
+      {g.member && <div className="section-chip-note">Already in this document</div>}
     </div>
   );
 }

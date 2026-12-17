@@ -183,7 +183,6 @@ export class Controller {
       openDocId: s.doc,
       layout: s.layout,
       libCollapsed: s.libCollapsed,
-      docLibCollapsed: s.docLibCollapsed,
       fitPending: s.fitPending,
       docStates: s.docStates,
     };
@@ -518,7 +517,7 @@ export class Controller {
         set(n.id, "style", { style: { ...n.style, shape: "square", fill, borderColor: "none", borderStyle: "solid", opacity: 100 } }),
       ]),
     );
-    this.toast(shapes.length === 1 ? "Now a question — badge on, compiles" : `${shapes.length} shapes are now questions`);
+    this.toast(shapes.length === 1 ? "Now a question" : `${shapes.length} shapes are now questions`);
   }
   /** DEL-030 to DEL-034: always asks. */
   requestToShapes(ids?: readonly NodeId[]): void {
@@ -581,7 +580,7 @@ export class Controller {
     const r = insertShape(this.view(), this.prefs(), edge, kind);
     this.act("canvas", r.changes);
     this.shell.set({ nodes: [r.shape], edges: [], popover: null });
-    this.toast("Arrow split — two arrows through the new shape");
+    this.toast("Arrow split");
   }
 
   editEdgesById(ids: readonly EdgeId[], f: (e: ItemFields<"edge">) => Partial<ItemFields<"edge">>): void {
@@ -768,7 +767,7 @@ export class Controller {
       const gone = emptied.filter((d) => now.docs.has(d) && sectionCount(now, d) <= (leaving.get(d) ?? 0));
       this.act("none", [...changes, ...deleteDocs(now, gone)]);
       this.toast(compiledToast(alive.length, taken, gone.length));
-      this.openDoc(doc.id, "compile");
+      this.openDoc(doc.id);
     };
     if (emptied.length === 0) return run();
     const st = stakesOfEmptied(view, emptied);
@@ -998,11 +997,9 @@ export class Controller {
   }
 
   /** DOC-030. */
-  openDoc(doc: DocId, from: "library" | "compile" | "frame" = "library"): void {
+  openDoc(doc: DocId): void {
     this.commitEdit();
-    const s = this.shell.get();
-    const remembered = this.docState(doc).layout;
-    const layout: Layout = from === "library" && s.doc && s.layout === "doc" ? "doc" : remembered === "doc" ? "doc" : "split";
+    const layout: Layout = this.docState(doc).layout === "doc" ? "doc" : "split";
     this.shell.set({
       doc,
       layout,

@@ -31,7 +31,7 @@ WS-008 — The Esc ladder never exits a canvas ([KEY-010](keyboard.md)); leaving
 
 ### The page
 
-WS-009 — The page header shows the compass mark and the title "Thought Map" (both click to reset to root), the tagline "Map the questions. Compile the answers.", the save-status word when it has something to say ([ACCT-040](account-and-data.md)), the view toggle, and the account `⋮` button ([ACCT-030](account-and-data.md)).
+WS-009 — The page header shows the compass mark and the title "Thought Map" (both click to reset to root), the save-status word when it has something to say ([ACCT-040](account-and-data.md)), the view toggle, and the account `⋮` button ([ACCT-030](account-and-data.md)) when it has something to show: an email, Sign out or Delete account. A guest (sign-in off) has none, so the button is hidden.
 
 WS-010 — The view toggle has two segments, Rows (list) first and Tiles (grid) second; the choice persists as `preferences.homeView` and governs the root and every folder view alike.
 
@@ -67,7 +67,7 @@ WS-023 — While an item is renaming, a press on that item does not start a drag
 
 ### Menus
 
-WS-024 — Every tile and row has a `⋮` button opening its menu ([CWS-030](../design/components-workspace.md)). A canvas menu depends on the user's role in it: owner — `Rename` (with the small hint "or double-click") · `Share…` · `Move to folder ▸` · a hairline · `Delete…`; editor — `Rename` · `Move to folder ▸` · a hairline · `Leave…`; viewer — `Move to folder ▸` · a hairline · `Leave…`. `Share…` opens the Share dialog ([COLLAB-010](collaboration.md)). A folder menu holds `Rename` · a hairline · `Delete…`; folders have no Move because they are one level deep. Folders are the user's own and never shared.
+WS-024 — Every tile and row has a `⋮` button opening its menu ([CWS-030](../design/components-workspace.md)). A canvas menu depends on the user's role in it: owner — `Rename` · `Share…` · `Move to folder ▸` · a hairline · `Delete…`; editor — `Rename` · `Move to folder ▸` · a hairline · `Leave…`; viewer — `Move to folder ▸` · a hairline · `Leave…`. `Share…` opens the Share dialog ([COLLAB-010](collaboration.md)). A folder menu holds `Rename` · a hairline · `Delete…`; folders have no Move because they are one level deep. Folders are the user's own and never shared.
 
 WS-025 — `Move to folder ▸` opens a submenu to the right listing `Canvases` (only when the canvas is inside a folder), then every OTHER folder by name in the folders' current order, then a hairline and `New folder`. Picking an entry moves the canvas to the FIRST slot of the target ([WSO-020](workspace-organize.md)) and toasts `Moved to "X"` (X the folder's name) or `Moved to Canvases`. Picking the canvas's current container is a no-op that closes the menu.
 

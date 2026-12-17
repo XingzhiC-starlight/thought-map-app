@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { INKS } from "@/components/canvas/presence";
 
-// tokens.json is the design system's record and globals.css its CSS form: every themed color, paint and
-// shadow must agree in both themes, and the two dark blocks in the CSS must match each other.
+// tokens.json is the design system's record and globals.css its CSS form: every color, paint and shadow
+// must agree.
 
 const css = readFileSync(fileURLToPath(new URL("../globals.css", import.meta.url)), "utf8");
 const tokens = JSON.parse(readFileSync(fileURLToPath(new URL("../../../thought-map-specs/specs/design/tokens.json", import.meta.url)), "utf8"));
@@ -16,11 +16,9 @@ const blockAfter = (selector: string) => {
   const start = css.indexOf(selector);
   return css.slice(start, css.indexOf("\n}", start));
 };
-const light = vars(blockAfter(':root,\n[data-theme="light"]'));
-const dark = vars(blockAfter('[data-theme="dark"] {'));
-const darkMedia = vars(blockAfter(':root:not([data-theme="light"])'));
+const light = vars(blockAfter(":root {\n  color-scheme: light;"));
 
-type Token = { $value: string; $extensions: { "thoughtmap.dark": string } };
+type Token = { $value: string };
 const themed: [string, Token][] = [
   ...Object.entries(tokens.color).filter(([k]) => !k.startsWith("$")).map(([k, t]) => [k, t] as [string, Token]),
   ...["fill", "stroke", "text"].flatMap((role) => Object.entries(tokens.paint[role]).map(([k, t]) => [`paint-${role}-${k}`, t] as [string, Token])),
@@ -32,13 +30,12 @@ describe("design tokens", () => {
     expect(themed.map(([k]) => k).sort()).toEqual([...light.keys()].sort());
   });
 
-  it.each(themed)("%s matches globals.css in light and dark", (name, token) => {
+  it.each(themed)("%s matches globals.css", (name, token) => {
     expect(light.get(name)).toBe(token.$value);
-    expect(dark.get(name)).toBe(token.$extensions["thoughtmap.dark"]);
   });
 
-  it("keeps the system-dark block equal to the pinned-dark block", () => {
-    expect(Object.fromEntries(darkMedia)).toEqual(Object.fromEntries(dark));
+  it("has no dark theme", () => {
+    expect(css).not.toMatch(/data-theme|prefers-color-scheme/);
   });
 
   it("assigns the collaborator inks in token order", () => {

@@ -25,13 +25,13 @@ describe("the workspace boundary", () => {
     expect(await sendWorldChange(owner.client, me, { op: "folder", folder }, null)).toEqual({ ok: true, answer: { kind: "accepted" } });
     const placement: Placement = { folderId: folder.id, ord: 20, lastOpened: 123, view: { ...FRESH_POSTURE, zoom: 1.5, openDocId: null } };
     expect(await sendWorldChange(owner.client, me, { op: "placement", canvas, patch: placement }, null)).toEqual({ ok: true, answer: { kind: "accepted" } });
-    const preferences = { ...FACTORY_PREFERENCES, atHome: false, curCanvasId: canvas, homeView: "list" as const, outlineWidth: 200 };
+    const preferences = { ...FACTORY_PREFERENCES, atHome: false, curCanvasId: canvas, homeView: "list" as const };
     expect(await sendWorldChange(owner.client, me, { op: "preferences", patch: preferences }, null)).toEqual({ ok: true, answer: { kind: "accepted" } });
-    await sendWorldChange(owner.client, me, { op: "preferences", patch: { ...preferences, outlineWidth: 210 } }, null);
+    await sendWorldChange(owner.client, me, { op: "preferences", patch: { ...preferences, qColor: "#DDEFE7" as const } }, null);
 
     const world = await loadWorld(owner.client, owner.id);
     expect(world.folders).toEqual([folder]);
-    expect(world.preferences).toEqual({ ...preferences, outlineWidth: 210 });
+    expect(world.preferences).toEqual({ ...preferences, qColor: "#DDEFE7" });
     expect(world.canvases[0].placement).toEqual(placement);
     expect(landingCanvas(world)).toBe(canvas);
     expect(landingCanvas({ ...world, preferences: { ...world.preferences, atHome: true } })).toBeNull();

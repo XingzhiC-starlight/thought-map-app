@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { paint, paintFill } from "./paint";
 
 describe("paint", () => {
-  it("renders a stored swatch through the theme", () => {
+  it("renders a stored swatch through the paint table", () => {
     expect(paint("#F7D774", "fill")).toBe("var(--paint-fill-yellow)");
     expect(paint("#f7d774", "fill")).toBe("var(--paint-fill-yellow)");
     expect(paint("#9A7B4F", "stroke")).toBe("var(--paint-stroke-edge)");

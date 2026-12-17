@@ -20,7 +20,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/canvas-arrows.md](product/canvas-arrows.md) | Arrow creation, geometry, the arrow bar, insert shape, re-anchoring, bending | `ARROW-` |
 | [product/canvas-clipboard.md](product/canvas-clipboard.md) | `⌘C`/`⌘V`: payload, Miro, external text | `CLIP-` |
 | [product/canvas-snapping.md](product/canvas-snapping.md) | Alignment guides, equal spacing, dimension matching | `SNAP-` |
-| [product/documents.md](product/documents.md) | Library and rail, library order and reorder, compile, membership and live link, open/close, page chrome, outline, block rendering, page width and the room below | `DOC-` |
+| [product/documents.md](product/documents.md) | Library and rail, library order and reorder, compile, membership and live link, open/close, page chrome, block rendering, page width and the room below | `DOC-` |
 | [product/documents-editing.md](product/documents-editing.md) | Row menus, exact keyboard behavior, markdown triggers, minting, selecting across blocks, the selection bar, bold and highlight, page copy and paste, the page's undo | `EDIT-` |
 | [product/document-frames.md](product/document-frames.md) | The frame each document draws on the map, one document per question, dropping questions into a frame, merging documents by dropping one frame onto another | `FRAME-` |
 | [product/split-view.md](product/split-view.md) | Layout states, the editable map beside the document and the active side, add-to-document (toolbar chip, drag onto the page), the viewer's read-only map, member highlight | `SPLIT-` |
@@ -30,10 +30,10 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, schema proposal | `ACCT-` |
 | [product/collaboration.md](product/collaboration.md) | Roles, the Share dialog, invites and joining, leaving and losing access, presence (strip, pointers, selections, caret bars), how remote changes land | `COLLAB-` |
 | [design/system.md](design/system.md) | Quiet Ink: the design principles, the three color layers, type, elevation, the canvas | `SYS-` |
-| [design/tokens.json](design/tokens.json) | Every color (light and dark), paint swatch, collaborator ink, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
+| [design/tokens.json](design/tokens.json) | Every color, paint swatch, collaborator ink, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
 | [design/grammar.md](design/grammar.md) | Radius inventory, the floating-chrome family, banned chrome, Signal and paint reservations, typography roles, copy conventions | `GRAM-` |
 | [design/components.md](design/components.md) | Canvas and canvas chrome with exact styles; shape silhouettes; icon paths | `COMP-` |
-| [design/components-document.md](design/components-document.md) | Library, rail, document pane, outline, block rows, menus, selected rows, the selection bar, marks, the Full width switch, layout control | `CDOC-` |
+| [design/components-document.md](design/components-document.md) | Library, rail, document pane, block rows, menus, selected rows, the selection bar, marks, the Full width switch, layout control | `CDOC-` |
 | [design/components-workspace.md](design/components-workspace.md) | Workspace header, toggle, tiles, rows, menus, chip, marks | `CWS-` |
 | [design/components-collab.md](design/components-collab.md) | Presence strip, initials, remote pointers and outlines, caret bars, the Share dialog's parts | `CCOL-` |
 | [design/components-presentation.md](design/components-presentation.md) | Presentation view, sorter, stage, the slide page in slide units, presenting, downloads | `CPRS-` |

@@ -93,7 +93,7 @@ SEL-045 — Bring to front and Send to back — two icon buttons in the node bar
 
 SEL-033 — The Convert control depends on the selection: pure questions → an outlined chip `→ Shape` (`→ N shapes` for several) that requests question-to-shape conversion ([DEL-030](deletion.md)); pure shapes → `→ Question` (`→ N questions`) that converts at once (SEL-034); a mix → a `Convert ▾` trigger opening the popover `CONVERT — APPLIES TO THE MATCHING NODES` with two chips `SHAPES → QUESTIONS (N)` and `QUESTIONS → SHAPES (N)`, each acting on its matching subset.
 
-SEL-034 — Shape → question snaps the node to question form: `type: 'question'`, `shape: 'square'`, `fill` = the working question color, `borderColor: 'none'`, `borderStyle: 'solid'`, `opacity: 100`, the badge on, compilable and palette-constrained from then on — keeping its text, text color, position, size and arrows. No document content is created; the new question is born unanswered. One undo step. Toast `Now a question — badge on, compiles` for one, `N shapes are now questions` for several.
+SEL-034 — Shape → question snaps the node to question form: `type: 'question'`, `shape: 'square'`, `fill` = the working question color, `borderColor: 'none'`, `borderStyle: 'solid'`, `opacity: 100`, the badge on, compilable and palette-constrained from then on — keeping its text, text color, position, size and arrows. No document content is created; the new question is born unanswered. One undo step. Toast `Now a question` for one, `N shapes are now questions` for several.
 
 SEL-035 — Compile ([DOC-010](documents.md)) acts on the question nodes of the selection, members of other documents included; shapes and arrows in it are ignored.
 
@@ -103,7 +103,7 @@ SEL-036 — `Delete` or `⌫` with a node selection: if the selection holds any 
 
 ### Tooltips
 
-SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold — the whole node`; Align `Align text: <left|center|right> — click to cycle`; Shape `Shape`; Copy style `Copy this node’s style` (disabled with several selected: `Copy style — select one node`); Paste `Paste the copied style`; `→ Shape` chips `Convert to shape — keeps its look, loses the badge, stops compiling`; `→ Question` chips `Convert to question — snaps to the working color, badge on, compiles`; `Convert ▾` `Convert — mixed selection`; Compile `Compile the selected questions into a document`; `Add to document` and `Add N to document` `Add to the open document as new sections`; `Section 0N ▾` `In the open document — jump to it or remove it`; Bring to front `Bring to front — ⇧⌘]`; Send to back `Send to back — ⇧⌘[`; Add slide `Add the selected nodes as the next slide`. Opacity slider `Fill opacity`.
+SEL-037 — Node bar tooltips: Fill `Fill color` (or `Question fill — palette only` with a question selected); Border `Border`; Text `Text color & size`; Bold `Bold`; Align `Align: <left|center|right>`; Shape `Shape`; Copy style `Copy this node’s style` (disabled with several selected: `Copy style — select one node`); Paste `Paste the copied style`; `→ Shape` chips `Convert to shape`; `→ Question` chips `Convert to question`; `Convert ▾` `Convert`; Compile `Compile`; `Add to document` and `Add N to document` `Add to document`; `Section 0N ▾` `In the open document`; Bring to front `Bring to front — ⇧⌘]`; Send to back `Send to back — ⇧⌘[`; Add slide `Add slide`. Opacity slider `Fill opacity`.
 
 ## Edge cases
 

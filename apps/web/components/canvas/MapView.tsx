@@ -586,8 +586,8 @@ function Frames({ view, s, editable }: { view: CanvasView; s: ShellState; editab
         const selected = s.frame === d.id;
         const drop = (g?.kind === "move" && g.targets.has(d.id)) || (g?.kind === "frameMove" && g.target === d.id);
         const leaving = !drop && g?.kind === "move" && g.leaving.has(d.id);
-        // NEW-79, SEL-018: edges take a press without selecting first; nodes and arrows drawn later win it.
-        const hits = editable && s.tool === "select" && g === null && f.w * z >= 32 && f.h * z >= 32;
+        // NEW-79, SEL-018: an unselected frame's edges take a press beneath nodes and arrows; a selected one's are its marks.
+        const hits = editable && !selected && s.tool === "select" && g === null && f.w * z >= 32 && f.h * z >= 32;
         const fromInside = { x: -1 / z, y: -1 / z, w: f.w, h: f.h }; // the frame's box, placed from inside its 1/z border
         const name = d.name.trim() === "" ? null : d.name;
         return (
@@ -771,12 +771,10 @@ function Marks({ view, s }: { view: CanvasView; s: ShellState }) {
       const c = center(rect);
       out.push(<div key={`c${handle}`} className="mark-corner" style={{ left: c.x - px(5), top: c.y - px(5), width: px(10), height: px(10), borderWidth: px(1.5) }} />);
     }
-    // A frame's press areas live in the frames layer (NEW-79).
-    if (single)
-      for (const { handle, kind, rect, cursor } of hits) {
-        if (kind === "strip" && g?.kind === "resize") continue;
-        out.push(<div key={`h${handle}`} className={kind === "corner" ? "mark-hit" : "mark-strip"} data-kind={kind} data-id={single} data-handle={handle} style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, cursor }} />);
-      }
+    for (const { handle, kind, rect, cursor } of hits) {
+      if (kind === "strip" && g?.kind === "resize") continue;
+      out.push(<div key={`h${handle}`} className={kind === "corner" ? "mark-hit" : "mark-strip"} data-kind={kind} data-id={single ?? frameSel!} data-handle={handle} data-frame={single ? undefined : "1"} style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, cursor }} />);
+    }
     if (single && g?.kind !== "resize") {
       for (const a of ANCHORS) {
         const p = anchorPoint(subject, a);

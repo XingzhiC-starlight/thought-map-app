@@ -65,7 +65,6 @@ import {
   stakesOfEmptied,
   styleChanges,
   textFields,
-  truncate52,
   written,
 } from "./ops";
 import type { Presence } from "./presence";
@@ -739,7 +738,7 @@ export class Controller {
     const view = this.view();
     const qs = readingOrder(this.selectedNodes().filter((n) => n.type === "question"));
     if (qs.length === 0) return;
-    const name = truncate52(qs[0].text) || "Untitled document";
+    const name = qs[0].text.trim().replace(/\s+/g, " ") || "Untitled document"; // NEW-79: the whole first question, so the tab can show it
     const leaving = new Map<DocId, number>();
     for (const q of qs) {
       const d = docOf(view, q.id);

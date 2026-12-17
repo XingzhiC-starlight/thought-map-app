@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { PALETTE, type CanvasNode, type Edge, type NodeStyle, type Rect } from "@/lib/model";
 import { useCanvasView } from "@/lib/store";
 import { COLOR_NAMES, SLASH, ShapeGlyph, useOutside } from "./Chrome";
@@ -10,7 +10,7 @@ import { archivable, docOf, members } from "./ops";
 import { paint, type PaintRole } from "@/lib/paint";
 import { useShell, type ShellState } from "./shell";
 
-// SEL-019 to SEL-037, ARROW-011 to ARROW-020, FRAME-024, SPLIT-015 to SPLIT-018.
+// SEL-019 to SEL-037, SEL-047, ARROW-011 to ARROW-020, FRAME-024, SPLIT-015 to SPLIT-018.
 
 const all = (s: ShellState) => s;
 const BAR_H = 38;
@@ -91,13 +91,13 @@ export function Toolbar() {
   );
 }
 
-function Popover({ id, s, title, flip, children, width }: { id: string; s: ShellState; title?: string; flip: boolean; children: ReactNode; width?: number }) {
+function Popover({ id, s, title, flip, children, width, menu }: { id: string; s: ShellState; title?: string; flip: boolean; children: ReactNode; width?: number; menu?: boolean }) {
   const ctl = useCtl();
   const ref = useRef<HTMLDivElement>(null);
   useOutside(ref, () => ctl.shell.get().popover === id && ctl.shell.set({ popover: null }), s.popover === id);
   if (s.popover !== id) return null;
   return (
-    <div className={flip ? "popover flip" : "popover"} ref={ref} style={width ? { width } : undefined} onMouseDown={(e) => e.stopPropagation()}>
+    <div className={`popover${menu ? " popover-menu" : ""}${flip ? " flip" : ""}`} ref={ref} style={width ? { width } : undefined} onMouseDown={(e) => e.stopPropagation()}>
       {title && <div className="popover-title">{title}</div>}
       {children}
     </div>
@@ -123,6 +123,44 @@ function Swatches({ colors, role, current, cols, pick }: { colors: readonly stri
   );
 }
 const Divider = () => <div className="toolbar-divider" />;
+
+type MenuItem = { label: string; hint?: string; title?: string; disabled?: boolean; run: () => void };
+
+function More({ ctl, s, flip, groups }: { ctl: Controller; s: ShellState; flip: boolean; groups: MenuItem[][] }) {
+  return (
+    <span className="popover-anchor">
+      <Trigger ctl={ctl} s={s} id="more" title="More">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="3.5" r="1.4" fill="currentColor" />
+          <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+          <circle cx="8" cy="12.5" r="1.4" fill="currentColor" />
+        </svg>
+      </Trigger>
+      <Popover id="more" s={s} flip={flip} menu>
+        {groups.map((group, i) => (
+          <Fragment key={i}>
+            {i > 0 && <div className="menu-divider" />}
+            {group.map((item) => (
+              <button
+                key={item.label}
+                className={item.disabled ? "menu-row disabled" : "menu-row"}
+                title={item.title}
+                onClick={() => {
+                  if (item.disabled) return;
+                  ctl.shell.set({ popover: null });
+                  item.run();
+                }}
+              >
+                {item.label}
+                {item.hint && <span className="menu-hint">{item.hint}</span>}
+              </button>
+            ))}
+          </Fragment>
+        ))}
+      </Popover>
+    </span>
+  );
+}
 
 function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; nodes: CanvasNode[]; flip: boolean }) {
   const view = useCanvasView((v) => v);
@@ -176,6 +214,24 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
       );
     }
   }
+  const mixed = questions.length > 0 && shapes.length > 0;
+  const convertLabel = (n: number, from: string, to: string) =>
+    mixed ? `Convert ${n} ${from}${n === 1 ? "" : "s"} to ${to}${n === 1 ? "" : "s"}` : n === 1 ? `Convert to ${to}` : `Convert ${n} to ${to}s`;
+  const more: MenuItem[][] = [
+    [
+      { label: "Bring to front", hint: "⇧⌘]", run: () => ctl.restack("front") },
+      { label: "Send to back", hint: "⇧⌘[", run: () => ctl.restack("back") },
+    ],
+    [
+      { label: "Copy style", disabled: nodes.length !== 1, title: nodes.length === 1 ? undefined : "Copy style — select one node", run: () => ctl.copyStyle() },
+      { label: "Paste style", disabled: !s.styleClip, run: () => ctl.pasteStyle() },
+    ],
+    [
+      ...(shapes.length > 0 ? [{ label: convertLabel(shapes.length, "shape", "question"), run: () => ctl.toQuestions(shapes.map((n) => n.id)) }] : []),
+      ...(questions.length > 0 ? [{ label: convertLabel(questions.length, "question", "shape"), run: () => ctl.requestToShapes(questions.map((n) => n.id)) }] : []),
+    ],
+    [{ label: "Add slide", run: () => ctl.addSlide() }],
+  ].filter((g) => g.length > 0);
   return (
     <>
       <span className="popover-anchor">
@@ -263,60 +319,6 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
         </span>
       )}
       <Divider />
-      <button className="tool-button" title="Bring to front — ⇧⌘]" onClick={() => ctl.restack("front")}>
-        <Glyph d="M7 3 H15 V11 H7 Z M7 7 H3 V15 H11 V11" />
-      </button>
-      <button className="tool-button" title="Send to back — ⇧⌘[" onClick={() => ctl.restack("back")}>
-        <Glyph d="M3 7 H11 V15 H3 Z M7 7 V3 H15 V11 H11" />
-      </button>
-      <Divider />
-      <button className={nodes.length === 1 ? "chip ghost" : "chip ghost disabled"} title={nodes.length === 1 ? "Copy this node’s style" : "Copy style — select one node"} onClick={() => ctl.copyStyle()}>
-        Copy style
-      </button>
-      <button className={s.styleClip ? "chip ghost" : "chip ghost disabled"} title="Paste the copied style" onClick={() => ctl.pasteStyle()}>
-        Paste
-      </button>
-      <Divider />
-      {questions.length > 0 && shapes.length === 0 && (
-        <button className="chip outline" title="Convert to shape" onClick={() => ctl.requestToShapes()}>
-          {questions.length === 1 ? "→ Shape" : `→ ${questions.length} shapes`}
-        </button>
-      )}
-      {shapes.length > 0 && questions.length === 0 && (
-        <button className="chip outline" title="Convert to question" onClick={() => ctl.toQuestions()}>
-          {shapes.length === 1 ? "→ Question" : `→ ${shapes.length} questions`}
-        </button>
-      )}
-      {shapes.length > 0 && questions.length > 0 && (
-        <span className="popover-anchor">
-          <Trigger ctl={ctl} s={s} id="convert" title="Convert" className="chip trigger">
-            Convert ▾
-          </Trigger>
-          <Popover id="convert" s={s} flip={flip} title="Convert">
-            <div className="chips-row">
-              <button
-                className="pchip"
-                onClick={() => {
-                  ctl.shell.set({ popover: null });
-                  ctl.toQuestions(shapes.map((n) => n.id));
-                }}
-              >
-                Shapes → questions ({shapes.length})
-              </button>
-              <button
-                className="pchip"
-                onClick={() => {
-                  ctl.shell.set({ popover: null });
-                  ctl.requestToShapes(questions.map((n) => n.id));
-                }}
-              >
-                Questions → shapes ({questions.length})
-              </button>
-            </div>
-          </Popover>
-        </span>
-      )}
-      <Divider />
       {/* NEW-76: one question, in no document yet, shows its note. */}
       {nodes.length === 1 && questions.length === 1 && !view.sectionOf(questions[0].id) && (
         <span className="popover-anchor note-anchor">
@@ -339,9 +341,8 @@ function NodeBar({ ctl, s, nodes, flip }: { ctl: Controller; s: ShellState; node
         </button>
       )}
       {docChip}
-      <button className="chip outline" title="Add slide" onClick={() => ctl.addSlide()}>
-        Add slide
-      </button>
+      {questions.length > 0 && <Divider />}
+      <More ctl={ctl} s={s} flip={flip} groups={more} />
     </>
   );
 }

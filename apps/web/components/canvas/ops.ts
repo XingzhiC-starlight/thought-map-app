@@ -257,7 +257,7 @@ export interface Join {
   readonly name: string;
   /** In reading order (DOC-011). */
   readonly added: readonly NodeId[];
-  /** Some came from another document: "Moved to" rather than "Added to". */
+  /** Some came from another document. */
   readonly moved: boolean;
 }
 /** A document losing moved members whose centers ended outside its frame (NEW-79). */
@@ -266,10 +266,7 @@ export interface Leave {
   readonly name: string;
   readonly nodes: readonly NodeId[];
 }
-/**
- * Everything the release of a node move does. The live outline reads `joins` and `leaves`, and the
- * release commits `changes`, asking first when `emptied` is not empty (DEL-029).
- */
+/** Everything the release of a node move does (DEL-029). */
 export interface MovePlan {
   readonly joins: readonly Join[];
   readonly leaves: readonly Leave[];

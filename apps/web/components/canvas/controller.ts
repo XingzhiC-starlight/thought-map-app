@@ -391,11 +391,9 @@ export class Controller {
   grip(ids: readonly ItemId[]): Grip {
     return this.session.grip(ids, { onLost: this.onLost });
   }
-  /** Release of a node move (FRAME-030, NEW-79): the boxes, the joins and leaves; one canvas step. */
+  /** FRAME-030, NEW-79: one canvas step. */
   finishMove(grip: Grip, before: ReadonlyMap<NodeId, Rect>, after: ReadonlyMap<NodeId, Rect>, done: () => void): void {
-    // Planned again on confirm, so a section someone else added or removed meanwhile counts; a
-    // document the person did not agree to delete asks again.
-    const settle = (confirmed: ReadonlySet<DocId>): void => {
+    const planAndCommit = (confirmed: ReadonlySet<DocId>): void => {
       const plan = planMove(this.view(), before, after);
       if (plan.changes.length === 0) {
         grip.cancel();
@@ -407,7 +405,7 @@ export class Controller {
           title: d.title,
           body: d.body,
           rows: plan.emptied.map((s) => ({ name: s.name || "Untitled", note: stakeNote(s) })),
-          actions: [{ label: d.confirm, dark: true, run: () => settle(new Set(plan.emptied.map((s) => s.doc))) }],
+          actions: [{ label: d.confirm, dark: true, run: () => planAndCommit(new Set(plan.emptied.map((s) => s.doc))) }],
           onCancel: () => {
             grip.cancel();
             done();
@@ -420,9 +418,9 @@ export class Controller {
       for (const j of plan.joins) if (this.shell.get().doc === j.doc) this.revealNodes(j.doc, j.added);
       done();
     };
-    settle(new Set());
+    planAndCommit(new Set());
   }
-  /** SEL-014, CANVAS-011. NEW-79: no frame follows a resized member. */
+  /** SEL-014, CANVAS-011, NEW-79. */
   finishResize(grip: Grip, id: NodeId, box: Rect): void {
     const node = this.view().nodes.get(id);
     if (!node) return grip.cancel();
@@ -738,7 +736,7 @@ export class Controller {
     const view = this.view();
     const qs = readingOrder(this.selectedNodes().filter((n) => n.type === "question"));
     if (qs.length === 0) return;
-    const name = qs[0].text.trim().replace(/\s+/g, " ") || "Untitled document"; // NEW-79: the whole first question, so the tab can show it
+    const name = qs[0].text.trim().replace(/\s+/g, " ") || "Untitled document"; // NEW-79
     const leaving = new Map<DocId, number>();
     for (const q of qs) {
       const d = docOf(view, q.id);

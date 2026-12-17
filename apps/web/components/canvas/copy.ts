@@ -79,7 +79,7 @@ const emptiedSuffix = (e: number) => (e > 0 ? ` — ${e} emptied ${plural(e, "do
 export function addedToast(name: string, moved: boolean, emptied: number): string {
   return `${moved ? "Moved to" : "Added to"} ${quoted(name)}${emptiedSuffix(emptied)}`;
 }
-/** FRAME-033, NEW-79: a move that joined a document keeps the join toasts. */
+/** FRAME-033, NEW-79. */
 export function moveToasts(plan: Pick<MovePlan, "joins" | "leaves" | "emptied">): string[] {
   const e = plan.emptied.length;
   if (plan.joins.length > 0) return plan.joins.map((j) => addedToast(j.name, j.moved, e));

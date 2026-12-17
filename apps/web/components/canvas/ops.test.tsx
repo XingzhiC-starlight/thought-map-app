@@ -44,7 +44,6 @@ function view(items: { node?: ItemOf<"node">[]; doc?: Doc[]; block?: Block[] }):
   return buildView(content);
 }
 
-// Two side-by-side frames, D on the left and T on the right, and open ground below both.
 const D_FRAME = { x: 0, y: 0, w: 600, h: 400 };
 const T_FRAME = { x: 1000, y: 0, w: 600, h: 400 };
 const IN_D = { x: 100, y: 100 };
@@ -58,12 +57,7 @@ const docId = (s: string) => s as DocId;
 const markerId = (node: string) => `m-${node}` as Block["id"];
 const boxAt = (p: { x: number; y: number }): Rect => ({ ...p, w: W, h: H });
 
-/**
- * Plans moving the named nodes to new top-left corners, and checks the plan's invariants on the way:
- * no question both joins and leaves; nothing owned by an emptied document rides the undo stack; the
- * only frames set are join targets, and a target never reaches a question that went out of it.
- */
-function move(v: CanvasView, to: Record<string, { x: number; y: number }>): MovePlan {
+function planChecked(v: CanvasView, to: Record<string, { x: number; y: number }>): MovePlan {
   const before = new Map(Object.keys(to).map((n) => [id(n), boxAt(v.nodes.get(id(n))!)]));
   const after = new Map(Object.entries(to).map(([n, p]) => [id(n), boxAt(p)]));
   const plan = planMove(v, before, after);
@@ -97,7 +91,7 @@ const docOfIn = (v: CanvasView, q: string) => {
 describe("planMove", () => {
   it("a member moved inside its frame saves its box and changes no document or frame (NEW-79)", () => {
     const v = view({ node: [question("q1", IN_D.x, IN_D.y)], doc: [doc("D", D_FRAME)], block: [marker("q1", "D", "M")] });
-    const plan = move(v, { q1: IN_D2 });
+    const plan = planChecked(v, { q1: IN_D2 });
     expect(plan.joins).toEqual([]);
     expect(plan.leaves).toEqual([]);
     expect(plan.emptied).toEqual([]);
@@ -110,7 +104,7 @@ describe("planMove", () => {
       doc: [doc("D", D_FRAME)],
       block: [marker("q1", "D", "M"), marker("q2", "D", "N"), answer("q1")],
     });
-    const plan = move(v, { q1: GROUND });
+    const plan = planChecked(v, { q1: GROUND });
     expect(plan.leaves).toEqual([{ doc: "D", name: "D", nodes: ["q1"] }]);
     expect(plan.joins).toEqual([]);
     expect(plan.emptied).toEqual([]);
@@ -127,13 +121,13 @@ describe("planMove", () => {
       doc: [doc("D", D_FRAME)],
       block: [marker("q1", "D", "M"), marker("q2", "D", "N")],
     });
-    const plan = move(v, { q1: GROUND2 });
+    const plan = planChecked(v, { q1: GROUND2 });
     expect(plan.leaves).toEqual([{ doc: "D", name: "D", nodes: ["q1"] }]);
   });
 
   it("a loose question dropped into a frame joins at the end, and the frame grows to reach it (FRAME-030)", () => {
     const v = view({ node: [question("q", GROUND.x, GROUND.y), question("t1", IN_T.x, IN_T.y)], doc: [doc("T", T_FRAME)], block: [marker("t1", "T", "M")] });
-    const plan = move(v, { q: { x: 1450, y: 100 } });
+    const plan = planChecked(v, { q: { x: 1450, y: 100 } });
     expect(plan.joins).toEqual([{ doc: "T", name: "T", added: ["q"], moved: false }]);
     expect(plan.leaves).toEqual([]);
     const next = project(v, plan.changes);
@@ -148,7 +142,7 @@ describe("planMove", () => {
       doc: [doc("D", D_FRAME), doc("T", T_FRAME, 2)],
       block: [marker("q1", "D", "M"), marker("q2", "D", "N"), marker("t1", "T", "M")],
     });
-    const plan = move(v, { q1: { x: 1300, y: 200 } });
+    const plan = planChecked(v, { q1: { x: 1300, y: 200 } });
     expect(plan.joins).toEqual([{ doc: "T", name: "T", added: ["q1"], moved: true }]);
     expect(plan.leaves).toEqual([]);
     expect(plan.emptied).toEqual([]);
@@ -164,7 +158,7 @@ describe("planMove", () => {
       doc: [doc("D", D_FRAME), doc("T", T_FRAME, 2)],
       block: [marker("q1", "D", "M"), marker("t1", "T", "M")],
     });
-    const plan = move(v, { q1: { x: 1300, y: 200 } });
+    const plan = planChecked(v, { q1: { x: 1300, y: 200 } });
     expect(plan.emptied.map((s) => s.doc)).toEqual(["D"]);
     expect(plan.into).toBe("T");
     const replace = plan.changes.find((c) => c.id === markerId("q1"));
@@ -181,7 +175,7 @@ describe("planMove", () => {
       doc: [doc("D", D_FRAME), doc("T", T_FRAME, 2)],
       block: [marker("q1", "D", "M"), marker("q2", "D", "N"), marker("t1", "T", "M")],
     });
-    const plan = move(v, { q1: { x: 1300, y: 200 }, q2: GROUND });
+    const plan = planChecked(v, { q1: { x: 1300, y: 200 }, q2: GROUND });
     expect(plan.emptied.map((s) => s.doc)).toEqual(["D"]);
     expect(plan.into).toBeNull();
     expect(plan.leaves).toEqual([{ doc: "D", name: "D", nodes: ["q2"] }]);
@@ -194,7 +188,7 @@ describe("planMove", () => {
       doc: [doc("D", D_FRAME)],
       block: [marker("q1", "D", "M"), marker("q2", "D", "N"), marker("q3", "D", "O")],
     });
-    const plan = move(v, { q1: GROUND, q2: GROUND2 });
+    const plan = planChecked(v, { q1: GROUND, q2: GROUND2 });
     expect(plan.leaves).toEqual([{ doc: "D", name: "D", nodes: ["q1", "q2"] }]);
     expect(plan.emptied).toEqual([]);
     expect(plan.changes.every((c) => !c.offStack)).toBe(true);
@@ -206,7 +200,7 @@ describe("planMove", () => {
       doc: [doc("D", D_FRAME), doc("T", T_FRAME, 2)],
       block: [marker("q1", "D", "M"), marker("t1", "T", "M")],
     });
-    const plan = move(v, { q1: IN_T, t1: IN_D });
+    const plan = planChecked(v, { q1: IN_T, t1: IN_D });
     expect(plan.emptied).toEqual([]);
     expect(plan.leaves).toEqual([]);
     const next = project(v, plan.changes);
@@ -218,9 +212,9 @@ describe("planMove", () => {
     const outer = { x: 0, y: 0, w: 1000, h: 1000 };
     const inner = { x: 400, y: 400, w: 400, h: 400 };
     const v = view({ node: [question("a", 2000, 100), question("b", 100, 100)], doc: [doc("O", outer), doc("I", inner, 2)] });
-    expect(move(v, { a: { x: 500, y: 500 } }).joins.map((j) => j.doc)).toEqual(["I"]);
-    expect(move(v, { b: { x: 500, y: 500 } }).joins.map((j) => j.doc)).toEqual(["I"]);
-    expect(move(v, { b: { x: 100, y: 700 } }).joins).toEqual([]);
+    expect(planChecked(v, { a: { x: 500, y: 500 } }).joins.map((j) => j.doc)).toEqual(["I"]);
+    expect(planChecked(v, { b: { x: 500, y: 500 } }).joins.map((j) => j.doc)).toEqual(["I"]);
+    expect(planChecked(v, { b: { x: 100, y: 700 } }).joins).toEqual([]);
   });
 
   it("a member of an inner frame moved out of it but still inside the outer frame leaves and joins nothing", () => {
@@ -231,14 +225,14 @@ describe("planMove", () => {
       doc: [doc("O", outer), doc("I", inner, 2)],
       block: [marker("q1", "I", "M"), marker("q2", "I", "N")],
     });
-    const plan = move(v, { q1: { x: 100, y: 100 } });
+    const plan = planChecked(v, { q1: { x: 100, y: 100 } });
     expect(plan.leaves).toEqual([{ doc: "I", name: "I", nodes: ["q1"] }]);
     expect(plan.joins).toEqual([]);
   });
 
   it("shapes moved into or out of frames join and leave nothing (INV-001)", () => {
     const v = view({ node: [shape("s1", GROUND.x, GROUND.y), shape("s2", IN_D.x, IN_D.y)], doc: [doc("D", D_FRAME)], block: [marker("s2", "D", "M")] });
-    const plan = move(v, { s1: IN_D2, s2: GROUND2 });
+    const plan = planChecked(v, { s1: IN_D2, s2: GROUND2 });
     expect(plan.joins).toEqual([]);
     expect(plan.leaves).toEqual([]);
     expect(plan.changes.map((c) => c.id)).toEqual(["s1", "s2"]);
@@ -246,7 +240,7 @@ describe("planMove", () => {
 
   it("a release back where it started changes nothing", () => {
     const v = view({ node: [question("q1", GROUND.x, GROUND.y)], doc: [doc("D", D_FRAME)], block: [marker("q1", "D", "M")] });
-    expect(move(v, { q1: GROUND }).changes).toEqual([]);
+    expect(planChecked(v, { q1: GROUND }).changes).toEqual([]);
   });
 
   it("a frame that gains one question and loses another does not grow around the one that left", () => {
@@ -255,7 +249,7 @@ describe("planMove", () => {
       doc: [doc("T", T_FRAME)],
       block: [marker("t1", "T", "M"), marker("t2", "T", "N")],
     });
-    const plan = move(v, { t1: { x: 1100, y: 700 }, q: { x: 1300, y: 50 } });
+    const plan = planChecked(v, { t1: { x: 1100, y: 700 }, q: { x: 1300, y: 50 } });
     expect(plan.joins.map((j) => j.added)).toEqual([["q"]]);
     expect(plan.leaves).toEqual([{ doc: "T", name: "T", nodes: ["t1"] }]);
     expect(frameOf(project(v, plan.changes), "T")).toEqual(T_FRAME);

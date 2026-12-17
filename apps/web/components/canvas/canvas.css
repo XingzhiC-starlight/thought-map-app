@@ -157,13 +157,13 @@ body {
   cursor: grab;
 }
 
-/* NEW-79: dashed while a moved member would leave the document on release; the width is inline. */
+/* NEW-79 */
 .frame-leaving {
   outline-style: dashed;
   outline-color: var(--accent);
 }
 
-/* NEW-79: no z-index, so arrows and nodes drawn later take the press over an edge. */
+/* NEW-79 */
 .frame-hit {
   position: absolute;
   box-sizing: border-box;

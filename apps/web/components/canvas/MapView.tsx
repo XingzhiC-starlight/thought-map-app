@@ -188,7 +188,7 @@ export function MapView() {
       case "corner":
       case "strip": {
         const frame = hit!.dataset.frame === "1";
-        if (frame) ctl.selectFrame(hit!.dataset.id as DocId); // NEW-79: no need to select the frame first
+        if (frame) ctl.selectFrame(hit!.dataset.id as DocId); // NEW-79
         return startResize(e, hit!.dataset.id as NodeId | DocId, hit!.dataset.handle as Handle, frame);
       }
       case "dot":
@@ -302,7 +302,7 @@ export function MapView() {
           guides = snap.guides;
         }
         last = { dx, dy };
-        // COMP-055, NEW-79: the outlines show what the release will do.
+        // COMP-055, NEW-79
         const plan = planMove(ctl.view(), before, shifted(dx, dy));
         const targets = new Set(plan.joins.map((j) => j.doc));
         const leaving = new Set(plan.leaves.map((l) => l.doc));
@@ -586,9 +586,9 @@ function Frames({ view, s, editable }: { view: CanvasView; s: ShellState; editab
         const selected = s.frame === d.id;
         const drop = (g?.kind === "move" && g.targets.has(d.id)) || (g?.kind === "frameMove" && g.target === d.id);
         const leaving = !drop && g?.kind === "move" && g.leaving.has(d.id);
-        // NEW-79, SEL-018: an unselected frame's edges take a press beneath nodes and arrows; a selected one's are its marks.
-        const hits = editable && !selected && s.tool === "select" && g === null && f.w * z >= 32 && f.h * z >= 32;
-        const fromInside = { x: -1 / z, y: -1 / z, w: f.w, h: f.h }; // the frame's box, placed from inside its 1/z border
+        // NEW-79, SEL-018
+        const edgeHits = editable && !selected && s.tool === "select" && g === null && f.w * z >= 32 && f.h * z >= 32;
+        const borderBox = { x: -1 / z, y: -1 / z, w: f.w, h: f.h };
         const name = d.name.trim() === "" ? null : d.name;
         return (
           <div
@@ -606,8 +606,8 @@ function Frames({ view, s, editable }: { view: CanvasView; s: ShellState; editab
               outlineWidth: leaving ? 2 / z : undefined,
             }}
           >
-            {hits &&
-              resizeHits(fromInside, z).map((h) => (
+            {edgeHits &&
+              resizeHits(borderBox, z).map((h) => (
                 <div
                   key={h.handle}
                   className="frame-hit"
@@ -664,7 +664,7 @@ export function RenameInput({ initial, commit, className }: { initial: string; c
     done.current = true;
     commit(name === null ? null : name.trim() === "" ? "Untitled" : name.trim());
   };
-  // NEW-79: a hidden copy of the text sizes the input, so it fits any script, wide glyphs included.
+  // NEW-79
   return (
     <span className="frame-tab-edit" data-value={value}>
       <input

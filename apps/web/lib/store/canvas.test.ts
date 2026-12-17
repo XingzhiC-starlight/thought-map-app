@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseItemRow, type Inbound } from "@/lib/items";
-import { SCHEMA, create, offStack, remove, set, type CanvasId, type DocId, type NodeId, type Version, type WriterId } from "@/lib/model";
+import { SCHEMA, create, offStack, remove, sectionMarker, set, type CanvasId, type DocId, type NodeId, type Version, type WriterId } from "@/lib/model";
 import type { World } from "@/lib/world";
 import { fakeClock } from "../../tests/fake-clock";
 import { fakeSupabase, type FakeSupabase } from "../../tests/fake-supabase";
@@ -285,6 +285,21 @@ describe("a move that takes questions out of documents (NEW-79)", () => {
     expect(canvas.view().sectionOf(id)).toBeUndefined();
     await save();
     expect(server.items.get(m1)?.deleted).toBe(true);
+  });
+});
+
+describe("undo never strands a document's blocks (NEW-81)", () => {
+  it("skips a step that would delete a document another act has since given a section", () => {
+    const other = create("node", { text: "Why dream?", x: 0, y: 200, w: 210, h: 88, style: questionStyle, type: "question", z: canvas.view().slot({ of: "stack" }, "last") });
+    canvas.act("none", [other]);
+    const made = create("doc", { name: "Archive", pos: canvas.view().slot({ of: "library" }, "last"), createdAt: 1, frame: { x: 0, y: 0, w: 600, h: 400 }, role: "archive" });
+    const first = sectionMarker(id, made.id, canvas.view().slot({ of: "doc", doc: made.id }, "last"));
+    canvas.act("canvas", [made, first]);
+    const second = sectionMarker(other.id, made.id, canvas.view().slot({ of: "doc", doc: made.id }, "last"));
+    canvas.act("none", [second]);
+    expect(canvas.undo("canvas").applied).toBe(false);
+    expect(canvas.view().docs.has(made.id)).toBe(true);
+    expect(canvas.view().blocksOf(made.id).map((b) => b.id)).toEqual([first.id, second.id]);
   });
 });
 

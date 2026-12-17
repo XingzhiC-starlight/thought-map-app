@@ -149,7 +149,7 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
       const fields = card.place ? { ...made, style: { ...made.style, fill: PLACE_FILLS[card.place] } } : made;
       const at = freeSpot(target.area(), fields.w, fields.h, taken);
       taken.push({ x: at.x, y: at.y, w: fields.w, h: fields.h });
-      const origin: Origin = { source, ref: card.ref, rev: card.rev, applied: fingerprint(card.title, card.blocks), place: card.place ?? "" };
+      const origin: Origin = { source, ref: card.ref, rev: card.rev, applied: fingerprint(card.title, card.blocks), place: card.place ?? "", grouped: false };
       changes.push(createAt("node", id, { ...fields, x: at.x, y: at.y, origin }));
       const keys = keysBetween(null, null, card.blocks.length);
       card.blocks.forEach((b, k) => changes.push(createAt("block", blocks[k], answerFields(id, b, keys[k]))));

@@ -4,6 +4,7 @@ import { keyBetween, type PositionKey } from "./position";
 import { SCHEMA, type ItemGroups, type NodeStyle } from "./schema";
 import {
   buildView,
+  coalesce,
   create,
   emptiedDocs,
   offStack,
@@ -11,6 +12,7 @@ import {
   remove,
   sectionMarker,
   set,
+  strandedDocs,
   type Block,
   type CanvasContent,
   type Doc,
@@ -118,5 +120,29 @@ describe("the canvas view", () => {
     expect(emptiedDocs(before, after)).toEqual(["d1"]);
     const refilled = project(after, [sectionMarker("q" as NodeId, "d1" as DocId, k("V"))]);
     expect(emptiedDocs(before, refilled)).toEqual([]);
+  });
+
+  it("coalesce folds a set on an item made earlier in the list into its create, and keeps everything else in order", () => {
+    const made = create("doc", { name: "Archive", createdAt: 1, frame: { x: 0, y: 0, w: 1, h: 1 }, pos: k("V") });
+    const q = "q" as NodeId;
+    const grow = set(made.id, "frame", { frame: { x: 0, y: 0, w: 500, h: 300 } });
+    const move = set(q, "box", { x: 5, y: 5, w: 210, h: 88 });
+    const early = set(made.id, "name", { name: "before" });
+    const out = coalesce([early, made, move, grow, remove(q)]);
+    expect(out).toEqual([early, { ...made, fields: { ...made.fields, frame: { x: 0, y: 0, w: 500, h: 300 } } }, move, remove(q)]);
+    expect(coalesce(out)).toEqual(out);
+  });
+
+  it("strandedDocs names a document gone after that still owns blocks, and not one gone with them", () => {
+    const before = buildView(
+      content({
+        node: [node("q", "A"), node("r", "B")],
+        doc: [doc("d1", "A"), doc("d2", "B")],
+        block: [marker("m1", "q", "d1", "A"), marker("m2", "r", "d2", "A"), para("p2", { doc: "d2" as DocId }, "B")],
+      }),
+    );
+    const after = project(before, [remove("d1" as DocId), remove("d2" as DocId), remove("m2" as Block["id"]), remove("p2" as Block["id"])]);
+    expect(strandedDocs(before, after)).toEqual(["d1"]);
+    expect(strandedDocs(before, before)).toEqual([]);
   });
 });

@@ -7,6 +7,7 @@ import {
   project,
   remove,
   set,
+  strandedDocs,
   type CanvasContent,
   type CanvasId,
   type CanvasView,
@@ -385,7 +386,9 @@ class Session implements CanvasSession {
       // Undoing a deletion restores (CANVAS-040, EDIT-082).
       const plan = planStep(step, this.#knowledge());
       if (!plan) continue; // nothing left to apply: dropped, and the next one is undone in the same press
-      if (emptiedDocs(this.view(), project(this.view(), plan.edits)).length > 0) continue; // DEL-023, NEW-67
+      const after = project(this.view(), plan.edits);
+      if (emptiedDocs(this.view(), after).length > 0) continue; // DEL-023, NEW-67
+      if (strandedDocs(this.view(), after).length > 0) continue; // NEW-81
       void this.#commit(plan.edits); // the path act takes: one act that saves like any edit (ACCT-011, ACCT-015)
       if (direction === "undo") this.#stacks.pushRedo(stack, plan.inverse);
       else this.#stacks.pushUndo(stack, plan.inverse);

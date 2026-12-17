@@ -3,6 +3,7 @@ import type { NodeId } from "@/lib/model";
 import type { CanvasSession } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import { useCanvasView } from "@/lib/store";
+import { NightSwitch } from "../NightSwitch";
 import { useCtl, type Controller } from "./controller";
 import { Presence, nameOf, people, type Peer } from "./presence";
 import { useShell } from "./shell";
@@ -90,6 +91,7 @@ export function PresenceStrip() {
           +{hidden.length}
         </div>
       )}
+      <NightSwitch className="night-switch" />
       <button className="share-button" title="Share" onPointerDown={(e) => e.stopPropagation()} onClick={() => ctl.toast("Sharing arrives with sign-in")}>
         Share
       </button>

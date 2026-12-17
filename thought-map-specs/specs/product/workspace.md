@@ -31,7 +31,7 @@ WS-008 — The Esc ladder never exits a canvas ([KEY-010](keyboard.md)); leaving
 
 ### The page
 
-WS-009 — The page header shows the compass mark and the title "Thought Map" (both click to reset to root), the save-status word when it has something to say ([ACCT-040](account-and-data.md)), the view toggle, and the account `⋮` button ([ACCT-030](account-and-data.md)) when it has something to show: an email, Sign out or Delete account. A guest (sign-in off) has none, so the button is hidden.
+WS-009 — The page header shows the compass mark and the title "Thought Map" (both click to reset to root), the save-status word when it has something to say ([ACCT-040](account-and-data.md)), the view toggle, the night switch ([SYS-007](../design/system.md)), and the account `⋮` button ([ACCT-030](account-and-data.md)) when it has something to show: an email, Sign out or Delete account. A guest (sign-in off) has none, so the button is hidden.
 
 WS-010 — The view toggle has two segments, Rows (list) first and Tiles (grid) second; the choice persists as `preferences.homeView` and governs the root and every folder view alike.
 

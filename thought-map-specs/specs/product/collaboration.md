@@ -48,7 +48,7 @@ COLLAB-020 — Losing access — removed by the owner, or the canvas deleted by 
 
 ### Presence
 
-COLLAB-030 — The presence strip sits at the top right of the shell's main region in every layout ([CCOL-001](../design/components-collab.md)): one initials square for each other person currently inside this canvas — one per person however many tabs or devices they use, the most recent arrival leftmost, at most four followed by a `+N` square — then the `Share` button. Your own initials never appear. With nobody else inside, the strip is the `Share` button alone.
+COLLAB-030 — The presence strip sits at the top right of the shell's main region in every layout ([CCOL-001](../design/components-collab.md)): one initials square for each other person currently inside this canvas — one per person however many tabs or devices they use, the most recent arrival leftmost, at most four followed by a `+N` square — then the night switch ([SYS-007](../design/system.md)) and the `Share` button. Your own initials never appear. With nobody else inside, the strip is the night switch and the `Share` button alone.
 
 COLLAB-031 — A person is "inside" a canvas while it is open in a visible tab of theirs. They leave the strip — and their pointer, outlines and bars leave with them — when they leave the canvas or close the tab (within a few seconds), when their tab has been hidden for 60s, or when their connection drops (within 30s).
 

@@ -8,7 +8,7 @@ The visual layer follows the Quiet Ink system in [system.md](system.md), [gramma
 
 ## Worked example
 
-The page fades in on the white `bg-app`. Top left sit the compass (22px, `text`) and "Thought Map" in Inter 650 15px over the tagline at 12.5px in `text-3`. Top right sit the status word `Saved` with its green dot, a two-segment toggle in a sunken 8px trough whose active segment is raised on `shadow.float`, and a `⋮`. Below the 32px heading `Canvases`, tiles fill a grid of columns at least 200px wide. First comes a create tile with a 1px `line-strong` ring that reads `+ New canvas`. Then comes "Human memory": a 120px dot-grid face with 8px corners holding four small paint-filled rectangles joined by thin lines, with its name in Inter 550 14px and `13 questions` at 12.5px in `text-3` beneath. On hover the face lifts 1px and its `⋮` appears.
+The page fades in on the white `bg-app`. Top left sit the compass (22px, `text`) and "Thought Map" in Inter 650 15px over the tagline at 12.5px in `text-3`. Top right sit the status word `Saved` with its green dot, a two-segment toggle in a sunken 8px trough whose active segment is raised on `shadow.float`, a moon, and a `⋮`. Below the 32px heading `Canvases`, tiles fill a grid of columns at least 200px wide. First comes a create tile with a 1px `line-strong` ring that reads `+ New canvas`. Then comes "Human memory": a 120px dot-grid face with 8px corners holding four small paint-filled rectangles joined by thin lines, with its name in Inter 550 14px and `13 questions` at 12.5px in `text-3` beneath. On hover the face lifts 1px and its `⋮` appears.
 
 ## Behaviors
 
@@ -21,6 +21,8 @@ CWS-002 — Header row: flex, `align-items: flex-start`, 10px gap, padding 30px 
 CWS-003 — Status word slot: height 24, margin-top 3, flex centered vertically, left of the view toggle at the row's 10px gap ([CDLG-030](components-dialogs.md)); absent when the word is off.
 
 CWS-004 — View toggle: flex, `1px solid #9A7B4F`, white, rest shadow, margin-top 2, radius 0. Two segments 30×24, centered, cursor pointer: Rows first (tooltip `Rows`), Tiles second (tooltip `Tiles`, with `border-left: 1px solid #9A7B4F` as the divider). Active: background `#3F3020`, glyph `#FBF8F2`; inactive: white, glyph `#5E452C`. Glyphs per [COMP-077](components.md).
+
+CWS-045 — Night switch ([SYS-007](system.md)): between the view toggle and the account `⋮`, at the row's gap; the 28×28 icon button of the header, radius 6, transparent, glyph `text-2` stepping to `text` on a `hover` wash. Its glyph, 14×14 in viewBox `0 0 18 18`, stroked 1.5 in the glyph color with no fill: by day a moon, `M14.4 10.4 A6 6 0 1 1 7.6 3.6 A5 5 0 0 0 14.4 10.4 Z`; at night a sun, a circle of radius 3.2 at (9, 9) with eight round-capped rays from 5.6 to 7.4 out. Tooltip `Night mode` by day, `Day mode` at night ([COPY-065](motion-and-copy.md)); a click switches the theme.
 
 CWS-005 — Account `⋮`: a relative wrapper with margin-top 6 holding an 18×18 button, `#3F3020`, 12px glyph, cursor pointer, hover ink on `rgba(154,123,79,0.15)`, tooltip `Account`. Its menu: absolute right 0 / top 22, width 170, white, `1px solid #9A7B4F`, hover shadow, z 60: the email row (padding 8px 12px 2px, 10.5px muted, single line, ellipsis, `user-select: none`), `Sign out` (padding 8px 12px, 11.5px `#3F3020`, hover `--primary-50`), then `Delete account…` in `#F4845F` with `border-top: 1px solid #F6F1E7`.
 

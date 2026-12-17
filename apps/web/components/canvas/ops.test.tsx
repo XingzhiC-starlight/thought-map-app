@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   SCHEMA,
   buildView,
+  create,
   project,
   remove,
   set,
   type Block,
   type CanvasContent,
   type CanvasView,
+  type Change,
   type Doc,
   type DocId,
   type ItemOf,
@@ -15,8 +17,8 @@ import {
   type PositionKey,
   type Rect,
 } from "@/lib/model";
-import { center, contains } from "./geometry";
-import { planMove, resizeHits, resizedFrame, type Handle, type MovePlan } from "./ops";
+import { center, contains, freeSpot, insideWholly } from "./geometry";
+import { archivable, archiveOf, members, planArchive, planMove, resizeHits, resizedFrame, type ArchiveRequest, type Handle, type MovePlan } from "./ops";
 
 const k = (s: string) => s as PositionKey;
 const style = { ...SCHEMA.node.style.fallback.style, fill: "#F7D774" as const };
@@ -326,5 +328,177 @@ describe("resizeHits", () => {
       expect(contains(strip.rect, mid)).toBe(true);
       for (const c of hits.filter((h) => h.kind === "corner")) expect(overlaps(strip.rect, c.rect)).toBe(false);
     }
+  });
+});
+
+describe("freeSpot", () => {
+  it("takes the first spot row by row from the area's top left, 24 clear of what is taken", () => {
+    expect(freeSpot({ x: 0, y: 0, w: 100, h: 100 }, 210, 88, [])).toEqual({ x: 0, y: 0 });
+    expect(freeSpot({ x: 0, y: 0, w: 500, h: 500 }, 210, 88, [{ x: 0, y: 0, w: 210, h: 88 }])).toEqual({ x: 234, y: 0 });
+  });
+});
+
+describe("the archive (NEW-81)", () => {
+  const AREA = { x: 0, y: 0, w: 1600, h: 900 };
+  const ARCHIVE_W = 3 * W + 2 * 24 + 2 * 24;
+  const archive = (d: string, frame: Rect, createdAt = 1): Doc => ({ ...doc(d, frame, createdAt), role: "archive" });
+  const fresh = (text: string) => create("node", { text, x: 0, y: 0, w: W, h: H, style, type: "question", z: k(`z${text}`) });
+  const overlap = (a: Rect, b: Rect, gap = 0) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
+  const rectOf = (n: Rect): Rect => ({ x: n.x, y: n.y, w: n.w, h: n.h });
+  const boxesIn = (v: CanvasView) => [...v.nodes.values()].map((n) => ({ id: n.id, box: rectOf(n) }));
+  const within = (box: Rect, frame: Rect) =>
+    box.x >= frame.x + 24 && box.y >= frame.y + 24 && box.x + box.w <= frame.x + frame.w - 24 && box.y + box.h <= frame.y + frame.h - 24;
+
+  function archived(v: CanvasView, request: Partial<ArchiveRequest>) {
+    const plan = planArchive(v, { area: AREA, takeFromDocs: true, now: 5, ...request });
+    const made = new Set(plan.changes.filter((c) => c.op === "create").map((c) => c.id));
+    expect(made.size).toBe(plan.changes.filter((c) => c.op === "create").length);
+    expect(plan.changes.filter((c) => c.op === "set" && made.has(c.id))).toEqual([]);
+    const after = project(v, plan.changes);
+    const boxes = boxesIn(after);
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) expect(overlap(a.box, b.box), `${a.id} and ${b.id}`).toBe(false);
+    return { plan, after };
+  }
+  const offStackOnly = (changes: readonly Change[], ids: readonly string[]) => changes.filter((c) => ids.includes(c.id)).every((c) => c.offStack);
+
+  it("makes the archive on the first act: named, marked, last in the library, clear of everything, its questions inside in order", () => {
+    const v = view({
+      node: [question("d1", IN_D.x, IN_D.y), question("q", GROUND.x, GROUND.y), question("r", GROUND2.x, GROUND2.y), shape("s", 1300, 600)],
+      doc: [doc("D", D_FRAME)],
+      block: [marker("d1", "D", "M")],
+    });
+    const { plan, after } = archived(v, { file: [id("q"), id("r")] });
+    const made = archiveOf(after)!;
+    expect(made).toMatchObject({ name: "Archive", role: "archive", createdAt: 5 });
+    expect(plan.archive).toEqual({ id: made.id, name: "Archive", made: true });
+    expect(plan.filed).toEqual(["q", "r"]);
+    expect([...after.docs.keys()]).toEqual(["D", made.id]);
+    expect(members(after, made.id)).toEqual(["q", "r"]);
+    expect(made.frame.w).toBe(ARCHIVE_W);
+    expect(insideWholly(made.frame, AREA)).toBe(true);
+    for (const q of ["q", "r"]) expect(within(rectOf(after.nodes.get(id(q))!), made.frame)).toBe(true);
+    const [q, r] = [after.nodes.get(id("q"))!, after.nodes.get(id("r"))!];
+    expect(q.y).toBe(r.y);
+    expect(r.x - (q.x + q.w)).toBe(24);
+    for (const n of ["d1", "s"]) expect(overlap(rectOf(after.nodes.get(id(n))!), made.frame, 24)).toBe(false);
+    expect(overlap(D_FRAME, made.frame, 24)).toBe(false);
+    expect(docOfIn(after, "d1")).toBe("D");
+  });
+
+  it("packs a second act into the archive's free slots, clear of what is inside, and grows it down", () => {
+    const A = { x: 1000, y: 0, w: ARCHIVE_W, h: 136 };
+    const v = view({
+      node: [question("a", 1024, 24), shape("s", 1258, 24), ...["b", "c", "d", "e"].map((n, i) => question(n, i * 250, 700))],
+      doc: [archive("A", A)],
+      block: [marker("a", "A", "M")],
+    });
+    const { plan, after } = archived(v, { file: ["b", "c", "d", "e"].map(id) });
+    expect(plan.archive).toEqual({ id: "A", name: "A", made: false });
+    expect(members(after, docId("A"))).toEqual(["a", "b", "c", "d", "e"]);
+    const frame = frameOf(after, "A")!;
+    expect(frame).toMatchObject({ x: A.x, y: A.y, w: A.w });
+    expect(frame.h).toBeGreaterThan(A.h);
+    for (const n of ["a", "b", "c", "d", "e"]) expect(within(rectOf(after.nodes.get(id(n))!), frame)).toBe(true);
+    expect(after.nodes.get(id("b"))).toMatchObject({ x: 1492, y: 24 });
+    expect(after.nodes.get(id("s"))).toMatchObject({ x: 1258, y: 24 });
+  });
+
+  it("takes questions out of other documents by moving their markers; the last one out empties its document", () => {
+    const v = view({
+      node: [question("a", IN_D.x, IN_D.y), question("b", IN_T.x, IN_T.y), question("c", 1300, 200)],
+      doc: [doc("D", D_FRAME), doc("T", T_FRAME)],
+      block: [marker("a", "D", "M"), marker("b", "T", "M"), marker("c", "T", "N"), answer("a")],
+    });
+    const { plan, after } = archived(v, { file: [id("a"), id("b")] });
+    const made = archiveOf(after)!;
+    expect(plan.taken).toBe(2);
+    expect(after.sectionOf(id("a"))?.id).toBe(markerId("a"));
+    expect(members(after, made.id)).toEqual(["a", "b"]);
+    expect(after.answerOf(id("a")).map((b) => b.id)).toEqual(["a-a"]);
+    expect(plan.emptied.map((s) => s.doc)).toEqual(["D"]);
+    expect(after.docs.has(docId("D"))).toBe(false);
+    expect(offStackOnly(plan.changes, ["D", markerId("a")])).toBe(true);
+    expect(members(after, docId("T"))).toEqual(["c"]);
+    expect(frameOf(after, "T")).toEqual(T_FRAME);
+  });
+
+  it("files only questions not already in the archive; shapes and members plan nothing", () => {
+    const v = view({
+      node: [question("a", 1024, 24), shape("s", GROUND.x, GROUND.y), question("q", GROUND2.x, GROUND2.y)],
+      doc: [archive("A", { x: 1000, y: 0, w: ARCHIVE_W, h: 136 })],
+      block: [marker("a", "A", "M")],
+    });
+    expect(archivable(v, [id("a"), id("s"), id("q")])).toEqual(["q"]);
+    expect(archivable(view({ node: [shape("s", 0, 0), question("q", 300, 0)] }), [id("s"), id("q")])).toEqual(["q"]);
+    const plan = planArchive(v, { file: [id("a"), id("s")], area: AREA, takeFromDocs: true, now: 5 });
+    expect(plan).toMatchObject({ archive: null, filed: [], changes: [] });
+  });
+
+  it("leaves a question in a user's document where it is when told not to take from documents", () => {
+    const v = view({
+      node: [question("a", IN_D.x, IN_D.y), question("q", GROUND.x, GROUND.y)],
+      doc: [doc("D", D_FRAME)],
+      block: [marker("a", "D", "M")],
+    });
+    const { plan, after } = archived(v, { file: [id("a"), id("q")], takeFromDocs: false });
+    expect(plan.kept).toEqual(["a"]);
+    expect(plan.filed).toEqual(["q"]);
+    expect(docOfIn(after, "a")).toBe("D");
+    expect(after.nodes.get(id("a"))).toMatchObject(IN_D);
+  });
+
+  it("frees an archive member into the open, clear of every node and frame, and leaves a loose question alone", () => {
+    const A = { x: 0, y: 0, w: ARCHIVE_W, h: 248 };
+    const v = view({
+      node: [question("a", 24, 24), question("b", 258, 24), question("q", 900, 100)],
+      doc: [archive("A", A)],
+      block: [marker("a", "A", "M"), marker("b", "A", "N"), answer("a")],
+    });
+    const { plan, after } = archived(v, { free: [id("a"), id("q")], takeFromDocs: false });
+    expect(plan.freed).toEqual(["a"]);
+    expect(members(after, docId("A"))).toEqual(["b"]);
+    expect(after.answerOf(id("a")).map((b) => b.id)).toEqual(["a-a"]);
+    const a = rectOf(after.nodes.get(id("a"))!);
+    expect(insideWholly(a, AREA)).toBe(true);
+    expect(overlap(a, A, 24)).toBe(false);
+    expect(overlap(a, rectOf(after.nodes.get(id("q"))!), 24)).toBe(false);
+    expect(after.nodes.get(id("q"))).toMatchObject({ x: 900, y: 100 });
+  });
+
+  it("deletes the archive its last member leaves, on no stack, unless the same plan files another", () => {
+    const A = { x: 0, y: 0, w: ARCHIVE_W, h: 136 };
+    const v = view({ node: [question("a", 24, 24), question("q", 900, 100)], doc: [archive("A", A)], block: [marker("a", "A", "M")] });
+    const gone = archived(v, { free: [id("a")] });
+    expect(gone.after.docs.has(docId("A"))).toBe(false);
+    expect(gone.plan.emptied.map((s) => s.doc)).toEqual(["A"]);
+    expect(offStackOnly(gone.plan.changes, ["A", markerId("a")])).toBe(true);
+    const swapped = archived(v, { free: [id("a")], file: [id("q")] });
+    expect(members(swapped.after, docId("A"))).toEqual(["q"]);
+    expect(swapped.plan.emptied).toEqual([]);
+  });
+
+  it("places new questions once each: filed ones inside the archive as members, free ones in the open", () => {
+    const v = view({ node: [question("x", 40, 40)] });
+    const [c1, c2, c3] = [fresh("one"), fresh("two"), fresh("three")];
+    const { plan, after } = archived(v, { file: [c1, c2], free: [c3], takeFromDocs: false });
+    const made = archiveOf(after)!;
+    expect(plan.filed).toEqual([c1.id, c2.id]);
+    expect(plan.freed).toEqual([c3.id]);
+    expect(members(after, made.id)).toEqual([c1.id, c2.id]);
+    for (const c of [c1, c2]) expect(within(rectOf(after.nodes.get(c.id)!), made.frame)).toBe(true);
+    expect(insideWholly(rectOf(after.nodes.get(c3.id)!), AREA)).toBe(true);
+    expect(overlap(rectOf(after.nodes.get(c3.id)!), made.frame, 24)).toBe(false);
+    expect(after.sectionOf(c3.id)).toBeUndefined();
+  });
+
+  it("files into the oldest document marked archive, whatever its name; any other stays ordinary", () => {
+    const v = view({
+      node: [question("q", GROUND.x, GROUND.y)],
+      doc: [{ ...archive("A2", { x: 1000, y: 0, w: ARCHIVE_W, h: 136 }, 5) }, { ...archive("A1", { x: 0, y: 0, w: ARCHIVE_W, h: 136 }, 3), name: "Old stuff" }, archive("A0", T_FRAME, 5)],
+    });
+    expect(archiveOf(v)?.id).toBe("A1");
+    const { after } = archived(v, { file: [id("q")] });
+    expect(members(after, docId("A1"))).toEqual(["q"]);
+    expect(archiveOf(view({ doc: [archive("A2", D_FRAME, 5), archive("A0", T_FRAME, 5)] }))?.id).toBe("A0");
   });
 });

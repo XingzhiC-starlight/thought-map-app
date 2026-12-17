@@ -140,6 +140,23 @@ export const insideWholly = (inner: Rect, outer: Rect) =>
 export const center = (r: Rect): Point => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 export const boxOf = (n: { x: number; y: number; w: number; h: number }): Rect => ({ x: n.x, y: n.y, w: n.w, h: n.h });
 
+const GAP = 24;
+
+/** EDIT-041's clearance: the first spot, row by row from the area's top left, at least GAP clear of every obstacle. */
+export function freeSpot(area: Rect, w: number, h: number, taken: readonly Rect[]): { x: number; y: number } {
+  const x0 = Math.round(area.x);
+  const y0 = Math.round(area.y);
+  const columns = Math.max(1, Math.floor((area.w + GAP) / (w + GAP)));
+  const clear = (x: number, y: number) => taken.every((b) => x + w + GAP <= b.x || b.x + b.w + GAP <= x || y + h + GAP <= b.y || b.y + b.h + GAP <= y);
+  for (let y = y0; y < y0 + 40000; y += 16) {
+    for (let c = 0; c < columns; c++) {
+      const x = x0 + c * (w + GAP);
+      if (clear(x, y)) return { x, y };
+    }
+  }
+  return { x: x0, y: y0 };
+}
+
 /** DOC-011: 140px row bands, then x. Stable for ties. */
 export function readingOrder<T extends { readonly x: number; readonly y: number }>(nodes: readonly T[]): T[] {
   return nodes

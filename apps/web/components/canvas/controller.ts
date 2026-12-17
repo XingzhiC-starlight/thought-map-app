@@ -20,7 +20,7 @@ import {
   type Rect,
   type ShapeKind,
 } from "@/lib/model";
-import type { CanvasSession, Field, Grip, Loss, Stack, StepMemo, WorldStore } from "@/lib/store";
+import { HeldElsewhere, type CanvasSession, type Field, type Grip, type Loss, type Stack, type StepMemo, type WorldStore } from "@/lib/store";
 import type { DocState, Posture, Preferences } from "@/lib/world";
 import { FACTORY_SIZE, boxOf, readingOrder, unionBox, type Point } from "./geometry";
 import {
@@ -168,6 +168,17 @@ export class Controller {
   mapEditable(): boolean {
     const s = this.shell.get();
     return this.canEdit() && !(s.doc && s.layout === "doc") && !s.presentation;
+  }
+  /** NEW-77: an import's changes, on no undo stack and touching no selection. False, applying nothing, while an edit holds one. */
+  imported(changes: readonly Change[]): boolean {
+    if (!this.canEdit() || this.session.closed()) return false;
+    try {
+      this.session.act("none", changes);
+      return true;
+    } catch (e) {
+      if (e instanceof HeldElsewhere) return false;
+      throw e;
+    }
   }
   setPrefs(patch: Partial<Preferences>): void {
     if (Object.keys(patch).length) this.world.act([{ op: "preferences", patch }]);

@@ -75,6 +75,10 @@ export function set<K extends ItemKind, G extends GroupOf<K>>(id: ItemId<K>, gro
 export function create<K extends ItemKind>(kind: K, fields: ItemFields<K>): CreateChange<K> {
   return { op: "create", kind, id: mint(kind), fields } as CreateChange<K>;
 }
+/** NEW-77: an import's create, under the id `derivedId` gave it; save_items accepts the first and refuses the rest ("id taken"). */
+export function createAt<K extends ItemKind>(kind: K, id: ItemId<K>, fields: ItemFields<K>): CreateChange<K> {
+  return { op: "create", kind, id, fields } as CreateChange<K>;
+}
 export function remove(id: ItemId): DeleteChange {
   return { op: "delete", id };
 }

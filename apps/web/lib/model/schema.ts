@@ -73,6 +73,17 @@ export type BlockForm =
  * section markers belong to the document; a canonical answer's blocks belong to its question.
  */
 export type BlockOwner = { readonly doc: DocId } | { readonly answerOf: NodeId };
+/**
+ * NEW-77: where an imported question came from. `source` names the connector instance, `ref` the
+ * card's stable id there, `rev` the card revision last applied, and `applied` the fingerprint of the
+ * text and answer that import wrote, so the next import can tell whether the map has edited them since.
+ */
+export interface Origin {
+  readonly source: string;
+  readonly ref: string;
+  readonly rev: string;
+  readonly applied: string;
+}
 
 /**
  * ACCT-012, NEW-28: every item kind, its field groups, and each group's fields. The single source.
@@ -96,6 +107,8 @@ export interface ItemGroups {
     type: { readonly type: NodeType };
     /** OM-041, CANVAS-023, SEL-045: the stacking key. */
     order: { readonly z: PositionKey };
+    /** NEW-77: written only by an import; optional, so what the map makes never names it, and paste never copies it. */
+    origin: { readonly origin?: Origin | null };
   };
   edge: {
     /** OM-012, OM-013. The codec also writes `pairKey` (OM-016) in this group, so the server's index never goes stale. */
@@ -360,6 +373,20 @@ function flat<V extends object>(fallback: V, shape: { readonly [P in keyof V]: C
 
 type G<K extends ItemKind, Gr extends GroupOf<K>> = GroupValue<K, Gr>;
 
+/** NEW-77: absent and null both read as null, so a node made on the map stores no origin key (the wire omits the fallback). */
+const origin: GroupCodec<G<"node", "origin">> = {
+  fallback: { origin: null },
+  keys: ["origin"],
+  parse(data) {
+    const v = data.origin;
+    if (v === undefined || v === null) return { origin: null };
+    if (!isObject(v)) return bad("origin", "an origin");
+    const o = fields<Origin>(v, "origin", { source: str(""), ref: str(""), rev: str(""), applied: str("") });
+    return isMalformed(o) ? o : { origin: o };
+  },
+  encode: ({ origin: o }) => ({ origin: o ? { source: o.source, ref: o.ref, rev: o.rev, applied: o.applied } : null }),
+};
+
 export const SCHEMA: Schema = {
   node: {
     text: flat<G<"node", "text">>({ text: "" }, { text: str("") }),
@@ -372,6 +399,7 @@ export const SCHEMA: Schema = {
     style: flat<G<"node", "style">>({ style: NODE_STYLE_FALLBACK }, { style: nodeStyle }),
     type: flat<G<"node", "type">>({ type: "question" }, { type: oneOf(["question", "shape"] as const, "question") }),
     order: flat<G<"node", "order">>({ z: UNPLACED }, { z: positionKey(UNPLACED) }),
+    origin,
   },
   edge: {
     ends: flat<G<"edge", "ends">>(

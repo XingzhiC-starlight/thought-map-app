@@ -12,7 +12,7 @@ Mei signs in and opens her canvas "Human memory". On it sit a large circle shape
 
 ### Node
 
-OM-001 — A node is `{id, type: 'question' | 'shape', text, x, y, w, h, style}` with `style = {shape, fill, textColor, borderColor, borderStyle, textSize, bold, align, opacity}`. `x, y` is the top-left corner in canvas units (unscaled pixels), `w, h` the size in canvas units.
+OM-001 — A node is `{id, type: 'question' | 'shape', text, x, y, w, h, style}` with `style = {shape, fill, textColor, borderColor, borderStyle, textSize, bold, align, opacity}`. `x, y` is the top-left corner in canvas units (unscaled pixels), `w, h` the size in canvas units. A question made by an import also carries `origin = {source, ref, rev, applied}`: which connector and card it came from, the card revision last applied, and a fingerprint of the text and answer that import wrote (NEW-77). Nothing made on the map has one, and paste does not copy it.
 
 OM-002 — `type` is set by the creating tool and changes only through the explicit Convert action ([SEL-033](canvas-selection.md), [DEL-030](deletion.md)); no styling operation ever changes a node's type.
 *Why:* badge = type, fill = the user's; the system attaches no meaning to colors.
@@ -67,7 +67,7 @@ OM-023 — `p`/`li` blocks inside `doc.blocks` are document-local. Above the fir
 
 OM-024 — Ownership of a body block is explicit, never positional: a document-local block sitting directly below a section marker is never absorbed into that section's canonical answer.
 
-OM-025 — A question removed from its document keeps its canonical answer as latent data with no rendering surface and no warning; adding the question to any document surfaces it again intact. Emptying an answer (removing its last block) leaves the question unanswered. The latent answer is destroyed only by the end-of-question dialog ([DEL-010](deletion.md)) or by deleting its canvas.
+OM-025 — A question removed from its document keeps its canonical answer as latent data with no warning; the map shows it read-only as the question's note (NEW-76), and adding the question to any document surfaces it again intact, editable. Emptying an answer (removing its last block) leaves the question unanswered. The latent answer is destroyed only by the end-of-question dialog ([DEL-010](deletion.md)) or by deleting its canvas.
 
 OM-026 — A question's answer counts as "written" when any of its blocks holds non-whitespace text. Whitespace-only blocks never count.
 
@@ -90,7 +90,7 @@ OM-033 — The Question tool's working setup is `qSetup = {textColor, textSize, 
 
 OM-034 — The Shape tool's working setup is `shapeSetup = {textColor, textSize, bold, align, borderColor, borderStyle, opacity, w: number | null, h: number | null}` (factory `#2D2D2D`, 14, false, center, `#2D2D2D`, solid, 100, null, null); its working choice is `shapeKind` (factory `square`) and `shapeColor` (factory `none`).
 
-OM-035 — Ids are opaque strings minted by the client from at least 122 random bits, so two people creating items at the same moment never collide; they must be unique within their scope (nodes, edges, docs, blocks and slides within a canvas; folders within the account). No create path — tool, paste, mint, insert shape, compile — reuses an id its scope already holds; the only path that brings an id back is undoing that same item's deletion ([CANVAS-040](canvas.md)). The server refuses a create that reuses an id ([ACCT-052](account-and-data.md)). Canvas ids are minted the same way and are unique across all accounts.
+OM-035 — Ids are opaque strings minted by the client from at least 122 random bits, so two people creating items at the same moment never collide; they must be unique within their scope (nodes, edges, docs, blocks and slides within a canvas; folders within the account). No create path — tool, paste, mint, insert shape, compile, import — reuses an id its scope already holds; an import's question and its first answer take ids derived from the canvas, the source and the card instead of random ones (NEW-77), so every device that imports one card names the same items and the server's refusal keeps them single; the only path that brings an id back is undoing that same item's deletion ([CANVAS-040](canvas.md)). The server refuses a create that reuses an id ([ACCT-052](account-and-data.md)). Canvas ids are minted the same way and are unique across all accounts.
 
 OM-041 — Order is carried by position keys, not by array index: the documents of the library ([DOC-002](documents.md)), the blocks of a document, the blocks of each canonical answer, the nodes' stacking order and the slides of the presentation each sort by a position key chosen between the keys of the item's neighbors at the moment it is placed (ties broken by id). Inserting, moving or removing one item never rewrites another's key, so two people inserting at the same spot both keep their item. The canvas's `docs` and the arrays of OM-017, OM-022, OM-043 and CANVAS-023 are these sorted orders; a compiled document takes a key before the first ([DOC-014](documents.md)); Bring to front and Send to back ([SEL-045](canvas-selection.md)) give a node a key beyond either end.
 

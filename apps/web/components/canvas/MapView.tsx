@@ -23,7 +23,7 @@ import {
 } from "./geometry";
 import { paint } from "@/lib/paint";
 import { NodeView } from "./NodeView";
-import { framesInOrder, members } from "./ops";
+import { framesInOrder, members, written } from "./ops";
 import { useShell, type Gesture, type ShellState } from "./shell";
 import { candidatesIn, sizeGuides, snapMove, snapSize, type Guide } from "./snapping";
 import { Toolbar } from "./Toolbar";
@@ -562,6 +562,7 @@ export function MapView() {
                 minted={s.minted.has(n.id)}
                 target={(g?.kind === "arrow" || g?.kind === "reanchor") && g.target === n.id}
                 badge={settings.showTypeBadge}
+                note={n.type === "question" && !view.sectionOf(n.id) && written(view, n.id)}
                 editing={s.editing === n.id}
                 cursor={nodeCursor}
                 opacity={s.opacityPreview !== null && n.type === "shape" && selected.has(n.id) ? s.opacityPreview : undefined}

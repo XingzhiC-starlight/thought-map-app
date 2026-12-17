@@ -64,7 +64,7 @@ body {
   transform-origin: 0 0;
 }
 
-/* COMP-010 to COMP-013: nodes. */
+/* COMP-010 to COMP-012: nodes. */
 
 .node {
   position: absolute;
@@ -92,25 +92,6 @@ body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: none;
-}
-
-.badge {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--on-ink);
-  font-weight: 700;
-  font-size: 11px;
-  line-height: 18px;
-  text-align: center;
-  box-shadow: 0 0 0 2px var(--canvas), 0 1px 2px rgba(0, 0, 0, 0.18);
-  z-index: 2;
-  transform-origin: 100% 100%;
-  pointer-events: none;
 }
 
 .node-editor {
@@ -1705,7 +1686,7 @@ body {
 
 .new-badge {
   background: var(--paint-fill-yellow);
-  color: var(--paint-text-ink);
+  color: var(--paint-on-fill-ink);
   font-size: 11px;
   font-weight: 600;
   padding: 2px 7px;
@@ -2500,4 +2481,26 @@ body {
   .remote-pointer {
     transition: none;
   }
+}
+
+/* SYS-007: the night switch, before Share in the presence strip. */
+
+.night-switch {
+  width: 30px;
+  height: 30px;
+  margin-left: 10px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.night-switch:hover {
+  color: var(--text);
 }

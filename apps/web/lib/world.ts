@@ -95,7 +95,7 @@ export interface Preferences {
   readonly curCanvasId: CanvasId | null;
   readonly homeView: "grid" | "list";
   readonly homeLoc: FolderId | null;
-  readonly settings: { readonly showTypeBadge: boolean; readonly grid: boolean };
+  readonly settings: { readonly grid: boolean };
   readonly qColor: PaletteFill;
   readonly shapeKind: ShapeKind;
   readonly shapeColor: Color | "none";
@@ -116,7 +116,7 @@ export const FACTORY_PREFERENCES: Preferences = {
   curCanvasId: null,
   homeView: "grid",
   homeLoc: null,
-  settings: { showTypeBadge: true, grid: true },
+  settings: { grid: true },
   qColor: "#F7D774",
   shapeKind: "square",
   shapeColor: "none",
@@ -221,7 +221,7 @@ export function parsePreferences(raw: unknown): Preferences {
     homeView: pick(raw.homeView, f.homeView, oneOf(["grid", "list"])),
     homeLoc: pick(raw.homeLoc, null, isStrOrNull),
     settings: isRec(raw.settings)
-      ? { showTypeBadge: pick(raw.settings.showTypeBadge, true, isBool), grid: pick(raw.settings.grid, true, isBool) }
+      ? { grid: pick(raw.settings.grid, true, isBool) }
       : f.settings,
     qColor: pick(raw.qColor, f.qColor, oneOf(PALETTE)),
     shapeKind: pick(raw.shapeKind, f.shapeKind, oneOf(SHAPES)),

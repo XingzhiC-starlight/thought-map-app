@@ -6,6 +6,7 @@ import type { CanvasEntry, Folder, World } from "@/lib/world";
 import { FRESH_POSTURE } from "@/lib/world";
 import { paint } from "@/lib/paint";
 import { Compass } from "./Brand";
+import { NightSwitch } from "./NightSwitch";
 import { StatusWord } from "./StatusWord";
 
 // WS-001 to WS-034, WSO-001 to WSO-024, CWS-001 to CWS-044: the Canvases page.
@@ -323,6 +324,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
             </svg>
           </button>
         </div>
+        <NightSwitch className="icon-button" />
         {(email || signOut || deleteAccount) && (
         <div className="account">
           <button

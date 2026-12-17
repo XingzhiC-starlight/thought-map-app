@@ -28,7 +28,7 @@ KEY-012 — Esc while a creation tool is armed: with its flyout open, the flyout
 
 ### Tools and canvas
 
-KEY-013 — `V`, `Q`, `S`, `T` (no modifier) arm Select, Question, Shape, Text with their current working choices and close any flyout, never opening one ([CANVAS-004](canvas.md)); `Q`, `S` and `T` also clear the selection, `V` keeps it ([CANVAS-048](canvas.md)).
+KEY-013 — `V`, `Q`, `S`, `T` (no modifier) arm Select, Ideator, Shape, Text with their current working choices and close any flyout, never opening one ([CANVAS-004](canvas.md)); `Q`, `S` and `T` also clear the selection, `V` keeps it ([CANVAS-048](canvas.md)).
 
 KEY-014 — `⌘Z` undoes and `⇧⌘Z` redoes (`Ctrl` on non-Mac keyboards is accepted wherever `⌘` is written). With focus in the page's headers, body blocks or title, or in no field at all, they act on the active side's stack; in every other field — the node editor, every rename input, the slide title, the email and invite fields — they are the field's native undo (KEY-001). The active side's stack is: in full-document layout, the open document's page stack ([EDIT-080](documents-editing.md)); in split layout, the page's stack while the page is the active side and the canvas's ([CANVAS-038](canvas.md)) while the map is ([SPLIT-011](split-view.md)); in full map, the canvas's, except right after the document chip or `Remove from this document`, when they reach the hidden page's stack until the next pointer-down on the map or the next step on the canvas's stack (SPLIT-011); with no document open, the canvas's. For a viewer both are inert everywhere.
 

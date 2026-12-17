@@ -13,7 +13,7 @@ const canvasId = "c1" as CanvasId;
 const id = "n1" as NodeId;
 const questionStyle = { ...SCHEMA.node.style.fallback.style, fill: "#F7D774" as const };
 const placement = { folderId: null, ord: 0, lastOpened: 0, view: { pan: { x: 0, y: 0 }, zoom: 1, openDocId: null, layout: "split" as const, libCollapsed: false, fitPending: false, docStates: {} } };
-const preferences: World["preferences"] = { atHome: true, curCanvasId: null, homeView: "grid", homeLoc: null, settings: { showTypeBadge: true, grid: true }, qColor: "#F7D774", shapeKind: "square", shapeColor: "none", qSetup: { textColor: "#2D2D2D", textSize: 14, bold: false, align: "center", w: 210, h: 88 }, shapeSetup: { textColor: "#2D2D2D", textSize: 14, bold: false, align: "center", borderColor: "#2D2D2D", borderStyle: "solid", opacity: 100, w: null, h: null } };
+const preferences: World["preferences"] = { atHome: true, curCanvasId: null, homeView: "grid", homeLoc: null, settings: { grid: true }, qColor: "#F7D774", shapeKind: "square", shapeColor: "none", qSetup: { textColor: "#2D2D2D", textSize: 14, bold: false, align: "center", w: 210, h: 88 }, shapeSetup: { textColor: "#2D2D2D", textSize: 14, bold: false, align: "center", borderColor: "#2D2D2D", borderStyle: "solid", opacity: 100, w: null, h: null } };
 const world = (role: "owner" | "viewer" = "owner"): World => ({
   canvases: [{ id: canvasId, name: "Sleep", nameVersion: 1 as Version, role, ink: 0, shared: false, questionCount: 0, placement }],
   folders: [],

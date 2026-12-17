@@ -35,13 +35,13 @@ ACCT-021 — If the load fails (network error, server error, malformed data), th
 
 ACCT-022 — An account with no canvases and no folders loads as the empty world: the workspace page with the create tile ([WS-002](workspace.md)); nothing is written until the user's first act.
 
-ACCT-023 — A missing preferences record yields factory preferences: `atHome true`, `curCanvasId null`, `homeView 'grid'`, `homeLoc null`, both settings on, the factory working choices and setups ([OM-033](object-model.md), [OM-034](object-model.md)).
+ACCT-023 — A missing preferences record yields factory preferences: `atHome true`, `curCanvasId null`, `homeView 'grid'`, `homeLoc null`, the grid on, the factory working choices and setups ([OM-033](object-model.md), [OM-034](object-model.md)).
 
 ACCT-024 — Missing fields default: a placement without a view opens at the fresh-canvas posture ([OM-038](object-model.md)); missing style fields on a node default as in [CLIP-011](canvas-clipboard.md); an edge missing anchors, routing, bend or style takes the defaults of [CLIP-011](canvas-clipboard.md).
 
 ACCT-025 — A placement whose folder names no folder of the user's is shown at the root.
 
-ACCT-026 — Posture — the user's own view of each canvas (pan, zoom, open document, layout, library collapse, per-document states, `lastOpened`) and the preferences (workspace location, last-open canvas, view mode, settings, working choices and setups) — belongs to the user's account, follows them to every device, and is never seen by anyone else, in a shared canvas too.
+ACCT-026 — Posture — the user's own view of each canvas (pan, zoom, open document, layout, library collapse, per-document states, `lastOpened`) and the preferences (workspace location, last-open canvas, view mode, settings, working choices and setups) — belongs to the user's account, follows them to every device, and is never seen by anyone else, in a shared canvas too. The one exception is day or night ([SYS-007](../design/system.md)), which belongs to the browser, not the account.
 
 ACCT-027 — Entering a canvas loads its content — nodes, arrows, documents, blocks — and starts receiving its live changes (ACCT-018); leaving stops both. Until the content arrives, the canvas region is the bare canvas surface with nothing on it, and the pending changes for that canvas are laid over it before it renders (ACCT-073).
 

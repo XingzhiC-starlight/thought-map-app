@@ -34,6 +34,24 @@ export function ShapeGlyph({ kind, size = 18, stroke = "currentColor", width = 1
   );
 }
 
+const SPARK = "M12.4 1.05 Q12.83 4.12 15.9 4.55 Q12.83 4.98 12.4 8.05 Q11.97 4.98 8.9 4.55 Q11.97 4.12 12.4 1.05 Z";
+
+/** COMP-084. */
+function IdeatorGlyph({ fill }: { fill: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <mask id="ideator-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="18" height="18">
+        <rect width="18" height="18" fill="#fff" />
+        <path d={SPARK} fill="#000" stroke="#000" strokeWidth="2.4" strokeLinejoin="round" />
+      </mask>
+      <g mask="url(#ideator-cut)">
+        <rect x="2.7" y="4.35" width="9.9" height="12.1" rx="1.7" transform="rotate(-6 7.65 10.4)" style={{ fill }} stroke="currentColor" strokeWidth="1.5" />
+      </g>
+      <path d={SPARK} fill="currentColor" />
+    </svg>
+  );
+}
+
 /** COMP-040 to COMP-042, CANVAS-001 to CANVAS-008. */
 export function Dock() {
   const ctl = useCtl();
@@ -50,11 +68,10 @@ export function Dock() {
       </button>
       <button
         className={t === "question" ? "dock-button active" : "dock-button"}
-        title="Question — Q"
+        title="Ideator — Q"
         onClick={() => ctl.arm("question", "toggle")}
       >
-        ?
-        <span className="dock-swatch" style={{ background: paint(prefs.qColor, "fill") }} />
+        <IdeatorGlyph fill={paint(prefs.qColor, "fill")} />
       </button>
       <button
         className={t === "shape" ? "dock-button active" : "dock-button"}
@@ -167,15 +184,11 @@ export function MapSettingsPanel() {
   const settings = useWorld((w) => w.preferences.settings);
   const ref = useRef<HTMLDivElement>(null);
   useOutside(ref, () => ctl.shell.set({ settings: false }));
-  const toggle = (key: "showTypeBadge" | "grid") => ctl.setPrefs({ settings: { ...settings, [key]: !settings[key] } });
   const account = ctl.account;
   return (
     <div className="map-settings" ref={ref} onPointerDown={(e) => e.stopPropagation()}>
       <div className="eyebrow">Map settings</div>
-      <button className="check-row" onClick={() => toggle("showTypeBadge")}>
-        <span className={settings.showTypeBadge ? "check on" : "check"}>{settings.showTypeBadge ? "✓" : ""}</span>Show type badge on questions
-      </button>
-      <button className="check-row" onClick={() => toggle("grid")}>
+      <button className="check-row" onClick={() => ctl.setPrefs({ settings: { grid: !settings.grid } })}>
         <span className={settings.grid ? "check on" : "check"}>{settings.grid ? "✓" : ""}</span>Grid
       </button>
       {(account.email || account.signOut || account.deleteAccount) && (

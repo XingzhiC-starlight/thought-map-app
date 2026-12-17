@@ -6,7 +6,7 @@ The complete, self-contained specification of Thought Map for a team that will b
 
 ## Worked example
 
-Thought Map is a thinking tool. On an infinite canvas the user maps **questions** (yellow, peach, lilac or sage squares wearing a "?" badge) beside free **shapes** and **arrows**. Selecting questions and pressing **Compile** creates a **document**: one numbered section per question, whose header IS the question's text and whose body IS the question's one **canonical answer**. On the map the document draws a **frame** around its questions; dropping a question into a frame adds it to that document, and a question belongs to one document at a time. The user writes answers under the headers (or pastes them back from an AI chat), adds more questions from the map by click or drag, or types `# ` on the page to mint a new question back onto the map. Many sealed **canvases** live in one-level **folders** on the **Canvases** page. Everything belongs to the user's account and saves as they work; a canvas can be shared with other people as editors or viewers, who then work in it together live, seeing each other's pointers and edits as they happen; the tagline is "Map the questions. Compile the answers."
+Thought Map is a thinking tool. On an infinite canvas the user maps **questions** (yellow, peach, lilac or sage squares) beside free **shapes** and **arrows**. Selecting questions and pressing **Compile** creates a **document**: one numbered section per question, whose header IS the question's text and whose body IS the question's one **canonical answer**. On the map the document draws a **frame** around its questions; dropping a question into a frame adds it to that document, and a question belongs to one document at a time. The user writes answers under the headers (or pastes them back from an AI chat), adds more questions from the map by click or drag, or types `# ` on the page to mint a new question back onto the map. Many sealed **canvases** live in one-level **folders** on the **Canvases** page. Everything belongs to the user's account and saves as they work; a canvas can be shared with other people as editors or viewers, who then work in it together live, seeing each other's pointers and edits as they happen; the tagline is "Map the questions. Compile the answers."
 
 ## Map of files
 
@@ -30,7 +30,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, schema proposal | `ACCT-` |
 | [product/collaboration.md](product/collaboration.md) | Roles, the Share dialog, invites and joining, leaving and losing access, presence (strip, pointers, selections, caret bars), how remote changes land | `COLLAB-` |
 | [design/system.md](design/system.md) | Quiet Ink: the design principles, the three color layers, type, elevation, the canvas | `SYS-` |
-| [design/tokens.json](design/tokens.json) | Every color, paint swatch, collaborator ink, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
+| [design/tokens.json](design/tokens.json) | Every color (day and night), paint swatch, collaborator ink, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
 | [design/grammar.md](design/grammar.md) | Radius inventory, the floating-chrome family, banned chrome, Signal and paint reservations, typography roles, copy conventions | `GRAM-` |
 | [design/components.md](design/components.md) | Canvas and canvas chrome with exact styles; shape silhouettes; icon paths | `COMP-` |
 | [design/components-document.md](design/components-document.md) | Library, rail, document pane, block rows, menus, selected rows, the selection bar, marks, the Full width switch, layout control | `CDOC-` |
@@ -49,9 +49,9 @@ Suggested reading order for a builder: this file → object-model → account-an
 - **Folder** — a one-level container of canvases on the workspace page.
 - **World** — everything in the account: canvases, folders, preferences.
 - **Node** — a canvas item; either a **question** (compiles) or a **shape** (never compiles). A **text node** is a shape born borderless and fill-less from the Text tool.
-- **Badge** — the "?" chip every question wears; badge = type.
+- **Ideator tool** — the dock tool, `Q`, that places a question; named for the Ideator app whose cards are imported as questions (NEW-77).
 - **Palette** — the four question fills: Yellow, Peach, Lilac, Sage.
-- **Working choice / working setup** — what the Question and Shape tools will create next: the color and kind (choice) and the remembered style and size (setup).
+- **Working choice / working setup** — what the Ideator and Shape tools will create next: the color and kind (choice) and the remembered style and size (setup).
 - **Edge / arrow** — a connection between two nodes bound to one **anchor** (left, right, top, bottom) at each end; **end A** is where the creating drag started, **end B** where it dropped.
 - **Document** — a compiled page: free blocks and section markers in order.
 - **Section** — a question's presence in a document: its **marker** (an `h1` block holding only the question's id) rendered as the question's text (the **header**) followed by its canonical answer.
@@ -105,7 +105,7 @@ INV-002 — A question belongs to at most one document, with one section there; 
 
 INV-003 — One node, one header string, one answer, everywhere: the header IS the node's text and the body IS the canonical answer; only plain text crosses the link ([DOC-020](product/documents.md)).
 
-INV-004 — Badge = type, fill = the user's: the system draws the badge and attaches no meaning to any fill or opacity ([GRAM-016](design/grammar.md)).
+INV-004 — Fill = the user's: the system attaches no meaning to any fill or opacity ([GRAM-016](design/grammar.md)).
 
 INV-005 — A canvas is sealed: nothing crosses a canvas boundary and no surface aggregates across canvases ([OM-028](product/object-model.md)).
 

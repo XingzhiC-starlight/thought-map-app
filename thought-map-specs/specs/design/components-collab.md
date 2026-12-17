@@ -8,13 +8,13 @@ The visual layer follows the Quiet Ink system in [system.md](system.md), [gramma
 
 ## Worked example
 
-Top right of the map, left of the layout control, two 26px circles overlap slightly: a Violet `JU` and a Forest `AR`, each ringed in the canvas color. The ink `Share` button follows. Over the map a small Violet arrow with a Violet tag reading "jun" drifts toward a question. The question already wears a thin Violet outline, 3px outside its own edge, because Jun has it selected. On the page beside it, a 2px Forest bar runs down the left edge of the gutter next to the paragraph Ari is typing in.
+Top right of the map, left of the layout control, two 26px circles overlap slightly: a Violet `JU` and a Forest `AR`, each ringed in the canvas color. A sunken moon button and the ink `Share` button follow. Over the map a small Violet arrow with a Violet tag reading "jun" drifts toward a question. The question already wears a thin Violet outline, 3px outside its own edge, because Jun has it selected. On the page beside it, a 2px Forest bar runs down the left edge of the gutter next to the paragraph Ari is typing in.
 
 ## Behaviors
 
 ### Presence strip
 
-CCOL-001 — Strip: absolute in the shell's main region at top 14 and right 14, or — while the layout control shows ([CDOC-060](components-document.md)) — 8px left of the leftmost of that control and the Full width switch ([CDOC-076](components-document.md)); flex, centered, height 26, z 40, pointer-events only on its squares and button. Order left to right: the initials squares, the `+N` square, the `Share` button with 8px before it.
+CCOL-001 — Strip: absolute in the shell's main region at top 14 and right 14, or — while the layout control shows ([CDOC-060](components-document.md)) — 8px left of the leftmost of that control and the Full width switch ([CDOC-076](components-document.md)); flex, centered, height 26, z 40, pointer-events only on its squares and buttons. Order left to right: the initials squares, the `+N` square, the night switch (CCOL-005), the `Share` button with 8px before it.
 
 CCOL-002 — Initials square: 24×24, background the person's ink, text `#FFFFFF` in the label face 8.5px, weight 700, letter-spacing 0.06em, centered, radius 0, `box-shadow: 0 0 0 1.5px #FFFFFF, 0 1px 3px rgba(58,42,20,0.18)`, cursor pointer when the click can act, default otherwise. Squares overlap by 4px (`margin-left: −4px` after the first); the leftmost sits on top.
 
@@ -22,13 +22,15 @@ CCOL-003 — `+N` square: the same footprint and ring, background white, `1px so
 
 CCOL-004 — `Share` button: height 26, padding 0 12px, white, `1px solid #9A7B4F`, the rest shadow, radius 0, heading face 800 11.5px `#3A2A14`, cursor pointer, hover background `--primary-50`; tooltip `Share`.
 
+CCOL-005 — Night switch ([SYS-007](system.md)): 30×30, margin-left 10, radius 8, `surface-sunken` with an inset 1px `line` ring and no border, glyph `text-3` stepping to `text` on hover, cursor pointer; the moon and sun glyphs of [CWS-045](components-workspace.md). Tooltip `Night mode` by day, `Day mode` at night ([COPY-068](motion-and-copy.md)). Pressing it starts no gesture on the map.
+
 ### Canvas marks (screen-fixed: divide px by zoom)
 
 CCOL-010 — Remote pointer: an SVG 14×18 drawn with its tip at the person's canvas point, path `M1 1 L1 15 L5 11.5 L8 17 L10.5 16 L7.6 10.4 L13 10.4 Z`, fill the person's ink, `1.2px` white stroke, `filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25))`. Its name tag sits 12px right and 16px below the tip: background the ink, `#FFFFFF`, heading face 700 10.5px, padding 2px 6px, radius 0, single line, `max-width: 160px` with ellipsis. Pointer and tag move together with `transition: transform 80ms linear` ([MOTION-017](motion-and-copy.md)); pointer-events none; z 21 — above nodes and arrows, below the `VIEWING MAP` pill (z 22) and every popover.
 
 CCOL-011 — Remote selection: a node another person has selected gets `outline: 2px solid <ink>; outline-offset: 3px` (both divided by zoom) around its bounding box, whatever its kind, coexisting with the selection or member box-shadow of [COMP-012](components.md). An arrow they have selected draws its halo path ([COMP-033](components.md)) in their ink at alpha 0.3 instead of transparent.
 
-CCOL-012 — Editing tag: while another person edits a node's text, the name tag of CCOL-010 is drawn with its bottom-left corner 6px above the node's top-left corner (above the type badge), pointer-events none, z 21.
+CCOL-012 — Editing tag: while another person edits a node's text, the name tag of CCOL-010 is drawn with its bottom-left corner 6px above the node's top-left corner, pointer-events none, z 21.
 
 ### Document marks
 

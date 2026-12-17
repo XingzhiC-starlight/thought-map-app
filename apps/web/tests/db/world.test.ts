@@ -51,7 +51,7 @@ describe("the workspace boundary", () => {
     expect(world.canvases[0].placement.view).toEqual({ ...FRESH_POSTURE, pan: { x: 5, y: 60 }, docStates: { d: { scroll: 40 } } });
     expect(world.preferences).toEqual({
       ...FACTORY_PREFERENCES,
-      settings: { showTypeBadge: true, grid: false },
+      settings: { grid: false },
       qSetup: { ...FACTORY_PREFERENCES.qSetup, w: 300 },
     });
   });

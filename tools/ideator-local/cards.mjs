@@ -1,9 +1,6 @@
 // Reads an Ideator notes folder (Ideator's CARDS-SPEC.md › Storage) and turns each card into the
 // card feed's neutral shape: a reference, a title, and the body as the blocks the System Map stores
-// as a question's canonical answer (OM-018, OM-022). NEW-77. It never writes the folder: archiveCards
-// (NEW-85) and unarchiveCards (NEW-86) ask Ideator to move the cards, through the `move_cards` tool of
-// Ideator's helper, so a card keeps its color, deadline and place in the stack as Manage Cards keeps
-// them. Pure apart from readCards and those two.
+// as a question's canonical answer (OM-018, OM-022). NEW-77, NEW-85, NEW-86.
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -177,16 +174,10 @@ export async function readCards(folder) {
   return { cards, missing };
 }
 
-// ---- moving cards into and out of Archive, by asking Ideator (NEW-85, NEW-86) ----
+// NEW-85, NEW-86
 
-/** The longest reply line read from the helper, as long as the helper's own (HandOff.replyLimit). */
 const REPLY_LIMIT = 1 << 20;
 
-/**
- * Runs Ideator's helper on `folder` and has one exchange with it: `line` in, and one line out, with
- * stdin kept open until that line has come. `{ line }`, or `{ failed }` saying why there is none: the
- * helper didn't start, exited first, or gave no line within `timeoutMs`, after which it is killed.
- */
 function exchange({ path: helper, timeoutMs }, folder, line) {
   return new Promise((resolve) => {
     let child;
@@ -233,14 +224,6 @@ function exchange({ path: helper, timeoutMs }, folder, line) {
   });
 }
 
-/**
- * One `move_cards` call: asks Ideator to move the cards `ids` (their refs, which are Ideator's card
- * IDs) from the list `from` to `to`, and reads its answer. `asked` is false when the call did nothing
- * the map can count on: no answer (see exchange), an answer that isn't JSON, a JSON-RPC `error`, no
- * `result`, or Ideator's `isError`, which the helper answers both when Ideator refuses the call (its AI
- * tools setting is off, say) and when it can't reach Ideator. `text` is what it said. The tool's shape
- * lives here and nowhere else.
- */
 async function askMove(helper, folder, { ids, from, to }) {
   const call = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "move_cards", arguments: { ids, from, to } } };
   const answer = await exchange(helper, folder, JSON.stringify(call));
@@ -261,17 +244,8 @@ async function askMove(helper, folder, { ids, from, to }) {
   return { asked: true, text };
 }
 
-/** Where each card of the folder is, by ref. */
 const placesIn = async (folder) => new Map((await readCards(folder)).cards.map((c) => [c.ref, c.place]));
 
-/**
- * Asks Ideator to move each card of `moves` (`{ ref, to }`) into its list, unless `done` says it is
- * where it should be already, which counts as moved, so asking twice changes nothing. The cards are
- * grouped by the list they are in and the list they go to, one call per group, one after another, and
- * the folder is read again after: a card is moved when `done` says so then. Refused: a ref no card has
- * (`missing`), and an asked card that didn't move (`stayed`), with what the helper said in `said`.
- * `unasked` says why each call that did nothing to count on did nothing. A ref asked twice is answered once.
- */
 async function moveCards(folder, moves, done, helper) {
   const before = await placesIn(folder);
   const decided = new Map();

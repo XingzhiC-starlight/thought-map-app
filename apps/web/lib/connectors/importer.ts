@@ -31,8 +31,7 @@ import type { Filed, FiledAt } from "./local";
 // question and again whenever the card moves to another list; a recolor on the map stands until then.
 // NEW-81: a card in Archive puts its question in the archive group, once per stay; the map's later
 // choices stand, and a question in a user's own document keeps it.
-// NEW-85: the other way, a question the map puts in its archive sends its card to Archive, and NEW-86
-// one that leaves it sends its card back to the list it came from (archiveMoves).
+// NEW-85, NEW-86
 
 /** NEW-78: each list's question fill (OM-005's yellow, lilac and sage). */
 export const PLACE_FILLS: Readonly<Record<FeedPlace, PaletteFill>> = {
@@ -198,9 +197,9 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
 }
 
 export interface ArchiveMoves {
-  /** NEW-85: cards to move into Archive. */
+  /** NEW-85 */
   readonly archive: readonly string[];
-  /** NEW-86: cards to take out of Archive, each back to the list it came from; `id` is the question that left. */
+  /** NEW-86 */
   readonly unarchive: readonly (Unarchive & { readonly id: NodeId })[];
   /** The imported questions of this source in the map's archive now, and where they stand: `before` for the next call. */
   readonly filed: Filed;
@@ -236,13 +235,11 @@ export function archiveMoves(view: CanvasView, feed: CardFeed, archive: DocId | 
     const origin = node?.origin;
     if (filed.has(id) || node?.type !== "question" || !origin || origin.source !== source || places.get(origin.ref) !== "archive") continue;
     if (at.archive !== archive) {
-      // FRAME-060: a document that is no longer the archive keeps its sections.
+      // FRAME-060
       if (view.docs.has(at.archive)) continue;
-      // DEL-025 deletes the archive with the act that takes its last question out; DEL-051 deletes it
-      // around questions that stay where they stand, in no document.
+      // DEL-025, DEL-051
       if (docOf(id) === null && node.x === at.x && node.y === at.y) continue;
     }
-    // The import may not have seen the card go into Archive yet: then its list is still `place`.
     const back = origin.place === "archive" ? origin.was : origin.place;
     unarchive.push({ id, ref: origin.ref, to: back === "backlog" ? "backlog" : "current" });
   }

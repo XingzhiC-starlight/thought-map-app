@@ -2,9 +2,9 @@ import type { CanvasId, DocId, NodeId } from "@/lib/model";
 import type { Ledger } from "./importer";
 
 // NEW-77: what one browser remembers about its connector: where the bridge is, which map it feeds,
-// which cards it has imported, and which imported questions it saw in the map's archive (NEW-86).
-// Per browser on purpose: the bridge runs on this computer, so the link belongs to it, not to the
-// account. Nothing here is a secret.
+// and which cards it has imported. Per browser on purpose: the bridge runs on this computer, so the
+// link belongs to it, not to the account. Nothing here is a secret.
+// NEW-86
 
 const BRIDGE = "thought-map:ideator:bridge";
 const LINK = "thought-map:ideator:link";
@@ -96,7 +96,7 @@ export function seenLedger(canvas: CanvasId, source: string): Ledger {
   };
 }
 
-/** NEW-86: an imported question this browser last saw in an archive document, and where it stood. */
+/** NEW-86 */
 export interface FiledAt {
   readonly archive: DocId;
   readonly x: number;

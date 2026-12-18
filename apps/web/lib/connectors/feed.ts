@@ -1,9 +1,9 @@
 import type { Mark } from "@/lib/model";
 
 // NEW-77: the card feed, version 1, as a local connector serves it (tools/ideator-local/bridge.mjs).
-// Source-neutral: any connector that serves this shape imports the same way. The map's writes back
-// move cards into Archive (NEW-85, archiveCards) and out of it (NEW-86, unarchiveCards). Parsed at the
-// boundary like every other input (ACCT-021): a malformed card is skipped, a malformed feed is dropped whole.
+// Source-neutral: any connector that serves this shape imports the same way. NEW-85, NEW-86. Parsed
+// at the boundary like every other input (ACCT-021): a malformed card is skipped, a malformed feed is
+// dropped whole.
 
 export type FeedBlock =
   | { readonly kind: "p"; readonly text: string; readonly marks: readonly Mark[] }
@@ -194,9 +194,9 @@ export function feedWatch(base: string): FeedWatch {
   return w;
 }
 
-// ---- the writes back (NEW-85, NEW-86) ----
+// NEW-85, NEW-86
 
-/** NEW-86: a card to take out of Archive, into the list it came from. */
+/** NEW-86 */
 export interface Unarchive {
   readonly ref: string;
   readonly to: "current" | "backlog";
@@ -207,7 +207,6 @@ export interface MoveReply {
   readonly refused: readonly string[];
 }
 
-/** Posts one write to the bridge. Null when it can't be reached or takes no writes. */
 async function post(base: string, path: string, body: object): Promise<MoveReply | null> {
   try {
     const res = await fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -220,8 +219,8 @@ async function post(base: string, path: string, body: object): Promise<MoveReply
   }
 }
 
-/** NEW-85: asks the bridge to move the cards `refs` names into its Archive. */
+/** NEW-85 */
 export const archiveCards = (base: string, refs: readonly string[]) => post(base, "/v1/archive", { refs });
 
-/** NEW-86: asks the bridge to move each card out of its Archive into the list `to`. */
+/** NEW-86 */
 export const unarchiveCards = (base: string, cards: readonly Unarchive[]) => post(base, "/v1/unarchive", { cards: cards.map(({ ref, to }) => ({ ref, to })) });

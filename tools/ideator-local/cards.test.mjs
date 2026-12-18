@@ -1,4 +1,3 @@
-// node --test tools/ideator-local/cards.test.mjs
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -105,7 +104,7 @@ test("the folder: Current, Backlog, then Archive, oldest first; hidden files and
   }
 });
 
-// ---- moving cards, by asking Ideator's helper (NEW-85, NEW-86) ----
+// NEW-85, NEW-86
 
 /** A card folder laid out as Ideator keeps it; `files` maps paths inside it to their contents. */
 async function folderWith(files) {
@@ -117,21 +116,12 @@ async function folderWith(files) {
   return folder;
 }
 const mds = async (dir) => (await readdir(dir).catch(() => [])).filter((n) => n.endsWith(".md")).sort();
-/** Every list's card files, as `place name`. */
 const lists = async (folder) => [
   ...(await mds(folder)).map((n) => `current ${n}`),
   ...(await mds(path.join(folder, "Backlog"))).map((n) => `backlog ${n}`),
   ...(await mds(path.join(folder, "Archive"))).map((n) => `archive ${n}`),
 ];
 
-/**
- * A stand-in for Ideator's helper. It reads one line, waits a moment, records the call, and does what
- * the Nth entry of plan.json says for the Nth call (the last entry for later calls): `move` renames
- * the named files (those also in `only`, when given) from `from`'s folder to `to`'s and answers a result,
- * `isError` answers a refusal, `error` a JSON-RPC error (`move-then-error` moves first), `garbage` a
- * line that isn't JSON, `exit` exits without answering, and `hang` never answers. It exits once its
- * stdin ends, and records whether that came before its answer.
- */
 const FAKE = `#!${process.execPath}
 "use strict";
 const fs = require("node:fs");
@@ -153,7 +143,7 @@ let input = "";
 let started = false;
 let ended = false;
 let answered = false;
-setTimeout(() => process.exit(9), 10000); // never outlive the test
+setTimeout(() => process.exit(9), 10000);
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => {
   input += chunk;
@@ -202,7 +192,6 @@ function go() {
 }
 `;
 
-/** A fake helper that follows `plan`, in a folder of its own. `calls` and `ended` read what it recorded. */
 async function fakeHelper(plan) {
   const dir = await mkdtemp(path.join(os.tmpdir(), "ideator-helper-"));
   const file = path.join(dir, "ideator-mcp");
@@ -212,7 +201,6 @@ async function fakeHelper(plan) {
   return { path: file, dir, calls: () => lines("calls.jsonl"), ended: () => lines("ended.jsonl") };
 }
 
-/** Runs `body` with a folder of `files` and a helper on `plan`, and removes both after. */
 async function withCards(files, plan, body) {
   const folder = await folderWith(files);
   const fake = await fakeHelper(plan);
@@ -224,7 +212,6 @@ async function withCards(files, plan, body) {
   }
 }
 
-/** Waits until `check` stops throwing, for at most `ms`. */
 async function eventually(check, ms = 3000) {
   const until = Date.now() + ms;
   for (;;) {
@@ -266,7 +253,6 @@ test("archiving asks Ideator once for each list the cards are in, one call after
       ],
     );
     assert.deepEqual(calls.map((c) => c.overlap), [false, false], "the second call starts after the first answered");
-    // Its stdin stays open until it has answered, then ends.
     assert.deepEqual(calls.map((c) => c.endedEarly), [false, false]);
     await eventually(async () => assert.equal((await fake.ended()).length, 2));
     assert.deepEqual(await lists(folder), [`archive Done — ${D}.md`, `archive Idea — ${A}.md`, `archive Other — ${B}.md`, `archive Someday — ${C}.md`]);
@@ -382,8 +368,6 @@ test("a helper that never answers is killed at the timeout, and its move is unas
   });
 });
 
-// ---- the bridge, over HTTP ----
-
 const BRIDGE = fileURLToPath(new URL("./bridge.mjs", import.meta.url));
 
 const freePort = () =>
@@ -395,7 +379,6 @@ const freePort = () =>
     probe.on("error", reject);
   });
 
-/** Starts bridge.mjs on `folder` with `env`, and waits until it serves. `log()` is everything it printed. */
 async function startBridge(folder, env = {}) {
   const port = await freePort();
   const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("IDEATOR_")));
@@ -415,7 +398,6 @@ async function startBridge(folder, env = {}) {
   };
 }
 
-/** One request to the bridge, with the Host a page on this Mac sends. */
 function send(port, method, pathname, body, headers = {}) {
   return new Promise((resolve, reject) => {
     const data = body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body);
@@ -431,7 +413,6 @@ function send(port, method, pathname, body, headers = {}) {
 }
 const placeOf = async (port, ref) => JSON.parse((await send(port, "GET", "/v1/cards")).text).cards.find((c) => c.ref === ref)?.place;
 
-/** Runs `body` with a bridge on a folder of `files`, asking a helper on `plan`. */
 async function withBridge(files, plan, env, body) {
   await withCards(files, plan, async ({ folder, fake }) => {
     const bridge = await startBridge(folder, { IDEATOR_HELPER: fake.path, ...env });

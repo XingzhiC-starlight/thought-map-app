@@ -1,8 +1,7 @@
 #!/bin/zsh
 # Ideator Local (NEW-77): a second Ideator that keeps its notes in their own folder, beside the
 # owner's Ideator, and the bridge that shows those notes on the System Map.
-# Ideator Local is its own build of Ideator, made from its own repository, thought-map-ideator, with
-# its own name, blue icon and bundle id (NEW-86). It never runs or changes the owner's Ideator.
+# NEW-86
 #
 #   ideator-local.sh          start the bridge if it isn't running, then Ideator Local
 #   ideator-local.sh install  build Ideator Local from the repository's main (or IDEATOR_LOCAL_REF) and install it
@@ -19,7 +18,6 @@ SRC="${IDEATOR_LOCAL_SRC:-$SUPPORT/thought-map-ideator}"
 REPO="${IDEATOR_LOCAL_REPO:-https://github.com/XingzhiC-starlight/thought-map-ideator.git}"
 REF="${IDEATOR_LOCAL_REF:-main}"
 COPY_ID=com.system-compass.Ideator.local
-# The owner's Ideator, whose settings Ideator Local takes at every start. Only read, never written.
 IDEATOR_ID=com.system-compass.Ideator
 NODE="${NODE:-$(command -v node || echo /usr/local/bin/node)}"
 LOG="$HOME/Library/Logs/ideator-bridge.log"
@@ -37,9 +35,6 @@ start_bridge() {
   return 1
 }
 
-# Builds $REF of thought-map-ideator in its own checkout and puts the app at $COPY, beside the old one
-# first, so a failed build leaves the installed Ideator Local as it was. A release build, as Ideator's
-# own package.sh makes, signed ad hoc for this Mac, with the commit it was built from inside it.
 install_copy() {
   setopt local_options pipe_fail
   local derived="$SRC/build/IdeatorLocal" tmp="${COPY:r}.tmp.app" commit built app
@@ -65,14 +60,12 @@ install_copy() {
     return 1
   fi
   mkdir -p "${COPY:h}" && rm -rf "$tmp" && ditto "$built" "$tmp" &&
-    # Info.plist goes first, so a copy cut short while being removed never looks installed.
     rm -rf "$COPY/Contents/Info.plist" "$COPY" && mv "$tmp" "$COPY" && touch "$COPY" &&
     echo "Installed Ideator Local from thought-map-ideator ${commit[1,12]} at $COPY"
 }
 
-# Ideator Local's own bundle id keeps its settings and macOS permissions apart from the owner's
-# Ideator. Without Ideator's license it opens read only, so at every start its settings are replaced
-# with Ideator's. Import only merges, hence the delete first.
+# Without Ideator's license Ideator Local opens read only, so at every start its settings are
+# replaced with Ideator's. Import only merges, hence the delete first.
 copy_settings() {
   setopt local_options pipe_fail
   defaults delete "$COPY_ID" 2>/dev/null || true
@@ -98,7 +91,7 @@ esac
 mkdir -p "$FOLDER"
 start_bridge
 # Ideator's scratch run (-CardsFolder) is its own way to run on another folder. It has its own socket
-# for AI tools, which the bridge's moves reach through the same -CardsFolder. One copy per folder.
+# for AI tools. One copy per folder.
 if running; then
   echo "Ideator Local is already running on $FOLDER"
   exit 0

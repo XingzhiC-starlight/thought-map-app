@@ -344,11 +344,10 @@ type Board = ImportTarget & { now: CanvasView };
 const archiveOnMap = (target: Board, ids: NodeId[]) => {
   target.now = project(target.now, planArchive(target.now, { file: ids, area: AREA, takeFromDocs: true, now: 2 }).changes);
 };
-/** DEL-020: Remove from this document. */
+/** DEL-020 */
 const takeOut = (target: Board, ids: NodeId[]) => {
   target.now = project(target.now, leaveDoc(target.now, ids));
 };
-/** What ArchiveSync asks on this map, given the snapshot its last run saved. */
 const movesOf = (target: Board, feed: CardFeed, before: Filed = new Map()) => {
   const v = target.now;
   return archiveMoves(v, feed, archiveOf(v)?.id ?? null, (id) => docOf(v, id), before);
@@ -509,10 +508,6 @@ describe("unarchiving back to Ideator (NEW-86)", () => {
 });
 
 describe("unarchiving when the archive goes (NEW-86, FRAME-066)", () => {
-  /**
-   * Cards x (Backlog) and y (Current) imported, the questions of `file` archived on the map, their
-   * cards then in Archive and the import run on that, and the snapshot ArchiveSync saved after.
-   */
   async function filedOnMap(...file: ("x" | "y")[]) {
     const { target } = board();
     const seen = ledger();
@@ -526,13 +521,13 @@ describe("unarchiving when the archive goes (NEW-86, FRAME-066)", () => {
     await runImport(target, feed, seen);
     return { target, x, y, was, feed, archive: archiveOf(target.now)!.id, filed: movesOf(target, feed).filed };
   }
-  /** FRAME-030, NEW-79: a node dragged to `to` and released there. */
+  /** FRAME-030, NEW-79 */
   const drag = (target: Board, id: NodeId, to: { x: number; y: number }) => {
     const n = target.now.nodes.get(id)!;
     const from = { x: n.x, y: n.y, w: n.w, h: n.h };
     target.now = project(target.now, planMove(target.now, new Map([[id, from]]), new Map([[id, { ...from, ...to }]])).changes);
   };
-  /** DEL-051: the document goes with every block it holds; its questions stay where they stand. */
+  /** DEL-051 */
   const deleteDocument = (target: Board, doc: DocId) => {
     const v = target.now;
     target.now = project(v, [...leaveDoc(v, members(v, doc)), ...deleteDocs(v, [doc])]);

@@ -1,10 +1,7 @@
 #!/usr/bin/env node
 // The Ideator bridge (NEW-77): serves one Ideator notes folder to the System Map, on this Mac only.
 // It holds no secret: the System Map imports the cards in the browser, through the signed-in
-// person's own session. Its writes send cards the map archived to Ideator's Archive (NEW-85), and
-// back out to their lists when their questions leave the map's archive (NEW-86). It never moves a
-// file itself: it asks Ideator, through the `move_cards` tool of Ideator's helper, so a card keeps its
-// color, deadline and place in the stack, as Manage Cards moves it.
+// person's own session. NEW-85, NEW-86.
 //
 //   GET  /v1/cards      the folder's cards, as JSON (the card feed, version 1)
 //   GET  /v1/events     the same, as server-sent events: once on connect, then on every change
@@ -43,16 +40,11 @@ const ORIGINS = new Set(["https://thought-map-six.vercel.app", ...(process.env.I
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
 const timeout = Number(process.env.IDEATOR_HELPER_TIMEOUT_MS);
-/**
- * Ideator's helper, run on FOLDER for each move. It starts Ideator in the background when it isn't
- * running, so a move may take about a minute; past `timeoutMs` it is killed, and the map asks again.
- */
 const HELPER = {
   path: process.env.IDEATOR_HELPER ? path.resolve(process.env.IDEATOR_HELPER) : null,
   timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : 75_000,
 };
 
-/** Why the writes are off, null while they are on: the bridge moves cards only through Ideator's helper. */
 function helperMissing() {
   if (!HELPER.path) return "IDEATOR_HELPER is not set";
   try {
@@ -67,10 +59,6 @@ function helperMissing() {
 const sayWrites = (off) => console.log(off ? `[ideator-bridge] writes are off: ${off}` : `[ideator-bridge] writes are on: moving cards through ${HELPER.path}`);
 let writesOff = helperMissing();
 sayWrites(writesOff);
-/**
- * Whether the writes are on, looked at again on every write and health check, since the launcher
- * starts the bridge before it makes the app the helper is in. Said in the log only when it changes.
- */
 function writesOn() {
   const now = helperMissing();
   if ((now === null) !== (writesOff === null)) sayWrites(now);
@@ -85,7 +73,6 @@ let snapshot = { v: 1, source: SOURCE, folder: FOLDER, missing: true, cards: [] 
 let body = JSON.stringify(snapshot);
 const listeners = new Set();
 
-/** Scans and moves take turns, so a scan never reads the folder while Ideator is moving its cards. */
 let turn = Promise.resolve();
 function inTurn(work) {
   const run = turn.then(work);
@@ -117,7 +104,6 @@ const soon = () => {
   timer = setTimeout(rescan, 150);
 };
 
-/** The request's body as JSON: null when it is over 1 MiB, doesn't parse, or the request was cut off. */
 async function bodyOf(req) {
   const chunks = [];
   let size = 0;
@@ -135,7 +121,6 @@ async function bodyOf(req) {
 const isRef = (r) => typeof r === "string" && r.length > 0 && r.length <= 512;
 const listOf = (v, ok) => (Array.isArray(v) && v.length <= 5000 && v.every(ok) ? v : null);
 
-/** The writes, by path: what a body must be (null refuses it), and the move it asks Ideator for. */
 const WRITES = new Map([
   ["/v1/archive", { verb: "archive", parse: (b) => listOf(b?.refs, isRef), run: (refs) => archiveCards(FOLDER, refs, HELPER) }],
   [
@@ -196,7 +181,6 @@ const server = http.createServer(async (req, res) => {
     } catch (cause) {
       console.error(`[ideator-bridge] couldn't ${write.verb}:`, cause.message);
     }
-    // The feed that shows the move goes out before the answer.
     await rescan();
     if (!result) {
       res.writeHead(500).end();
@@ -209,7 +193,6 @@ const server = http.createServer(async (req, res) => {
     for (const { ref, why } of reply.refused) {
       console.warn(`[ideator-bridge] didn't ${write.verb} ${ref}: ${why}${said.has(ref) ? `: ${said.get(ref)}` : ""}`);
     }
-    // A call that did nothing to count on fails the whole request, so the map asks again on a later feed.
     if (unasked.length > 0) {
       res.writeHead(502).end();
       return;

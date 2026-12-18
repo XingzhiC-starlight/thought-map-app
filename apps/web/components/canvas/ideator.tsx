@@ -11,8 +11,7 @@ import { archiveOf, docOf, planArchive, questionFields } from "./ops";
 // NEW-77: this computer's Ideator cards become questions on the one map this browser links. The pill
 // in the map's corner shows the bridge and links or unlinks the map; while the map shows, its tab
 // imports. Mounted in the map region, so a presentation pauses imports and they catch up after.
-// NEW-85: that tab also sends the cards of the questions the map archives to Ideator's Archive, and
-// NEW-86 the cards of those that leave the map's archive back to the lists they came from.
+// NEW-85, NEW-86
 
 const OFF: FeedState = { status: "offline", feed: null };
 const offSnapshot = () => OFF;
@@ -136,20 +135,9 @@ function useImport(ctl: Controller, feed: CardFeed | null, on: boolean): ImportR
   return on ? last : null;
 }
 
-/**
- * NEW-85, NEW-86: moves the cards of the questions in the map's archive into Ideator's Archive, and
- * those of the questions that left it back out, through the bridge, one request at a time. What it
- * asks follows from the map, the feed and the archive's imported questions this browser saw last, and
- * where they stood (archiveMoves), so whatever filed or took out a question is caught: the Archive act,
- * a drag across the frame, Remove from this document, an undo or redo, another device, also when that
- * deletes the archive (DEL-025); deleting the Archive document brings nothing out (DEL-051). A failed
- * request is asked again on the next feed, which the bridge sends when it is back, also after a
- * reload; an answered one once the feed changes. A card refused into Archive is not asked again in
- * this tab.
- */
+/** NEW-85, NEW-86, DEL-025, DEL-051 */
 class ArchiveSync {
   #feed: CardFeed | null = null;
-  /** The feed the last answer or failure came on, and the refs asked into Archive on it; null asked means a request failed. */
   #last: { feed: CardFeed; asked: ReadonlySet<string> | null } | null = null;
   readonly #refused = new Set<string>();
   #sending = false;
@@ -182,7 +170,6 @@ class ArchiveSync {
     this.#sending = false;
     this.#last = { feed, asked: archived && unarchived ? new Set([...(last?.asked ?? []), ...refs]) : null };
     for (const r of archived?.refused ?? []) this.#refused.add(r);
-    // An answered question leaves the snapshot, moved or refused; a failed one keeps its entry, so the next run judges it the same way.
     const failed = new Set(unarchived ? [] : moves.unarchive.map((u) => u.id));
     saveFiled(canvas, source, new Map([...moves.filed, ...[...before].filter(([id]) => failed.has(id))]));
     if (archived && archived.refused.length > 0) console.warn(`Ideator kept ${archived.refused.length} card(s) out of Archive: no such card, or Ideator didn't move it (NEW-85).`);

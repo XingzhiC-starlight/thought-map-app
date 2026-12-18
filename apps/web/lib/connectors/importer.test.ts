@@ -21,7 +21,7 @@ import {
 } from "@/lib/model";
 import { archiveOf, members, planArchive } from "@/components/canvas/ops";
 import { parseFeed, tidyMarks, type CardFeed, type FeedCard } from "./feed";
-import { PLACE_FILLS, fingerprint, questionIdOf, runImport, type ImportTarget, type Ledger } from "./importer";
+import { PLACE_FILLS, cardsToArchive, fingerprint, questionIdOf, runImport, type ImportTarget, type Ledger } from "./importer";
 
 const CANVAS = "c0ffee00-0000-4000-8000-000000000001" as CanvasId;
 
@@ -335,6 +335,64 @@ describe("the archive group (NEW-81)", () => {
     const retried = await runImport(target, feed, seen);
     expect(retried).toMatchObject({ created: [y], moved: [x], busy: 0 });
     expect(members(target.now, archiveOf(target.now)!.id)).toEqual([x, y]);
+  });
+});
+
+describe("archiving back to Ideator (NEW-85)", () => {
+  const inArchive = (v: CanvasView) => (id: NodeId) => {
+    const m = v.sectionOf(id);
+    return !!m && "doc" in m.owner && m.owner.doc === archiveOf(v)?.id;
+  };
+  const archiveOnMap = (target: ImportTarget & { now: CanvasView }, ids: NodeId[]) => {
+    target.now = project(target.now, planArchive(target.now, { file: ids, area: AREA, takeFromDocs: true, now: 2 }).changes);
+  };
+
+  it("asks for the cards of questions the map archived, from Current and Backlog, until the feed shows them in Archive", async () => {
+    const { target } = board();
+    const seen = ledger();
+    const lists = feedOf(inList(card("x", "X", "r1"), "current"), inList(card("y", "Y", "r1"), "backlog"), inList(card("z", "Z", "r1"), "current"));
+    await runImport(target, lists, seen);
+    const [x, y] = [await questionIdOf(CANVAS, "ideator-local", "x"), await questionIdOf(CANVAS, "ideator-local", "y")];
+    expect(cardsToArchive(target.now, lists, inArchive(target.now))).toEqual([]);
+
+    archiveOnMap(target, [x, y]);
+    expect(cardsToArchive(target.now, lists, inArchive(target.now)).sort()).toEqual(["x", "y"]);
+
+    const moved = feedOf(inList(card("x", "X", "r1"), "archive"), inList(card("y", "Y", "r1"), "archive"), inList(card("z", "Z", "r1"), "current"));
+    expect(cardsToArchive(target.now, moved, inArchive(target.now))).toEqual([]);
+    expect(await runImport(target, moved, seen)).toMatchObject({ moved: [], busy: 0 });
+    expect(members(target.now, archiveOf(target.now)!.id).sort()).toEqual([x, y].sort());
+    expect(target.now.nodes.get(x)!.origin).toMatchObject({ place: "archive", grouped: true });
+    expect(target.now.nodes.get(x)!.style.fill).toBe(PLACE_FILLS.archive);
+  });
+
+  it("leaves a card Ideator took out of Archive there, while the import takes its question out", async () => {
+    const { target } = board();
+    const seen = ledger();
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "archive")), seen);
+    const x = await questionIdOf(CANVAS, "ideator-local", "x");
+    const back = feedOf(inList(card("x", "X", "r1"), "current"));
+    expect(cardsToArchive(target.now, back, inArchive(target.now))).toEqual([]);
+    await runImport(target, back, seen);
+    expect(target.now.sectionOf(x)).toBeUndefined();
+
+    archiveOnMap(target, [x]);
+    expect(cardsToArchive(target.now, back, inArchive(target.now))).toEqual(["x"]);
+  });
+
+  it("asks nothing for a question outside the archive, another source's, or a card the feed gives no list", async () => {
+    const { target } = board();
+    const seen = ledger();
+    await runImport(target, feedOf(inList(card("x", "X", "r1"), "current"), card("w", "W", "r1")), seen);
+    const [x, w] = [await questionIdOf(CANVAS, "ideator-local", "x"), await questionIdOf(CANVAS, "ideator-local", "w")];
+    const mine = create("doc", { name: "Mine", pos: "V" as PositionKey, createdAt: 1, frame: { x: 0, y: 0, w: 1, h: 1 } });
+    target.now = project(target.now, [mine, sectionMarker(x, mine.id, "V" as PositionKey)]);
+    archiveOnMap(target, [w]);
+    const feed = feedOf(inList(card("x", "X", "r1"), "current"), card("w", "W", "r1"));
+    expect(cardsToArchive(target.now, feed, inArchive(target.now))).toEqual([]);
+    archiveOnMap(target, [x]);
+    expect(cardsToArchive(target.now, feed, inArchive(target.now))).toEqual(["x"]);
+    expect(cardsToArchive(target.now, { ...feed, source: { id: "other", name: "Other" } }, inArchive(target.now))).toEqual([]);
   });
 });
 

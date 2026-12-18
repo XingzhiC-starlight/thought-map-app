@@ -4,7 +4,8 @@ A second, personal copy of Ideator whose cards show up on the System Map by them
 A card's title becomes a question's text; the rest of the card becomes that question's note.
 
 It is a copy of the installed Ideator, run on its own folder (`~/Documents/Ideator Local`) with
-Ideator's `-CardsFolder` option, plus a small read-only bridge that serves that folder to the map.
+Ideator's `-CardsFolder` option, plus a small bridge that serves that folder to the map and moves the
+cards the map archives into Archive.
 Your everyday Ideator, its cards and its AI tools setup are untouched.
 
 ## Start it
@@ -21,8 +22,8 @@ Ideator Local runs its own copy of Ideator, named Ideator Local with a blue icon
 two apart in the Dock. The copy lives in `~/Library/Application Support/Ideator Local` and is remade
 from the installed Ideator whenever Ideator updates. At every start it takes Ideator's settings, license
 included, so it can write. It is signed for this Mac only, so its first start may ask once for access
-to the Documents folder. After pulling a change to the icon or the launcher, quit Ideator Local and
-run `make-app.sh` again.
+to the Documents folder. After pulling a change to the icon, the launcher or the bridge, quit Ideator
+Local, run `ideator-local.sh stop` and `make-app.sh`, then open the app again.
 
 ## Link a map
 
@@ -36,7 +37,11 @@ arrives as a question, and new or changed cards follow while that map is open.
 
 ## What it does and doesn't do
 
-- One way only: nothing on the map is ever written back to Ideator.
+- Archiving is the one thing the map writes back (NEW-85). When a question from Ideator Local is in
+  the map's Archive and its card is in Current or Backlog, the card moves to Archive with its color and
+  deadline, however the question got there. The question then turns sage. Taking a question out of the
+  map's Archive leaves its card in Archive: bring it back with Manage Cards in Ideator Local.
+- Nothing else on the map is written back to Ideator.
 - Once you edit an imported question's text or note on the map, the map wins: later edits to its card
   no longer reach it. Moving, resizing, recoloring or compiling it doesn't count.
 - A question's color tells its card's list (NEW-78): Current yellow, Backlog lilac, Archive sage. It
@@ -49,7 +54,8 @@ arrives as a question, and new or changed cards follow while that map is open.
 ## Files
 
 - `bridge.mjs`: the bridge, Node with no dependencies, on 127.0.0.1:55340 only.
-- `cards.mjs`: reads Ideator's card files (`# Title` and one line per row) into the card feed.
+- `cards.mjs`: reads Ideator's card files (`# Title` and one line per row) into the card feed, and
+  moves cards into Archive the way Ideator's Manage Cards does. It never writes `.cards.json`.
 - `ideator-local.sh`, `make-app.sh`: the launcher and the app that wraps it.
 - `AppIcon.icns`: Ideator Local's blue icon. `AppIcon.svg` is its source, the Ideator mark on the
   cobalt tile from the Instagram profile pictures.

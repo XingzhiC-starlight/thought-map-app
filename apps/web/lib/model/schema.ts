@@ -80,6 +80,8 @@ export type BlockOwner = { readonly doc: DocId } | { readonly answerOf: NodeId }
  * `place` is the card's list whose color the import last gave the question (NEW-78), "" for none yet.
  * `grouped` is whether the import has applied the card's stay in Archive to the question's membership
  * (NEW-81); an origin saved before reads false, so a question NEW-78 made sage is grouped once.
+ * `was` is the list the card was in before it last went into Archive, where NEW-86 sends it back when
+ * its question leaves the map's archive; "" when unknown or while the card is not in Archive.
  */
 export interface Origin {
   readonly source: string;
@@ -88,6 +90,7 @@ export interface Origin {
   readonly applied: string;
   readonly place: string;
   readonly grouped: boolean;
+  readonly was: string;
 }
 /** NEW-81: what a document is to the canvas besides its content. */
 export type DocRole = "archive";
@@ -391,10 +394,10 @@ const origin: GroupCodec<G<"node", "origin">> = {
     const v = data.origin;
     if (v === undefined || v === null) return { origin: null };
     if (!isObject(v)) return bad("origin", "an origin");
-    const o = fields<Origin>(v, "origin", { source: str(""), ref: str(""), rev: str(""), applied: str(""), place: str(""), grouped: bool(false) });
+    const o = fields<Origin>(v, "origin", { source: str(""), ref: str(""), rev: str(""), applied: str(""), place: str(""), grouped: bool(false), was: str("") });
     return isMalformed(o) ? o : { origin: o };
   },
-  encode: ({ origin: o }) => ({ origin: o ? { source: o.source, ref: o.ref, rev: o.rev, applied: o.applied, place: o.place, grouped: o.grouped } : null }),
+  encode: ({ origin: o }) => ({ origin: o ? { source: o.source, ref: o.ref, rev: o.rev, applied: o.applied, place: o.place, grouped: o.grouped, was: o.was } : null }),
 };
 /** NEW-81: a role this build does not know reads as an ordinary document, never as malformed. */
 const role: GroupCodec<G<"doc", "role">> = {

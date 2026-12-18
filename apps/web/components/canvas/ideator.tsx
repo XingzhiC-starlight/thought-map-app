@@ -1,8 +1,8 @@
 import "./notes.css";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { archiveCards, feedWatch, type CardFeed, type FeedState } from "@/lib/connectors/feed";
-import { cardsToArchive, runImport, type ImportResult, type ImportTarget } from "@/lib/connectors/importer";
-import { bridgeUrl, linkCanvas, linkedCanvas, seenLedger, subscribeLink } from "@/lib/connectors/local";
+import { archiveCards, feedWatch, unarchiveCards, type CardFeed, type FeedState } from "@/lib/connectors/feed";
+import { archiveMoves, runImport, type ImportResult, type ImportTarget } from "@/lib/connectors/importer";
+import { bridgeUrl, linkCanvas, linkedCanvas, loadFiled, saveFiled, seenLedger, subscribeLink } from "@/lib/connectors/local";
 import type { ItemFields, NodeId, PositionKey } from "@/lib/model";
 import { useOutside } from "./Chrome";
 import { useCtl, type Controller } from "./controller";
@@ -11,7 +11,8 @@ import { archiveOf, docOf, planArchive, questionFields } from "./ops";
 // NEW-77: this computer's Ideator cards become questions on the one map this browser links. The pill
 // in the map's corner shows the bridge and links or unlinks the map; while the map shows, its tab
 // imports. Mounted in the map region, so a presentation pauses imports and they catch up after.
-// NEW-85: that tab also sends the cards of the questions the map archives to Ideator's Archive.
+// NEW-85: that tab also sends the cards of the questions the map archives to Ideator's Archive, and
+// NEW-86 the cards of those that leave the map's archive back to the lists they came from.
 
 const OFF: FeedState = { status: "offline", feed: null };
 const offSnapshot = () => OFF;
@@ -136,15 +137,19 @@ function useImport(ctl: Controller, feed: CardFeed | null, on: boolean): ImportR
 }
 
 /**
- * NEW-85: moves the cards of the questions in the map's archive into Ideator's Archive, through the
- * bridge, one request at a time. What it asks follows from the map and the feed alone
- * (cardsToArchive), so whatever filed a question is caught: the Archive act, a drag into the frame, a
- * redo, another device. A failed request is asked again on the next feed, which the bridge sends when
- * it is back; an answered one once the feed changes. A refused card is not asked again in this tab.
+ * NEW-85, NEW-86: moves the cards of the questions in the map's archive into Ideator's Archive, and
+ * those of the questions that left it back out, through the bridge, one request at a time. What it
+ * asks follows from the map, the feed and the archive's imported questions this browser saw last, and
+ * where they stood (archiveMoves), so whatever filed or took out a question is caught: the Archive act,
+ * a drag across the frame, Remove from this document, an undo or redo, another device, also when that
+ * deletes the archive (DEL-025); deleting the Archive document brings nothing out (DEL-051). A failed
+ * request is asked again on the next feed, which the bridge sends when it is back, also after a
+ * reload; an answered one once the feed changes. A card refused into Archive is not asked again in
+ * this tab.
  */
 class ArchiveSync {
   #feed: CardFeed | null = null;
-  /** The feed the last answer or failure came on, and what was asked on it; null asked means it failed. */
+  /** The feed the last answer or failure came on, and the refs asked into Archive on it; null asked means a request failed. */
   #last: { feed: CardFeed; asked: ReadonlySet<string> | null } | null = null;
   readonly #refused = new Set<string>();
   #sending = false;
@@ -166,16 +171,22 @@ class ArchiveSync {
     const last = this.#last?.feed === feed ? this.#last : null;
     if (!feed || (last && !last.asked) || !ctl.canEdit() || ctl.session.closed()) return;
     const view = ctl.view();
-    const archive = archiveOf(view)?.id;
-    if (!archive) return;
-    const refs = cardsToArchive(view, feed, (id) => docOf(view, id) === archive).filter((r) => !this.#refused.has(r) && !last?.asked?.has(r));
-    if (refs.length === 0) return;
+    const [canvas, source] = [ctl.session.id, feed.source.id];
+    const before = loadFiled(canvas, source);
+    const moves = archiveMoves(view, feed, archiveOf(view)?.id ?? null, (id) => docOf(view, id), before);
+    const refs = moves.archive.filter((r) => !this.#refused.has(r) && !last?.asked?.has(r));
+    if (refs.length === 0 && moves.unarchive.length === 0) return saveFiled(canvas, source, moves.filed);
     this.#sending = true;
-    const reply = await archiveCards(this.base, refs);
+    const archived = refs.length > 0 ? await archiveCards(this.base, refs) : { refused: [] };
+    const unarchived = moves.unarchive.length > 0 ? await unarchiveCards(this.base, moves.unarchive) : { refused: [] };
     this.#sending = false;
-    this.#last = { feed, asked: reply ? new Set([...(last?.asked ?? []), ...refs]) : null };
-    for (const r of reply?.refused ?? []) this.#refused.add(r);
-    if (reply && reply.refused.length > 0) console.warn(`Ideator kept ${reply.refused.length} card(s) out of Archive: no such card, or Archive holds its name (NEW-85).`);
+    this.#last = { feed, asked: archived && unarchived ? new Set([...(last?.asked ?? []), ...refs]) : null };
+    for (const r of archived?.refused ?? []) this.#refused.add(r);
+    // An answered question leaves the snapshot, moved or refused; a failed one keeps its entry, so the next run judges it the same way.
+    const failed = new Set(unarchived ? [] : moves.unarchive.map((u) => u.id));
+    saveFiled(canvas, source, new Map([...moves.filed, ...[...before].filter(([id]) => failed.has(id))]));
+    if (archived && archived.refused.length > 0) console.warn(`Ideator kept ${archived.refused.length} card(s) out of Archive: no such card, or Archive holds its name (NEW-85).`);
+    if (unarchived && unarchived.refused.length > 0) console.warn(`Ideator kept ${unarchived.refused.length} card(s) in Archive: no such card, or its list holds its name (NEW-86).`);
     if (this.#again) {
       this.#again = false;
       void this.run();

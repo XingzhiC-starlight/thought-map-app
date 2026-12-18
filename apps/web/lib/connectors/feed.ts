@@ -1,9 +1,9 @@
 import type { Mark } from "@/lib/model";
 
 // NEW-77: the card feed, version 1, as a local connector serves it (tools/ideator-local/bridge.mjs).
-// Source-neutral: any connector that serves this shape imports the same way. The map's one write back
-// is archiving (NEW-85, archiveCards). Parsed at the boundary like every other input (ACCT-021): a
-// malformed card is skipped, a malformed feed is dropped whole.
+// Source-neutral: any connector that serves this shape imports the same way. The map's writes back
+// move cards into Archive (NEW-85, archiveCards) and out of it (NEW-86, unarchiveCards). Parsed at the
+// boundary like every other input (ACCT-021): a malformed card is skipped, a malformed feed is dropped whole.
 
 export type FeedBlock =
   | { readonly kind: "p"; readonly text: string; readonly marks: readonly Mark[] }
@@ -194,25 +194,34 @@ export function feedWatch(base: string): FeedWatch {
   return w;
 }
 
-// ---- the one write back (NEW-85) ----
+// ---- the writes back (NEW-85, NEW-86) ----
 
-export interface ArchiveReply {
-  readonly archived: readonly string[];
-  /** Refs the bridge won't move: no such card, or its name or ID is in Archive already. */
+/** NEW-86: a card to take out of Archive, into the list it came from. */
+export interface Unarchive {
+  readonly ref: string;
+  readonly to: "current" | "backlog";
+}
+
+export interface MoveReply {
+  /** Refs the bridge won't move: no such card, or the list it goes to holds its name or ID already. */
   readonly refused: readonly string[];
 }
 
-/** Asks the bridge to move the cards `refs` names into its Archive. Null when it can't be reached or takes no writes. */
-export async function archiveCards(base: string, refs: readonly string[]): Promise<ArchiveReply | null> {
+/** Posts one write to the bridge. Null when it can't be reached or takes no writes. */
+async function post(base: string, path: string, body: object): Promise<MoveReply | null> {
   try {
-    const res = await fetch(`${base}/v1/archive`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refs }) });
+    const res = await fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok) return null;
     const raw: unknown = await res.json();
-    if (!isRecord(raw) || !Array.isArray(raw.archived) || !Array.isArray(raw.refused)) return null;
-    const archived = raw.archived.filter((r): r is string => typeof r === "string");
-    const refused = raw.refused.flatMap((r) => (isRecord(r) && typeof r.ref === "string" ? [r.ref] : []));
-    return { archived, refused };
+    if (!isRecord(raw) || !Array.isArray(raw.refused)) return null;
+    return { refused: raw.refused.flatMap((r) => (isRecord(r) && typeof r.ref === "string" ? [r.ref] : [])) };
   } catch {
     return null;
   }
 }
+
+/** NEW-85: asks the bridge to move the cards `refs` names into its Archive. */
+export const archiveCards = (base: string, refs: readonly string[]) => post(base, "/v1/archive", { refs });
+
+/** NEW-86: asks the bridge to move each card out of its Archive into the list `to`. */
+export const unarchiveCards = (base: string, cards: readonly Unarchive[]) => post(base, "/v1/unarchive", { cards: cards.map(({ ref, to }) => ({ ref, to })) });

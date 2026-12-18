@@ -1,21 +1,24 @@
 import "./notes.css";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { feedWatch, type CardFeed, type FeedState } from "@/lib/connectors/feed";
-import { runImport, type ImportResult, type ImportTarget } from "@/lib/connectors/importer";
+import { archiveCards, feedWatch, type CardFeed, type FeedState } from "@/lib/connectors/feed";
+import { cardsToArchive, runImport, type ImportResult, type ImportTarget } from "@/lib/connectors/importer";
 import { bridgeUrl, linkCanvas, linkedCanvas, seenLedger, subscribeLink } from "@/lib/connectors/local";
 import type { ItemFields, NodeId, PositionKey } from "@/lib/model";
 import { useOutside } from "./Chrome";
 import { useCtl, type Controller } from "./controller";
-import { planArchive, questionFields } from "./ops";
+import { archiveOf, docOf, planArchive, questionFields } from "./ops";
 
 // NEW-77: this computer's Ideator cards become questions on the one map this browser links. The pill
 // in the map's corner shows the bridge and links or unlinks the map; while the map shows, its tab
 // imports. Mounted in the map region, so a presentation pauses imports and they catch up after.
+// NEW-85: that tab also sends the cards of the questions the map archives to Ideator's Archive.
 
 const OFF: FeedState = { status: "offline", feed: null };
 const offSnapshot = () => OFF;
 const offSubscribe = () => () => {};
 const RETRY_MS = 3000;
+/** NEW-85: how long the map is left still before its archive is compared with the feed. */
+const SETTLE_MS = 400;
 
 function useFeed(base: string | null): FeedState {
   const watch = base ? feedWatch(base) : null;
@@ -69,6 +72,7 @@ function useLeader(canvas: string, on: boolean): boolean {
 /** Runs one import at a time, always on the newest feed; retries while an edit in progress holds a question. */
 class ImportRunner {
   #queued: CardFeed | null = null;
+  #newest: CardFeed | null = null;
   #running = false;
   #retry: ReturnType<typeof setTimeout> | null = null;
   #live = false;
@@ -87,6 +91,7 @@ class ImportRunner {
     this.#retry = null;
   }
   push(feed: CardFeed): void {
+    this.#newest = feed;
     this.#queued = feed;
     void this.#pump();
   }
@@ -102,9 +107,10 @@ class ImportRunner {
         this.done(result);
         arrived(ctl, result.created, result.moved, feed.source.name);
         if (result.busy > 0 && !this.#retry) {
+          // The newest feed, never this one: replaying an older feed would undo what a newer one applied.
           this.#retry = setTimeout(() => {
             this.#retry = null;
-            if (!this.#queued) this.push(feed);
+            if (!this.#queued && this.#newest) this.push(this.#newest);
           }, RETRY_MS);
         }
       }
@@ -129,6 +135,74 @@ function useImport(ctl: Controller, feed: CardFeed | null, on: boolean): ImportR
   return on ? last : null;
 }
 
+/**
+ * NEW-85: moves the cards of the questions in the map's archive into Ideator's Archive, through the
+ * bridge, one request at a time. What it asks follows from the map and the feed alone
+ * (cardsToArchive), so whatever filed a question is caught: the Archive act, a drag into the frame, a
+ * redo, another device. A failed request is asked again on the next feed, which the bridge sends when
+ * it is back; an answered one once the feed changes. A refused card is not asked again in this tab.
+ */
+class ArchiveSync {
+  #feed: CardFeed | null = null;
+  /** The feed the last answer or failure came on, and what was asked on it; null asked means it failed. */
+  #last: { feed: CardFeed; asked: ReadonlySet<string> | null } | null = null;
+  readonly #refused = new Set<string>();
+  #sending = false;
+  #again = false;
+
+  constructor(
+    readonly ctl: Controller,
+    readonly base: string,
+  ) {}
+
+  feed(feed: CardFeed | null): void {
+    this.#feed = feed;
+    void this.run();
+  }
+  async run(): Promise<void> {
+    if (this.#sending) return void (this.#again = true);
+    const feed = this.#feed;
+    const ctl = this.ctl;
+    const last = this.#last?.feed === feed ? this.#last : null;
+    if (!feed || (last && !last.asked) || !ctl.canEdit() || ctl.session.closed()) return;
+    const view = ctl.view();
+    const archive = archiveOf(view)?.id;
+    if (!archive) return;
+    const refs = cardsToArchive(view, feed, (id) => docOf(view, id) === archive).filter((r) => !this.#refused.has(r) && !last?.asked?.has(r));
+    if (refs.length === 0) return;
+    this.#sending = true;
+    const reply = await archiveCards(this.base, refs);
+    this.#sending = false;
+    this.#last = { feed, asked: reply ? new Set([...(last?.asked ?? []), ...refs]) : null };
+    for (const r of reply?.refused ?? []) this.#refused.add(r);
+    if (reply && reply.refused.length > 0) console.warn(`Ideator kept ${reply.refused.length} card(s) out of Archive: no such card, or Archive holds its name (NEW-85).`);
+    if (this.#again) {
+      this.#again = false;
+      void this.run();
+    }
+  }
+}
+
+function useArchiveSync(ctl: Controller, base: string | null, feed: CardFeed | null, on: boolean): void {
+  const [sync] = useState(() => (base ? new ArchiveSync(ctl, base) : null));
+  useEffect(() => {
+    if (!on || !sync) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const off = ctl.session.subscribe(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void sync.run(), SETTLE_MS);
+    });
+    return () => {
+      off();
+      clearTimeout(timer);
+    };
+  }, [ctl, sync, on]);
+  useEffect(() => {
+    sync?.feed(on ? feed : null);
+    return () => sync?.feed(null);
+  }, [sync, on, feed]);
+}
+
 /** EDIT-042's mint flash on the new questions and on those moved into or out of the archive (NEW-81), and a toast naming how many came. */
 function arrived(ctl: Controller, created: readonly NodeId[], moved: readonly NodeId[], source: string): void {
   const ids = [...created, ...moved];
@@ -150,6 +224,7 @@ export function IdeatorConnector() {
   const { status, feed } = useFeed(base);
   const leader = useLeader(ctl.session.id, linked);
   const last = useImport(ctl, feed, linked && leader);
+  useArchiveSync(ctl, base, feed, linked && leader);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);

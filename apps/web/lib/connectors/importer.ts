@@ -29,6 +29,7 @@ import type { CardFeed, FeedBlock, FeedCard, FeedPlace } from "./feed";
 // question and again whenever the card moves to another list; a recolor on the map stands until then.
 // NEW-81: a card in Archive puts its question in the archive group, once per stay; the map's later
 // choices stand, and a question in a user's own document keeps it.
+// NEW-85: the other way, a question the map puts in its archive sends its card to Archive (cardsToArchive).
 
 /** NEW-78: each list's question fill (OM-005's yellow, lilac and sage). */
 export const PLACE_FILLS: Readonly<Record<FeedPlace, PaletteFill>> = {
@@ -191,4 +192,22 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
   }
   seen.add([...known, ...(landed ? creates.map((c) => c.card.ref) : [])]);
   return { created: landed ? creates.map((c) => c.id) : [], moved, updated, diverged, busy };
+}
+
+/**
+ * NEW-85: the cards to move into Archive at their source: those of the imported questions in the map's
+ * archive (`archived`) whose cards are in Current or Backlog. Read from the map and the feed each time,
+ * so it asks again until the feed shows the card in Archive. A question the import grouped is left
+ * out: its card has left Archive in Ideator, and the import is taking the question out (NEW-81 (4)).
+ */
+export function cardsToArchive(view: CanvasView, feed: CardFeed, archived: (id: NodeId) => boolean): string[] {
+  const places = new Map(feed.cards.map((c) => [c.ref, c.place]));
+  const refs: string[] = [];
+  for (const node of view.nodes.values()) {
+    const origin = node.origin;
+    if (node.type !== "question" || !origin || origin.source !== feed.source.id || origin.grouped || !archived(node.id)) continue;
+    const place = places.get(origin.ref);
+    if (place === "current" || place === "backlog") refs.push(origin.ref);
+  }
+  return refs;
 }

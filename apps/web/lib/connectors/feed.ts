@@ -1,9 +1,9 @@
 import type { Mark } from "@/lib/model";
 
 // NEW-77: the card feed, version 1, as a local connector serves it (tools/ideator-local/bridge.mjs).
-// Source-neutral: any connector that serves this shape imports the same way. The map's one write back
-// is archiving (NEW-85, archiveCards). Parsed at the boundary like every other input (ACCT-021): a
-// malformed card is skipped, a malformed feed is dropped whole.
+// Source-neutral: any connector that serves this shape imports the same way. NEW-85, NEW-86. Parsed
+// at the boundary like every other input (ACCT-021): a malformed card is skipped, a malformed feed is
+// dropped whole.
 
 export type FeedBlock =
   | { readonly kind: "p"; readonly text: string; readonly marks: readonly Mark[] }
@@ -194,25 +194,33 @@ export function feedWatch(base: string): FeedWatch {
   return w;
 }
 
-// ---- the one write back (NEW-85) ----
+// NEW-85, NEW-86
 
-export interface ArchiveReply {
-  readonly archived: readonly string[];
-  /** Refs the bridge won't move: no such card, or its name or ID is in Archive already. */
+/** NEW-86 */
+export interface Unarchive {
+  readonly ref: string;
+  readonly to: "current" | "backlog";
+}
+
+export interface MoveReply {
+  /** Refs that didn't move: no such card, or Ideator kept the card where it was. */
   readonly refused: readonly string[];
 }
 
-/** Asks the bridge to move the cards `refs` names into its Archive. Null when it can't be reached or takes no writes. */
-export async function archiveCards(base: string, refs: readonly string[]): Promise<ArchiveReply | null> {
+async function post(base: string, path: string, body: object): Promise<MoveReply | null> {
   try {
-    const res = await fetch(`${base}/v1/archive`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refs }) });
+    const res = await fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok) return null;
     const raw: unknown = await res.json();
-    if (!isRecord(raw) || !Array.isArray(raw.archived) || !Array.isArray(raw.refused)) return null;
-    const archived = raw.archived.filter((r): r is string => typeof r === "string");
-    const refused = raw.refused.flatMap((r) => (isRecord(r) && typeof r.ref === "string" ? [r.ref] : []));
-    return { archived, refused };
+    if (!isRecord(raw) || !Array.isArray(raw.refused)) return null;
+    return { refused: raw.refused.flatMap((r) => (isRecord(r) && typeof r.ref === "string" ? [r.ref] : [])) };
   } catch {
     return null;
   }
 }
+
+/** NEW-85 */
+export const archiveCards = (base: string, refs: readonly string[]) => post(base, "/v1/archive", { refs });
+
+/** NEW-86 */
+export const unarchiveCards = (base: string, cards: readonly Unarchive[]) => post(base, "/v1/unarchive", { cards: cards.map(({ ref, to }) => ({ ref, to })) });

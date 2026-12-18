@@ -1,29 +1,32 @@
 # Ideator Local
 
-A second, personal copy of Ideator whose cards show up on the System Map by themselves (NEW-77).
+A second, personal Ideator whose cards show up on the System Map by themselves (NEW-77).
 A card's title becomes a question's text; the rest of the card becomes that question's note.
 
-It is a copy of the installed Ideator, run on its own folder (`~/Documents/Ideator Local`) with
-Ideator's `-CardsFolder` option, plus a small bridge that serves that folder to the map and moves the
-cards the map archives into Archive.
-Your everyday Ideator, its cards and its AI tools setup are untouched.
+It is its own build of Ideator, made from the thought-map-ideator repository and run on its own
+folder (`~/Documents/Ideator Local`) with Ideator's `-CardsFolder` option, plus a small bridge that
+serves that folder to the map and asks Ideator Local to move the cards the map archives into Archive,
+and back out. Your everyday Ideator, its cards and its AI tools setup are untouched.
 
 ## Start it
 
 ```sh
-tools/ideator-local/make-app.sh          # once: makes ~/Applications/Ideator Local.app
-open ~/Applications/Ideator\ Local.app   # starts the bridge, then Ideator Local
+tools/ideator-local/ideator-local.sh install   # builds Ideator Local from thought-map-ideator's main (needs Xcode)
+tools/ideator-local/make-app.sh                # once: makes ~/Applications/Ideator Local.app
+open ~/Applications/Ideator\ Local.app         # starts the bridge, then Ideator Local
 ```
 
 Or without the app: `tools/ideator-local/ideator-local.sh` (`bridge` starts only the bridge, `stop`
 stops it). The bridge logs to `~/Library/Logs/ideator-bridge.log`.
 
-Ideator Local runs its own copy of Ideator, named Ideator Local with a blue icon, so you can tell the
-two apart in the Dock. The copy lives in `~/Library/Application Support/Ideator Local` and is remade
-from the installed Ideator whenever Ideator updates. At every start it takes Ideator's settings, license
-included, so it can write. It is signed for this Mac only, so its first start may ask once for access
-to the Documents folder. After pulling a change to the icon, the launcher or the bridge, quit Ideator
-Local, run `ideator-local.sh stop` and `make-app.sh`, then open the app again.
+Ideator Local is named Ideator Local, with a blue icon and its own bundle id, so you can tell the two
+apart in the Dock. `install` keeps a checkout of XingzhiC-starlight/thought-map-ideator and the app it
+builds in `~/Library/Application Support/Ideator Local`; run it again, with Ideator Local quit, to take
+a newer main (`IDEATOR_LOCAL_REF=<branch>` builds another branch). It never updates itself, and it never runs the installed Ideator. At every start it
+takes Ideator's settings, license included, so it can write; Ideator's own settings are only read. It
+is signed for this Mac only, so its first start after an install may ask once for access to the
+Documents folder. After pulling a change to the launcher or the bridge, quit Ideator Local, run
+`ideator-local.sh stop` and `make-app.sh`, then open the app again.
 
 ## Link a map
 
@@ -37,10 +40,21 @@ arrives as a question, and new or changed cards follow while that map is open.
 
 ## What it does and doesn't do
 
-- Archiving is the one thing the map writes back (NEW-85). When a question from Ideator Local is in
-  the map's Archive and its card is in Current or Backlog, the card moves to Archive with its color and
-  deadline, however the question got there. The question then turns sage. Taking a question out of the
-  map's Archive leaves its card in Archive: bring it back with Manage Cards in Ideator Local.
+- Archiving is written back (NEW-85). When a question from Ideator Local is in the map's Archive and
+  its card is in Current or Backlog, the card moves to Archive, however the question got there. The
+  question then turns sage. Taking the question out of the map's Archive moves its card back to the
+  list it came from, Current or Backlog (NEW-86).
+- The bridge never moves a card file itself. It asks Ideator Local to, through the `move_cards` tool
+  of Ideator's AI tools helper (`Contents/Helpers/ideator-mcp` in the copy, which the launcher hands
+  it as `IDEATOR_HELPER`), so a card keeps its color and deadline, exactly as Manage Cards moves it.
+  A card that comes back into Current goes on top of the stack, as from Manage Cards. When Ideator Local isn't running, the helper starts it in the background, so
+  a move can take up to about a minute.
+- When a move does nothing, the card stays where it is, the bridge's log says why, and the map asks
+  again the next time Ideator Local's cards change. That covers Ideator Local refusing it (its AI
+  tools are off in Settings, say), no answer within 75 seconds, and an Ideator whose helper has no
+  `move_cards`. A card Ideator Local answers for but keeps where it is (its list holds a card of that
+  name, say) is not asked for again. Without `IDEATOR_HELPER`, as when `bridge.mjs` is run by hand,
+  the bridge takes no writes; `/v1/health` says so as `moves: false`.
 - Nothing else on the map is written back to Ideator.
 - Once you edit an imported question's text or note on the map, the map wins: later edits to its card
   no longer reach it. Moving, resizing, recoloring or compiling it doesn't count.
@@ -55,8 +69,9 @@ arrives as a question, and new or changed cards follow while that map is open.
 
 - `bridge.mjs`: the bridge, Node with no dependencies, on 127.0.0.1:55340 only.
 - `cards.mjs`: reads Ideator's card files (`# Title` and one line per row) into the card feed, and
-  moves cards into Archive the way Ideator's Manage Cards does. It never writes `.cards.json`.
+  asks Ideator's helper to move cards between lists. It never writes the folder.
 - `ideator-local.sh`, `make-app.sh`: the launcher and the app that wraps it.
 - `AppIcon.icns`: Ideator Local's blue icon. `AppIcon.svg` is its source, the Ideator mark on the
   cobalt tile from the Instagram profile pictures.
-- `cards.test.mjs`: `node --test tools/ideator-local/cards.test.mjs`.
+- `cards.test.mjs`: `node --test tools/ideator-local/cards.test.mjs`. It runs the bridge against a
+  fake helper, so it needs no Ideator.

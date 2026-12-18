@@ -8,9 +8,11 @@ import {
   type Block,
   type BlockId,
   type CanvasId,
+  type CanvasNode,
   type CanvasView,
   type Change,
   type CreateChange,
+  type DocId,
   type ItemFields,
   type Mark,
   type NodeId,
@@ -18,7 +20,8 @@ import {
   type PaletteFill,
   type PositionKey,
 } from "@/lib/model";
-import type { CardFeed, FeedBlock, FeedCard, FeedPlace } from "./feed";
+import type { CardFeed, FeedBlock, FeedCard, FeedPlace, Unarchive } from "./feed";
+import type { Filed, FiledAt } from "./local";
 
 // NEW-77: a card feed becomes questions. One way only: a card's title is its question's text and its
 // body the question's canonical answer (OM-022). The map's own edits win: once the text or answer of
@@ -29,7 +32,7 @@ import type { CardFeed, FeedBlock, FeedCard, FeedPlace } from "./feed";
 // question and again whenever the card moves to another list; a recolor on the map stands until then.
 // NEW-81: a card in Archive puts its question in the archive group, once per stay; the map's later
 // choices stand, and a question in a user's own document keeps it.
-// NEW-85: the other way, a question the map puts in its archive sends its card to Archive (cardsToArchive).
+// NEW-85, NEW-86
 
 /** NEW-78: each list's question fill (OM-005's yellow, lilac and sage). */
 export const PLACE_FILLS: Readonly<Record<FeedPlace, PaletteFill>> = {
@@ -144,7 +147,7 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
     // The color follows the card's list even once the map has edited the text: it is not an edit (NEW-77 (4)).
     if (card.place && card.place !== origin.place) {
       changes.push(set(id, "style", { style: { ...node.style, fill: PLACE_FILLS[card.place] } }));
-      next = { ...next, place: card.place };
+      next = { ...next, place: card.place, was: card.place === "archive" ? origin.place : "" };
     }
     if (next === origin) return;
     changes.push(set(id, "origin", { origin: next }));
@@ -176,7 +179,7 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
     const made = target.question(card.title, zs[n]);
     const fields = card.place ? { ...made, style: { ...made.style, fill: PLACE_FILLS[card.place] } } : made;
     const archived = card.place === "archive";
-    const origin: Origin = { source, ref: card.ref, rev: card.rev, applied: fingerprint(card.title, card.blocks), place: card.place ?? "", grouped: archived };
+    const origin: Origin = { source, ref: card.ref, rev: card.rev, applied: fingerprint(card.title, card.blocks), place: card.place ?? "", grouped: archived, was: "" };
     (archived ? file : free).push(createAt("node", id, { ...fields, origin }));
     const keys = keysBetween(null, null, card.blocks.length);
     card.blocks.forEach((b, k) => answers.push(createAt("block", blocks[k], answerFields(id, b, keys[k]))));
@@ -194,20 +197,67 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
   return { created: landed ? creates.map((c) => c.id) : [], moved, updated, diverged, busy };
 }
 
+export interface ArchiveMoves {
+  /** NEW-85 */
+  readonly toArchive: readonly string[];
+  /** NEW-86 */
+  readonly toUnarchive: readonly (Unarchive & { readonly question: NodeId })[];
+  /** The imported questions of this source in the map's archive now, and where they stand: `before` for the next call. */
+  readonly filed: Filed;
+}
+
 /**
- * NEW-85: the cards to move into Archive at their source: those of the imported questions in the map's
- * archive (`archived`) whose cards are in Current or Backlog. Read from the map and the feed each time,
- * so it asks again until the feed shows the card in Archive. A question the import grouped is left
- * out: its card has left Archive in Ideator, and the import is taking the question out (NEW-81 (4)).
+ * The card moves at the source that follow from the map's archive (`archive`, null when there is
+ * none) and the feed. Read from both each time, so it asks again until the feed shows the move.
+ *
+ * NEW-85: the cards of the imported questions in the archive that are in Current or Backlog. A
+ * question the import grouped is left out: its card has left Archive in Ideator, and the import is
+ * taking the question out (NEW-81 (4)).
+ *
+ * NEW-86, FRAME-066: the cards in Archive of the imported questions in `before` that have left an
+ * archive, each back to the list it was in before (Current when unknown). A deleted question, a
+ * shape, and a card the feed shows out of Archive ask nothing.
  */
-export function cardsToArchive(view: CanvasView, feed: CardFeed, archived: (id: NodeId) => boolean): string[] {
+export function archiveMoves(view: CanvasView, feed: CardFeed, archive: DocId | null, docOf: (id: NodeId) => DocId | null, before: Filed): ArchiveMoves {
+  const source = feed.source.id;
   const places = new Map(feed.cards.map((c) => [c.ref, c.place]));
+  const filed = new Map<NodeId, FiledAt>();
   const refs: string[] = [];
   for (const node of view.nodes.values()) {
     const origin = node.origin;
-    if (node.type !== "question" || !origin || origin.source !== feed.source.id || origin.grouped || !archived(node.id)) continue;
+    if (archive === null || node.type !== "question" || !origin || origin.source !== source || docOf(node.id) !== archive) continue;
+    filed.set(node.id, { archive, x: node.x, y: node.y });
     const place = places.get(origin.ref);
-    if (place === "current" || place === "backlog") refs.push(origin.ref);
+    if (!origin.grouped && (place === "current" || place === "backlog")) refs.push(origin.ref);
   }
-  return refs;
+  const toUnarchive: (Unarchive & { readonly question: NodeId })[] = [];
+  for (const [id, at] of before) {
+    const node = view.nodes.get(id);
+    const origin = node?.origin;
+    if (filed.has(id) || node?.type !== "question" || !origin || origin.source !== source || places.get(origin.ref) !== "archive") continue;
+    if (!leftArchive(view, node, at, archive, docOf)) continue;
+    toUnarchive.push({ question: id, ref: origin.ref, to: listBeforeArchive(origin) });
+  }
+  return { toArchive: refs, toUnarchive, filed };
+}
+
+function leftArchive(view: CanvasView, node: CanvasNode, at: FiledAt, archive: DocId | null, docOf: (id: NodeId) => DocId | null): boolean {
+  if (at.archive === archive) return true;
+  // FRAME-060
+  if (view.docs.has(at.archive)) return false;
+  // DEL-025, DEL-051
+  const stoodStill = docOf(node.id) === null && node.x === at.x && node.y === at.y;
+  return !stoodStill;
+}
+
+function listBeforeArchive(origin: Origin): "current" | "backlog" {
+  const back = origin.place === "archive" ? origin.was : origin.place;
+  return back === "backlog" ? "backlog" : "current";
+}
+
+/** NEW-86 */
+export function filedAfter(moves: ArchiveMoves, before: Filed, unarchiveAnswered: boolean): Filed {
+  if (unarchiveAnswered) return moves.filed;
+  const unanswered = new Set(moves.toUnarchive.map((u) => u.question));
+  return new Map([...moves.filed, ...[...before].filter(([id]) => unanswered.has(id))]);
 }

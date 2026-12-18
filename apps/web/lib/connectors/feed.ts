@@ -203,7 +203,7 @@ export interface Unarchive {
 }
 
 export interface MoveReply {
-  /** Refs the bridge won't move: no such card, or the list it goes to holds its name or ID already. */
+  /** Refs that didn't move: no such card, or Ideator kept the card where it was. */
   readonly refused: readonly string[];
 }
 

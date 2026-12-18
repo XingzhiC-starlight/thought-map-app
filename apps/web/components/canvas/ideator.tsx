@@ -185,8 +185,8 @@ class ArchiveSync {
     // An answered question leaves the snapshot, moved or refused; a failed one keeps its entry, so the next run judges it the same way.
     const failed = new Set(unarchived ? [] : moves.unarchive.map((u) => u.id));
     saveFiled(canvas, source, new Map([...moves.filed, ...[...before].filter(([id]) => failed.has(id))]));
-    if (archived && archived.refused.length > 0) console.warn(`Ideator kept ${archived.refused.length} card(s) out of Archive: no such card, or Archive holds its name (NEW-85).`);
-    if (unarchived && unarchived.refused.length > 0) console.warn(`Ideator kept ${unarchived.refused.length} card(s) in Archive: no such card, or its list holds its name (NEW-86).`);
+    if (archived && archived.refused.length > 0) console.warn(`Ideator kept ${archived.refused.length} card(s) out of Archive: no such card, or Ideator didn't move it (NEW-85).`);
+    if (unarchived && unarchived.refused.length > 0) console.warn(`Ideator kept ${unarchived.refused.length} card(s) in Archive: no such card, or Ideator didn't move it (NEW-86).`);
     if (this.#again) {
       this.#again = false;
       void this.run();

@@ -1,10 +1,13 @@
 // Reads an Ideator notes folder (Ideator's CARDS-SPEC.md › Storage) and turns each card into the
 // card feed's neutral shape: a reference, a title, and the body as the blocks the System Map stores
-// as a question's canonical answer (OM-018, OM-022). Pure apart from readCards and archiveCards.
-// NEW-77; archiveCards is NEW-85.
+// as a question's canonical answer (OM-018, OM-022). NEW-77. It never writes the folder: archiveCards
+// (NEW-85) and unarchiveCards (NEW-86) ask Ideator to move the cards, through the `move_cards` tool of
+// Ideator's helper, so a card keeps its color, deadline and place in the stack as Manage Cards keeps
+// them. Pure apart from readCards and those two.
 
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { link, mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 /** Ideator's card ID: the time the card was made, and " 2", " 3"… when another card has it. */
@@ -122,6 +125,8 @@ const PLACES = [
   ["archive", "Archive"],
 ];
 
+const stemOf = (name) => name.replace(/\.md$/i, "");
+
 /** Every card file the feed names, with the folder and name of its file. */
 async function scan(folder) {
   const entries = [];
@@ -172,129 +177,154 @@ export async function readCards(folder) {
   return { cards, missing };
 }
 
-// ---- moving cards into Archive (NEW-85) ----
+// ---- moving cards into and out of Archive, by asking Ideator (NEW-85, NEW-86) ----
 
-const stemOf = (name) => name.replace(/\.md$/i, "");
-
-/**
- * Where Ideator keeps a card's color and deadline while it is in each list, as lists of
- * `{ card, color }` and `{ card, day }` named by the file's name without `.md` (CARDS-SPEC › Storage).
- * Current's live in the sidecar, which only Ideator may write; Backlog's and Archive's in their folders.
- */
-const KEPT = {
-  current: { colors: ".cards.json", due: ".cards.json" },
-  backlog: { colors: ".colors.json", due: ".due.json" },
-  archive: { colors: ".colors.json", due: ".due.json" },
-};
-const KEYS = { colors: "color", due: "day" };
-
-/** A hidden JSON file of Ideator's: null when there is none, and a throw when it doesn't parse. */
-async function readHidden(file) {
-  try {
-    return JSON.parse(await readFile(file, "utf8"));
-  } catch (cause) {
-    if (cause.code === "ENOENT") return null;
-    throw cause;
-  }
-}
-
-/** The card's color or deadline in `dir`'s file for `list`, if it has one there. */
-async function keptValue(dir, place, list, stem) {
-  try {
-    const entries = (await readHidden(path.join(dir, KEPT[place][list])))?.[list];
-    const value = Array.isArray(entries) ? entries.find((e) => e?.card === stem)?.[KEYS[list]] : undefined;
-    return typeof value === "string" ? value : undefined;
-  } catch {
-    return undefined;
-  }
-}
+/** The longest reply line read from the helper, as long as the helper's own (HandOff.replyLimit). */
+const REPLY_LIMIT = 1 << 20;
 
 /**
- * Records the card's color or deadline in Archive's file for `list`, as Ideator writes it: version 1,
- * sorted by card, every other card's entry kept. A file from a newer Ideator (version above 1), or one
- * that doesn't read as Ideator's, is left alone, as Ideator leaves it.
+ * Runs Ideator's helper on `folder` and has one exchange with it: `line` in, and one line out, with
+ * stdin kept open until that line has come. `{ line }`, or `{ failed }` saying why there is none: the
+ * helper didn't start, exited first, or gave no line within `timeoutMs`, after which it is killed.
  */
-async function keep(dir, list, stem, value) {
-  const file = path.join(dir, KEPT.archive[list]);
-  let saved;
-  try {
-    saved = (await readHidden(file)) ?? { version: 1, [list]: [] };
-  } catch {
-    return console.warn(`[ideator-bridge] left ${file} alone: it doesn't read as JSON`);
-  }
-  if (!Array.isArray(saved[list]) || (typeof saved.version === "number" && saved.version > 1)) return;
-  const entries = saved[list].filter((e) => e?.card !== stem);
-  entries.push({ card: stem, [KEYS[list]]: value });
-  entries.sort((a, b) => (a.card < b.card ? -1 : a.card > b.card ? 1 : 0));
-  const tmp = path.join(dir, `.${list}.${process.pid}.tmp`);
-  try {
-    await writeFile(tmp, `${JSON.stringify({ [list]: entries, version: 1 }, null, 2)}\n`);
-    await rename(tmp, file);
-  } catch (cause) {
-    await unlink(tmp).catch(() => {});
-    throw cause;
-  }
-}
-
-/** Moves one card into Archive: null once it is there, else why it isn't. */
-async function archiveOne({ dir, name, card }, shelf) {
-  if (card.place === "archive") return null;
-  const id = cardRef(name);
-  const there = await readdir(shelf).catch((cause) => (cause.code === "ENOENT" ? [] : Promise.reject(cause)));
-  if (there.some((n) => !n.startsWith(".") && /\.md$/i.test(n) && (n === name || cardRef(n) === id))) return "taken";
-  const stem = stemOf(name);
-  const kept = { colors: await keptValue(dir, card.place, "colors", stem), due: await keptValue(dir, card.place, "due", stem) };
-  const from = path.join(dir, name);
-  const to = path.join(shelf, name);
-  await mkdir(shelf, { recursive: true });
-  try {
-    // A link, unlike rename, refuses a name that came into Archive since the check.
-    await link(from, to);
-  } catch (cause) {
-    if (cause.code === "EEXIST") return "taken";
-    if (cause.code === "ENOENT") return "missing";
-    throw cause;
-  }
-  try {
-    await unlink(from);
-  } catch (cause) {
-    if (cause.code !== "ENOENT") {
-      await unlink(to).catch(() => {});
-      throw cause;
-    }
-  }
-  // After the move: Ideator keeps only entries whose card is in the folder.
-  for (const [list, value] of Object.entries(kept)) {
-    if (value) await keep(shelf, list, stem, value).catch((cause) => console.warn(`[ideator-bridge] ${stem} lost its ${list}: ${cause.message}`));
-  }
-  return null;
-}
-
-/**
- * Moves the cards named by `refs` from Current or Backlog into Archive, as Ideator's own move does: the
- * file goes into Archive/ under its name, its color and deadline go into Archive's hidden files, and
- * nothing is ever replaced. A running Ideator sees the file leave and lets the card go (CARDS-SPEC ›
- * Storage); the sidecar is never written. A card already in Archive counts as archived, so a retry
- * changes nothing. Refused: a ref no card has (`missing`), a card whose name or ID Archive already
- * holds (`taken`), and a move the file system refused (`failed`), which leaves the card where it was.
- */
-export async function archiveCards(folder, refs) {
-  const { entries } = await scan(folder);
-  const byRef = new Map(entries.map((e) => [e.card.ref, e]));
-  const shelf = path.join(folder, "Archive");
-  const archived = [];
-  const refused = [];
-  for (const ref of refs) {
-    const entry = byRef.get(ref);
-    let why;
+function exchange({ path: helper, timeoutMs }, folder, line) {
+  return new Promise((resolve) => {
+    let child;
     try {
-      why = entry ? await archiveOne(entry, shelf) : "missing";
+      child = spawn(helper, ["-CardsFolder", folder], { stdio: ["pipe", "pipe", "pipe"] });
     } catch (cause) {
-      console.error(`[ideator-bridge] couldn't archive ${ref}:`, cause.message);
-      why = "failed";
+      return resolve({ failed: `the helper didn't start: ${cause.message}` });
     }
-    if (why) refused.push({ ref, why });
-    else archived.push(ref);
+    let out = "";
+    let err = "";
+    let done = false;
+    const finish = (answer) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      child.stdin.end();
+      resolve(answer);
+    };
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      finish({ failed: `the helper gave no answer within ${timeoutMs / 1000} s` });
+    }, timeoutMs);
+    child.on("error", (cause) => finish({ failed: `the helper didn't start: ${cause.message}` }));
+    child.stdin.on("error", () => {}); // it exited before reading: "close" tells
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      out += chunk;
+      const end = out.indexOf("\n");
+      if (end >= 0) finish({ line: out.slice(0, end) });
+      else if (out.length > REPLY_LIMIT) {
+        child.kill("SIGKILL");
+        finish({ failed: "the helper's answer is too long" });
+      }
+    });
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk) => {
+      if (err.length < 2000) err += chunk;
+    });
+    child.on("close", (code, signal) => {
+      if (out.trim() !== "") return finish({ line: out });
+      finish({ failed: `the helper exited (${signal ?? code}) without answering${err.trim() ? `: ${err.trim().slice(0, 500)}` : ""}` });
+    });
+    child.stdin.write(`${line}\n`);
+  });
+}
+
+/**
+ * One `move_cards` call: asks Ideator to move the cards `ids` (their refs, which are Ideator's card
+ * IDs) from the list `from` to `to`, and reads its answer. `asked` is false when the call did nothing
+ * the map can count on: no answer (see exchange), an answer that isn't JSON, a JSON-RPC `error`, no
+ * `result`, or Ideator's `isError`, which the helper answers both when Ideator refuses the call (its AI
+ * tools setting is off, say) and when it can't reach Ideator. `text` is what it said. The tool's shape
+ * lives here and nowhere else.
+ */
+async function askMove(helper, folder, { ids, from, to }) {
+  const call = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "move_cards", arguments: { ids, from, to } } };
+  const answer = await exchange(helper, folder, JSON.stringify(call));
+  if (answer.failed) return { asked: false, text: answer.failed };
+  let reply;
+  try {
+    reply = JSON.parse(answer.line);
+  } catch {
+    return { asked: false, text: `the helper's answer isn't JSON: ${answer.line.slice(0, 500)}` };
   }
-  return { archived, refused };
+  const result = reply?.result;
+  if (reply?.error !== undefined || typeof result !== "object" || result === null) {
+    return { asked: false, text: `the helper answered ${answer.line.slice(0, 500)}` };
+  }
+  const content = Array.isArray(result.content) ? result.content : [];
+  const text = content.flatMap((c) => (typeof c?.text === "string" ? [c.text] : [])).join("\n");
+  if (result.isError === true) return { asked: false, text: `Ideator refused: ${text}` };
+  return { asked: true, text };
+}
+
+/** Where each card of the folder is, by ref. */
+const placesIn = async (folder) => new Map((await readCards(folder)).cards.map((c) => [c.ref, c.place]));
+
+/**
+ * Asks Ideator to move each card of `moves` (`{ ref, to }`) into its list, unless `done` says it is
+ * where it should be already, which counts as moved, so asking twice changes nothing. The cards are
+ * grouped by the list they are in and the list they go to, one call per group, one after another, and
+ * the folder is read again after: a card is moved when `done` says so then. Refused: a ref no card has
+ * (`missing`), and an asked card that didn't move (`stayed`), with what the helper said in `said`.
+ * `unasked` says why each call that did nothing to count on did nothing. A ref asked twice is answered once.
+ */
+async function moveCards(folder, moves, done, helper) {
+  const before = await placesIn(folder);
+  const decided = new Map();
+  const groups = new Map();
+  for (const { ref, to } of moves) {
+    if (decided.has(ref)) continue;
+    const place = before.get(ref);
+    if (place === undefined) decided.set(ref, "missing");
+    else if (done(place)) decided.set(ref, null);
+    else {
+      const key = `${place} ${to}`;
+      if (!groups.has(key)) groups.set(key, { from: place, to, ids: [] });
+      groups.get(key).ids.push(ref);
+      decided.set(ref, undefined);
+    }
+  }
+  const said = new Map();
+  const unasked = [];
+  for (const group of groups.values()) {
+    const answer = await askMove(helper, folder, group);
+    if (!answer.asked) unasked.push(`${group.from} to ${group.to}: ${answer.text}`);
+    const text = answer.asked ? `Ideator answered ${JSON.stringify(answer.text)}` : answer.text;
+    for (const id of group.ids) said.set(id, text);
+  }
+  if (groups.size > 0) {
+    const after = await placesIn(folder);
+    for (const { ids } of groups.values()) for (const id of ids) decided.set(id, done(after.get(id)) ? null : "stayed");
+  }
+  const moved = [];
+  const refused = [];
+  for (const [ref, why] of decided) {
+    if (why === null) moved.push(ref);
+    else refused.push({ ref, why });
+  }
+  for (const ref of moved) said.delete(ref);
+  return { moved, refused, said, unasked };
+}
+
+/**
+ * NEW-85: asks Ideator to move the cards `refs` names from Current or Backlog into Archive. A card
+ * already in Archive counts as archived and isn't asked for. `helper` is `{ path, timeoutMs }`.
+ */
+export async function archiveCards(folder, refs, helper) {
+  const { moved, ...rest } = await moveCards(folder, refs.map((ref) => ({ ref, to: "archive" })), (place) => place === "archive", helper);
+  return { archived: moved, ...rest };
+}
+
+/**
+ * NEW-86: asks Ideator to move each card of `cards` (`{ ref, to }`, `to` current or backlog) out of
+ * Archive into its list. A card already out of Archive counts as unarchived and stays where it is,
+ * even in the other list.
+ */
+export async function unarchiveCards(folder, cards, helper) {
+  const { moved, ...rest } = await moveCards(folder, cards, (place) => place === "current" || place === "backlog", helper);
+  return { unarchived: moved, ...rest };
 }

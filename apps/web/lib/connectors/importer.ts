@@ -8,6 +8,7 @@ import {
   type Block,
   type BlockId,
   type CanvasId,
+  type CanvasNode,
   type CanvasView,
   type Change,
   type CreateChange,
@@ -198,9 +199,9 @@ export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledg
 
 export interface ArchiveMoves {
   /** NEW-85 */
-  readonly archive: readonly string[];
+  readonly toArchive: readonly string[];
   /** NEW-86 */
-  readonly unarchive: readonly (Unarchive & { readonly id: NodeId })[];
+  readonly toUnarchive: readonly (Unarchive & { readonly question: NodeId })[];
   /** The imported questions of this source in the map's archive now, and where they stand: `before` for the next call. */
   readonly filed: Filed;
 }
@@ -229,19 +230,34 @@ export function archiveMoves(view: CanvasView, feed: CardFeed, archive: DocId | 
     const place = places.get(origin.ref);
     if (!origin.grouped && (place === "current" || place === "backlog")) refs.push(origin.ref);
   }
-  const unarchive: (Unarchive & { readonly id: NodeId })[] = [];
+  const toUnarchive: (Unarchive & { readonly question: NodeId })[] = [];
   for (const [id, at] of before) {
     const node = view.nodes.get(id);
     const origin = node?.origin;
     if (filed.has(id) || node?.type !== "question" || !origin || origin.source !== source || places.get(origin.ref) !== "archive") continue;
-    if (at.archive !== archive) {
-      // FRAME-060
-      if (view.docs.has(at.archive)) continue;
-      // DEL-025, DEL-051
-      if (docOf(id) === null && node.x === at.x && node.y === at.y) continue;
-    }
-    const back = origin.place === "archive" ? origin.was : origin.place;
-    unarchive.push({ id, ref: origin.ref, to: back === "backlog" ? "backlog" : "current" });
+    if (!leftArchive(view, node, at, archive, docOf)) continue;
+    toUnarchive.push({ question: id, ref: origin.ref, to: listBeforeArchive(origin) });
   }
-  return { archive: refs, unarchive, filed };
+  return { toArchive: refs, toUnarchive, filed };
+}
+
+function leftArchive(view: CanvasView, node: CanvasNode, at: FiledAt, archive: DocId | null, docOf: (id: NodeId) => DocId | null): boolean {
+  if (at.archive === archive) return true;
+  // FRAME-060
+  if (view.docs.has(at.archive)) return false;
+  // DEL-025, DEL-051
+  const stoodStill = docOf(node.id) === null && node.x === at.x && node.y === at.y;
+  return !stoodStill;
+}
+
+function listBeforeArchive(origin: Origin): "current" | "backlog" {
+  const back = origin.place === "archive" ? origin.was : origin.place;
+  return back === "backlog" ? "backlog" : "current";
+}
+
+/** NEW-86 */
+export function filedAfter(moves: ArchiveMoves, before: Filed, unarchiveAnswered: boolean): Filed {
+  if (unarchiveAnswered) return moves.filed;
+  const unanswered = new Set(moves.toUnarchive.map((u) => u.question));
+  return new Map([...moves.filed, ...[...before].filter(([id]) => unanswered.has(id))]);
 }

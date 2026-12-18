@@ -1,7 +1,7 @@
 import "./notes.css";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { archiveCards, feedWatch, unarchiveCards, type CardFeed, type FeedState } from "@/lib/connectors/feed";
-import { archiveMoves, runImport, type ImportResult, type ImportTarget } from "@/lib/connectors/importer";
+import { archiveMoves, filedAfter, runImport, type ImportResult, type ImportTarget } from "@/lib/connectors/importer";
 import { bridgeUrl, linkCanvas, linkedCanvas, loadFiled, saveFiled, seenLedger, subscribeLink } from "@/lib/connectors/local";
 import type { ItemFields, NodeId, PositionKey } from "@/lib/model";
 import { useOutside } from "./Chrome";
@@ -138,7 +138,7 @@ function useImport(ctl: Controller, feed: CardFeed | null, on: boolean): ImportR
 /** NEW-85, NEW-86, DEL-025, DEL-051 */
 class ArchiveSync {
   #feed: CardFeed | null = null;
-  #last: { feed: CardFeed; asked: ReadonlySet<string> | null } | null = null;
+  #last: { feed: CardFeed; failed: true } | { feed: CardFeed; failed: false; asked: ReadonlySet<string> } | null = null;
   readonly #refused = new Set<string>();
   #sending = false;
   #again = false;
@@ -157,21 +157,21 @@ class ArchiveSync {
     const feed = this.#feed;
     const ctl = this.ctl;
     const last = this.#last?.feed === feed ? this.#last : null;
-    if (!feed || (last && !last.asked) || !ctl.canEdit() || ctl.session.closed()) return;
+    if (!feed || last?.failed || !ctl.canEdit() || ctl.session.closed()) return;
     const view = ctl.view();
     const [canvas, source] = [ctl.session.id, feed.source.id];
     const before = loadFiled(canvas, source);
     const moves = archiveMoves(view, feed, archiveOf(view)?.id ?? null, (id) => docOf(view, id), before);
-    const refs = moves.archive.filter((r) => !this.#refused.has(r) && !last?.asked?.has(r));
-    if (refs.length === 0 && moves.unarchive.length === 0) return saveFiled(canvas, source, moves.filed);
+    const asked = last?.failed === false ? last.asked : new Set<string>();
+    const refs = moves.toArchive.filter((r) => !this.#refused.has(r) && !asked.has(r));
+    if (refs.length === 0 && moves.toUnarchive.length === 0) return saveFiled(canvas, source, moves.filed);
     this.#sending = true;
     const archived = refs.length > 0 ? await archiveCards(this.base, refs) : { refused: [] };
-    const unarchived = moves.unarchive.length > 0 ? await unarchiveCards(this.base, moves.unarchive) : { refused: [] };
+    const unarchived = moves.toUnarchive.length > 0 ? await unarchiveCards(this.base, moves.toUnarchive) : { refused: [] };
     this.#sending = false;
-    this.#last = { feed, asked: archived && unarchived ? new Set([...(last?.asked ?? []), ...refs]) : null };
+    this.#last = archived && unarchived ? { feed, failed: false, asked: new Set([...asked, ...refs]) } : { feed, failed: true };
     for (const r of archived?.refused ?? []) this.#refused.add(r);
-    const failed = new Set(unarchived ? [] : moves.unarchive.map((u) => u.id));
-    saveFiled(canvas, source, new Map([...moves.filed, ...[...before].filter(([id]) => failed.has(id))]));
+    saveFiled(canvas, source, filedAfter(moves, before, unarchived !== null));
     if (archived && archived.refused.length > 0) console.warn(`Ideator kept ${archived.refused.length} card(s) out of Archive: no such card, or Ideator didn't move it (NEW-85).`);
     if (unarchived && unarchived.refused.length > 0) console.warn(`Ideator kept ${unarchived.refused.length} card(s) in Archive: no such card, or Ideator didn't move it (NEW-86).`);
     if (this.#again) {

@@ -18,12 +18,13 @@ SRC="${IDEATOR_LOCAL_SRC:-$SUPPORT/thought-map-ideator}"
 REPO="${IDEATOR_LOCAL_REPO:-https://github.com/XingzhiC-starlight/thought-map-ideator.git}"
 REF="${IDEATOR_LOCAL_REF:-main}"
 COPY_ID=com.system-compass.Ideator.local
-IDEATOR_ID=com.system-compass.Ideator
+OWNER_IDEATOR_ID=com.system-compass.Ideator
 NODE="${NODE:-$(command -v node || echo /usr/local/bin/node)}"
 LOG="$HOME/Library/Logs/ideator-bridge.log"
 
 bridge_up() { curl -fsS --max-time 1 "http://127.0.0.1:$PORT/v1/health" >/dev/null 2>&1 }
 running() { pgrep -f -- "-CardsFolder $FOLDER" >/dev/null }
+installed() { [[ -f "$COPY/Contents/Info.plist" ]] }
 
 start_bridge() {
   bridge_up && return
@@ -69,7 +70,7 @@ install_copy() {
 copy_settings() {
   setopt local_options pipe_fail
   defaults delete "$COPY_ID" 2>/dev/null || true
-  defaults export "$IDEATOR_ID" - | defaults import "$COPY_ID" -
+  defaults export "$OWNER_IDEATOR_ID" - | defaults import "$COPY_ID" -
 }
 
 case "${1:-start}" in
@@ -96,7 +97,7 @@ if running; then
   echo "Ideator Local is already running on $FOLDER"
   exit 0
 fi
-if [[ ! -d "$COPY" ]]; then
+if ! installed; then
   echo "[ideator-local] Ideator Local isn't installed at $COPY: run ideator-local.sh install" | tee -a "$LOG" >&2
   exit 1
 fi

@@ -39,13 +39,15 @@ const SOURCE = {
 const ORIGINS = new Set(["https://thought-map-six.vercel.app", ...(process.env.IDEATOR_ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean)]);
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+const HELPER_TIMEOUT_MS = 75_000;
+const BODY_LIMIT = 1 << 20;
 const timeout = Number(process.env.IDEATOR_HELPER_TIMEOUT_MS);
 const HELPER = {
   path: process.env.IDEATOR_HELPER ? path.resolve(process.env.IDEATOR_HELPER) : null,
-  timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : 75_000,
+  timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : HELPER_TIMEOUT_MS,
 };
 
-function helperMissing() {
+function writesOffReason() {
   if (!HELPER.path) return "IDEATOR_HELPER is not set";
   try {
     if (!statSync(HELPER.path).isFile()) return `${HELPER.path} is not a file`;
@@ -57,10 +59,10 @@ function helperMissing() {
 }
 
 const sayWrites = (off) => console.log(off ? `[ideator-bridge] writes are off: ${off}` : `[ideator-bridge] writes are on: moving cards through ${HELPER.path}`);
-let writesOff = helperMissing();
+let writesOff = writesOffReason();
 sayWrites(writesOff);
-function writesOn() {
-  const now = helperMissing();
+function checkWrites() {
+  const now = writesOffReason();
   if ((now === null) !== (writesOff === null)) sayWrites(now);
   writesOff = now;
   return now === null;
@@ -73,14 +75,14 @@ let snapshot = { v: 1, source: SOURCE, folder: FOLDER, missing: true, cards: [] 
 let body = JSON.stringify(snapshot);
 const listeners = new Set();
 
-let turn = Promise.resolve();
-function inTurn(work) {
-  const run = turn.then(work);
-  turn = run.catch(() => {});
+let folderQueue = Promise.resolve();
+function onFolder(work) {
+  const run = folderQueue.then(work);
+  folderQueue = run.catch(() => {});
   return run;
 }
 
-const rescan = () => inTurn(scan);
+const rescan = () => onFolder(scan);
 async function scan() {
   let next;
   try {
@@ -110,9 +112,9 @@ async function bodyOf(req) {
   try {
     for await (const chunk of req) {
       size += chunk.length;
-      if (size <= 1 << 20) chunks.push(chunk);
+      if (size <= BODY_LIMIT) chunks.push(chunk);
     }
-    return size > 1 << 20 ? null : JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return size > BODY_LIMIT ? null : JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch {
     return null;
   }
@@ -171,13 +173,13 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(400).end();
       return;
     }
-    if (!writesOn()) {
+    if (!checkWrites()) {
       res.writeHead(503).end();
       return;
     }
     let result = null;
     try {
-      result = await inTurn(() => write.run(input));
+      result = await onFolder(() => write.run(input));
     } catch (cause) {
       console.error(`[ideator-bridge] couldn't ${write.verb}:`, cause.message);
     }
@@ -186,14 +188,14 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(500).end();
       return;
     }
-    const { said, unasked, ...reply } = result;
+    const { said, failedCalls, ...reply } = result;
     const moved = reply[`${write.verb}d`];
     if (moved.length > 0) console.log(`[ideator-bridge] ${write.verb}d ${moved.length} card(s)`);
-    for (const why of unasked) console.error(`[ideator-bridge] moving cards from ${why}; the map will ask again`);
+    for (const why of failedCalls) console.error(`[ideator-bridge] moving cards from ${why}; the map will ask again`);
     for (const { ref, why } of reply.refused) {
       console.warn(`[ideator-bridge] didn't ${write.verb} ${ref}: ${why}${said.has(ref) ? `: ${said.get(ref)}` : ""}`);
     }
-    if (unasked.length > 0) {
+    if (failedCalls.length > 0) {
       res.writeHead(502).end();
       return;
     }
@@ -208,7 +210,7 @@ const server = http.createServer(async (req, res) => {
   switch (url.pathname) {
     case "/v1/health":
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-      res.end(JSON.stringify({ ok: true, source: SOURCE, folder: FOLDER, missing: snapshot.missing, cards: snapshot.cards.length, moves: writesOn() }));
+      res.end(JSON.stringify({ ok: true, source: SOURCE, folder: FOLDER, missing: snapshot.missing, cards: snapshot.cards.length, moves: checkWrites() }));
       return;
     case "/v1/cards":
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });

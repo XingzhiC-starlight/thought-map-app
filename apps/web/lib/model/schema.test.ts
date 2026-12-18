@@ -83,14 +83,16 @@ describe("the schema", () => {
   it("an origin round-trips, and a node without one stores none (NEW-77)", () => {
     const value = { origin: { source: "ideator-local", ref: "2026-12-16 101500", rev: "a1b2", applied: "f00", place: "archive", grouped: true, was: "backlog" } };
     expect(SCHEMA.node.origin.parse(SCHEMA.node.origin.encode(value))).toEqual(value);
-    // NEW-78, NEW-81, NEW-86
+    expect(SCHEMA.node.origin.encode({})).toEqual({ origin: null });
+    expect(sameValue("node", "origin", {}, SCHEMA.node.origin.fallback)).toBe(true);
+    expect(SCHEMA.node.origin.parse({ origin: "x" })).toMatchObject({ malformed: expect.stringContaining("origin") });
+  });
+
+  it("an origin saved before place, grouped and was existed reads with their defaults (NEW-78, NEW-81, NEW-86)", () => {
     expect(SCHEMA.node.origin.parse({ origin: { source: "s", ref: "r", rev: "1", applied: "f" } })).toEqual({ origin: { source: "s", ref: "r", rev: "1", applied: "f", place: "", grouped: false, was: "" } });
     expect(SCHEMA.node.origin.parse({ origin: { source: "s", ref: "r", rev: "1", applied: "f", place: "archive", grouped: true } })).toEqual({
       origin: { source: "s", ref: "r", rev: "1", applied: "f", place: "archive", grouped: true, was: "" },
     });
-    expect(SCHEMA.node.origin.encode({})).toEqual({ origin: null });
-    expect(sameValue("node", "origin", {}, SCHEMA.node.origin.fallback)).toBe(true);
-    expect(SCHEMA.node.origin.parse({ origin: "x" })).toMatchObject({ malformed: expect.stringContaining("origin") });
   });
 
   it("a document's role round-trips, an ordinary one stores none, and an unknown role reads as none (NEW-81)", () => {

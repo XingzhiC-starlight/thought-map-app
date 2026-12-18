@@ -243,7 +243,7 @@ test("archiving asks Ideator once for each list the cards are in, one call after
     const result = await archiveCards(folder, [A, C, D, NONE, B, A], helper);
     assert.deepEqual(result.archived, [A, C, D, B]);
     assert.deepEqual(result.refused, [{ ref: NONE, why: "missing" }]);
-    assert.deepEqual(result.unasked, []);
+    assert.deepEqual(result.failedCalls, []);
     const calls = await fake.calls();
     assert.deepEqual(
       calls.map((c) => [c.argv, JSON.parse(c.line)]),
@@ -261,8 +261,8 @@ test("archiving asks Ideator once for each list the cards are in, one call after
 
 test("a card already in Archive counts as archived and a ref no card has is refused as missing, neither asked for", async () => {
   await withCards({ [`Archive/Done — ${D}.md`]: "# Done\n" }, [{ do: "move" }], async ({ folder, fake, helper }) => {
-    assert.deepEqual(await archiveCards(folder, [D, NONE], helper), { archived: [D], refused: [{ ref: NONE, why: "missing" }], said: new Map(), unasked: [] });
-    assert.deepEqual(await unarchiveCards(folder, [{ ref: NONE, to: "current" }], helper), { unarchived: [], refused: [{ ref: NONE, why: "missing" }], said: new Map(), unasked: [] });
+    assert.deepEqual(await archiveCards(folder, [D, NONE], helper), { archived: [D], refused: [{ ref: NONE, why: "missing" }], said: new Map(), failedCalls: [] });
+    assert.deepEqual(await unarchiveCards(folder, [{ ref: NONE, to: "current" }], helper), { unarchived: [], refused: [{ ref: NONE, why: "missing" }], said: new Map(), failedCalls: [] });
     assert.deepEqual(await fake.calls(), []);
   });
 });
@@ -303,7 +303,7 @@ test("a card Ideator didn't move is refused as stayed, with what Ideator said; t
     const result = await archiveCards(folder, [A, B], helper);
     assert.deepEqual(result.archived, [A]);
     assert.deepEqual(result.refused, [{ ref: B, why: "stayed" }]);
-    assert.deepEqual(result.unasked, []);
+    assert.deepEqual(result.failedCalls, []);
     assert.deepEqual([...result.said], [[B, 'Ideator answered "Moved 1 card. 1 card wasn\'t in Current."']]);
     const back = await unarchiveCards(folder, [{ ref: E, to: "backlog" }, { ref: A, to: "current" }], helper);
     assert.deepEqual(back.unarchived, [A]);
@@ -317,13 +317,13 @@ test("when Ideator answers isError (it refused the call, or the helper couldn't 
     const result = await archiveCards(folder, [A], helper);
     assert.deepEqual(result.archived, []);
     assert.deepEqual(result.refused, [{ ref: A, why: "stayed" }]);
-    assert.deepEqual(result.unasked, ["current to archive: Ideator refused: AI tools are off in Ideator's Settings."]);
+    assert.deepEqual(result.failedCalls, ["current to archive: Ideator refused: AI tools are off in Ideator's Settings."]);
     assert.equal(result.said.get(A), "Ideator refused: AI tools are off in Ideator's Settings.");
     assert.deepEqual(await lists(folder), [`current Idea — ${A}.md`]);
   });
 });
 
-test("a move that couldn't be asked is unasked: a JSON-RPC error, an answer that isn't JSON, an exit without answering, a helper that won't start", async () => {
+test("a move that couldn't be asked is a failed call: a JSON-RPC error, an answer that isn't JSON, an exit without answering, a helper that won't start", async () => {
   const cases = [
     ["error", /answered .*Unknown tool: move_cards/],
     ["garbage", /isn't JSON: Ideator says hi/],
@@ -333,15 +333,15 @@ test("a move that couldn't be asked is unasked: a JSON-RPC error, an answer that
     await withCards({ [`Idea — ${A}.md`]: "# Idea\n" }, [{ do: mode }], async ({ folder, helper }) => {
       const result = await archiveCards(folder, [A], helper);
       assert.deepEqual([result.archived, result.refused], [[], [{ ref: A, why: "stayed" }]], mode);
-      assert.equal(result.unasked.length, 1, mode);
-      assert.match(result.unasked[0], /^current to archive: the helper/, mode);
-      assert.match(result.unasked[0], why, mode);
+      assert.equal(result.failedCalls.length, 1, mode);
+      assert.match(result.failedCalls[0], /^current to archive: the helper/, mode);
+      assert.match(result.failedCalls[0], why, mode);
     });
   }
   await withCards({ [`Archive/Idea — ${A}.md`]: "# Idea\n" }, [{ do: "move" }], async ({ folder }) => {
     const result = await unarchiveCards(folder, [{ ref: A, to: "current" }], { path: path.join(folder, "no-such-helper"), timeoutMs: 5000 });
     assert.deepEqual(result.refused, [{ ref: A, why: "stayed" }]);
-    assert.match(result.unasked[0], /^archive to current: the helper didn't start: .*ENOENT/);
+    assert.match(result.failedCalls[0], /^archive to current: the helper didn't start: .*ENOENT/);
   });
 });
 
@@ -351,18 +351,18 @@ test("the folder is read again after a move that couldn't be asked: a card Ideat
     const result = await archiveCards(folder, [A, C], helper);
     assert.deepEqual(result.archived, [A, C]);
     assert.deepEqual(result.refused, []);
-    assert.equal(result.unasked.length, 1);
+    assert.equal(result.failedCalls.length, 1);
     assert.equal((await fake.calls()).length, 2, "the other list is still asked");
   });
 });
 
-test("a helper that never answers is killed at the timeout, and its move is unasked", async () => {
+test("a helper that never answers is killed at the timeout, and its move is a failed call", async () => {
   await withCards({ [`Idea — ${A}.md`]: "# Idea\n" }, [{ do: "hang" }], async ({ folder, fake }) => {
     const started = Date.now();
     const result = await archiveCards(folder, [A], { path: fake.path, timeoutMs: 400 });
     assert.ok(Date.now() - started < 3000);
     assert.deepEqual(result.refused, [{ ref: A, why: "stayed" }]);
-    assert.deepEqual(result.unasked, ["current to archive: the helper gave no answer within 0.4 s"]);
+    assert.deepEqual(result.failedCalls, ["current to archive: the helper gave no answer within 0.4 s"]);
     const [{ pid }] = await fake.calls();
     await eventually(() => assert.throws(() => process.kill(pid, 0), { code: "ESRCH" }), 2000);
   });

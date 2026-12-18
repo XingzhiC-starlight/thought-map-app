@@ -176,7 +176,7 @@ export async function readCards(folder) {
 
 // NEW-85, NEW-86
 
-const REPLY_LIMIT = 1 << 20;
+const HANDOFF_REPLY_LIMIT = 1 << 20;
 
 function exchange({ path: helper, timeoutMs }, folder, line) {
   return new Promise((resolve) => {
@@ -207,7 +207,7 @@ function exchange({ path: helper, timeoutMs }, folder, line) {
       out += chunk;
       const end = out.indexOf("\n");
       if (end >= 0) finish({ line: out.slice(0, end) });
-      else if (out.length > REPLY_LIMIT) {
+      else if (out.length > HANDOFF_REPLY_LIMIT) {
         child.kill("SIGKILL");
         finish({ failed: "the helper's answer is too long" });
       }
@@ -227,21 +227,21 @@ function exchange({ path: helper, timeoutMs }, folder, line) {
 async function askMove(helper, folder, { ids, from, to }) {
   const call = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "move_cards", arguments: { ids, from, to } } };
   const answer = await exchange(helper, folder, JSON.stringify(call));
-  if (answer.failed) return { asked: false, text: answer.failed };
+  if (answer.failed) return { handled: false, text: answer.failed };
   let reply;
   try {
     reply = JSON.parse(answer.line);
   } catch {
-    return { asked: false, text: `the helper's answer isn't JSON: ${answer.line.slice(0, 500)}` };
+    return { handled: false, text: `the helper's answer isn't JSON: ${answer.line.slice(0, 500)}` };
   }
   const result = reply?.result;
   if (reply?.error !== undefined || typeof result !== "object" || result === null) {
-    return { asked: false, text: `the helper answered ${answer.line.slice(0, 500)}` };
+    return { handled: false, text: `the helper answered ${answer.line.slice(0, 500)}` };
   }
   const content = Array.isArray(result.content) ? result.content : [];
   const text = content.flatMap((c) => (typeof c?.text === "string" ? [c.text] : [])).join("\n");
-  if (result.isError === true) return { asked: false, text: `Ideator refused: ${text}` };
-  return { asked: true, text };
+  if (result.isError === true) return { handled: false, text: `Ideator refused: ${text}` };
+  return { handled: true, text };
 }
 
 const placesIn = async (folder) => new Map((await readCards(folder)).cards.map((c) => [c.ref, c.place]));
@@ -254,34 +254,34 @@ async function moveCards(folder, moves, done, helper) {
     if (decided.has(ref)) continue;
     const place = before.get(ref);
     if (place === undefined) decided.set(ref, "missing");
-    else if (done(place)) decided.set(ref, null);
+    else if (done(place)) decided.set(ref, "moved");
     else {
       const key = `${place} ${to}`;
       if (!groups.has(key)) groups.set(key, { from: place, to, ids: [] });
       groups.get(key).ids.push(ref);
-      decided.set(ref, undefined);
+      decided.set(ref, "asked");
     }
   }
   const said = new Map();
-  const unasked = [];
+  const failedCalls = [];
   for (const group of groups.values()) {
     const answer = await askMove(helper, folder, group);
-    if (!answer.asked) unasked.push(`${group.from} to ${group.to}: ${answer.text}`);
-    const text = answer.asked ? `Ideator answered ${JSON.stringify(answer.text)}` : answer.text;
+    if (!answer.handled) failedCalls.push(`${group.from} to ${group.to}: ${answer.text}`);
+    const text = answer.handled ? `Ideator answered ${JSON.stringify(answer.text)}` : answer.text;
     for (const id of group.ids) said.set(id, text);
   }
   if (groups.size > 0) {
     const after = await placesIn(folder);
-    for (const { ids } of groups.values()) for (const id of ids) decided.set(id, done(after.get(id)) ? null : "stayed");
+    for (const { ids } of groups.values()) for (const id of ids) decided.set(id, done(after.get(id)) ? "moved" : "stayed");
   }
   const moved = [];
   const refused = [];
-  for (const [ref, why] of decided) {
-    if (why === null) moved.push(ref);
-    else refused.push({ ref, why });
+  for (const [ref, state] of decided) {
+    if (state === "moved") moved.push(ref);
+    else refused.push({ ref, why: state });
   }
   for (const ref of moved) said.delete(ref);
-  return { moved, refused, said, unasked };
+  return { moved, refused, said, failedCalls };
 }
 
 /**

@@ -22,7 +22,7 @@ import {
 } from "@/lib/model";
 import { archiveOf, deleteDocs, docOf, joinDoc, leaveDoc, members, planArchive, planMove } from "@/components/canvas/ops";
 import { parseFeed, tidyMarks, type CardFeed, type FeedCard } from "./feed";
-import { PLACE_FILLS, archiveMoves, fingerprint, questionIdOf, runImport, type ImportTarget, type Ledger } from "./importer";
+import { PLACE_FILLS, archiveMoves, filedAfter, fingerprint, questionIdOf, runImport, type ImportTarget, type Ledger } from "./importer";
 import type { Filed } from "./local";
 
 const CANVAS = "c0ffee00-0000-4000-8000-000000000001" as CanvasId;
@@ -352,7 +352,7 @@ const movesOf = (target: Board, feed: CardFeed, before: Filed = new Map()) => {
   const v = target.now;
   return archiveMoves(v, feed, archiveOf(v)?.id ?? null, (id) => docOf(v, id), before);
 };
-const toArchive = (target: Board, feed: CardFeed) => [...movesOf(target, feed).archive].sort();
+const toArchive = (target: Board, feed: CardFeed) => [...movesOf(target, feed).toArchive].sort();
 const idsOf = (...refs: string[]) => Promise.all(refs.map((r) => questionIdOf(CANVAS, "ideator-local", r)));
 
 describe("archiving back to Ideator (NEW-85)", () => {
@@ -441,16 +441,16 @@ describe("unarchiving back to Ideator (NEW-86)", () => {
     const archived = feedOf(inList(card("x", "X", "r1"), "archive"), inList(card("y", "Y", "r1"), "archive"), inList(card("z", "Z", "r1"), "archive"), inList(card("w", "W", "r1"), "archive"));
     await runImport(target, archived, seen);
     const { filed } = movesOf(target, archived);
-    expect(movesOf(target, archived, filed).unarchive).toEqual([]);
+    expect(movesOf(target, archived, filed).toUnarchive).toEqual([]);
 
     takeOut(target, [x, y, z]);
     const moves = movesOf(target, archived, filed);
-    expect(sortByRef(moves.unarchive)).toEqual([
-      { id: x, ref: "x", to: "backlog" },
-      { id: y, ref: "y", to: "current" },
-      { id: z, ref: "z", to: "current" },
+    expect(sortByRef(moves.toUnarchive)).toEqual([
+      { question: x, ref: "x", to: "backlog" },
+      { question: y, ref: "y", to: "current" },
+      { question: z, ref: "z", to: "current" },
     ]);
-    expect(moves.archive).toEqual([]);
+    expect(moves.toArchive).toEqual([]);
     expect([...moves.filed.keys()]).toEqual([w]);
   });
 
@@ -463,9 +463,9 @@ describe("unarchiving back to Ideator (NEW-86)", () => {
     const { filed } = movesOf(target, lists);
     takeOut(target, [x, y]);
     const archived = feedOf(inList(card("x", "X", "r1"), "archive"), inList(card("y", "Y", "r1"), "archive"), inList(card("w", "W", "r1"), "archive"));
-    expect(sortByRef(movesOf(target, archived, filed).unarchive)).toEqual([
-      { id: x, ref: "x", to: "backlog" },
-      { id: y, ref: "y", to: "current" },
+    expect(sortByRef(movesOf(target, archived, filed).toUnarchive)).toEqual([
+      { question: x, ref: "x", to: "backlog" },
+      { question: y, ref: "y", to: "current" },
     ]);
   });
 
@@ -479,11 +479,11 @@ describe("unarchiving back to Ideator (NEW-86)", () => {
     expect(filed.size).toBe(4);
 
     takeOut(target, [x]);
-    expect(movesOf(target, feedOf(inList(card("x", "X", "r1"), "current"), inList(card("w", "W", "r1"), "archive")), filed).unarchive).toEqual([]);
-    expect(movesOf(target, { ...feed, source: { id: "other", name: "Other" } }, filed).unarchive).toEqual([]);
+    expect(movesOf(target, feedOf(inList(card("x", "X", "r1"), "current"), inList(card("w", "W", "r1"), "archive")), filed).toUnarchive).toEqual([]);
+    expect(movesOf(target, { ...feed, source: { id: "other", name: "Other" } }, filed).toUnarchive).toEqual([]);
 
     target.now = project(target.now, [remove(d), ...leaveDoc(target.now, [s]), set(s, "type", { type: "shape" })]);
-    expect(movesOf(target, feed, filed).unarchive).toEqual([{ id: x, ref: "x", to: "current" }]);
+    expect(movesOf(target, feed, filed).toUnarchive).toEqual([{ question: x, ref: "x", to: "current" }]);
   });
 
   it("files exactly the archive's imported questions of this source, each where it stands", async () => {
@@ -504,6 +504,24 @@ describe("unarchiving back to Ideator (NEW-86)", () => {
     expect(movesOf(target, feed).filed).toEqual(new Map([[x, at(x)]]));
     archiveOnMap(target, [y]);
     expect(movesOf(target, feed).filed).toEqual(new Map([[x, at(x)], [y, at(y)]]));
+  });
+});
+
+describe("what stays filed after an unarchive request (NEW-86)", () => {
+  it("files only the archive's questions once the request is answered or not sent, and keeps the asked questions filed when it fails", async () => {
+    const { target } = board();
+    const feed = feedOf(...["x", "y", "w"].map((r) => inList(card(r, r.toUpperCase(), "r1"), "archive")));
+    await runImport(target, feed, ledger());
+    const [x, y, w] = await idsOf("x", "y", "w");
+    const before = movesOf(target, feed).filed;
+    takeOut(target, [x]);
+    const moves = movesOf(target, feed, before);
+    expect(moves.toUnarchive.map((u) => u.question)).toEqual([x]);
+    expect([...filedAfter(moves, before, true).keys()].sort()).toEqual([y, w].sort());
+    expect(filedAfter(moves, before, false)).toEqual(new Map([...moves.filed, [x, before.get(x)!]]));
+    const still = movesOf(target, feed, moves.filed);
+    expect(still.toUnarchive).toEqual([]);
+    expect(filedAfter(still, moves.filed, false)).toEqual(still.filed);
   });
 });
 
@@ -539,14 +557,14 @@ describe("unarchiving when the archive goes (NEW-86, FRAME-066)", () => {
     const { x: x0, y: y0, w, h } = was.nodes.get(x)!;
     target.now = project(target.now, [set(x, "box", { x: x0, y: y0, w, h }), ...leaveDoc(target.now, [x]), ...deleteDocs(target.now, [archive])]);
     expect(target.now.docs.size).toBe(0);
-    expect(movesOf(target, feed, filed).unarchive).toEqual([{ id: x, ref: "x", to: "backlog" }]);
+    expect(movesOf(target, feed, filed).toUnarchive).toEqual([{ question: x, ref: "x", to: "backlog" }]);
   });
 
   it("asks the card back when the archive's last question is dragged out of its frame (DEL-025)", async () => {
     const { target, x, feed, filed } = await filedOnMap("x");
     drag(target, x, OUT);
     expect(target.now.docs.size).toBe(0);
-    expect(movesOf(target, feed, filed).unarchive).toEqual([{ id: x, ref: "x", to: "backlog" }]);
+    expect(movesOf(target, feed, filed).toUnarchive).toEqual([{ question: x, ref: "x", to: "backlog" }]);
   });
 
   it("asks the card back when the archive's last question goes into another document, unmoved (DEL-025)", async () => {
@@ -558,7 +576,7 @@ describe("unarchiving when the archive goes (NEW-86, FRAME-066)", () => {
     target.now = project(target.now, [...joined.changes, ...deleteDocs(target.now, joined.emptied)]);
     expect(target.now.docs.has(archive)).toBe(false);
     expect(target.now.nodes.get(x)).toMatchObject({ x: x0, y: y0 });
-    expect(movesOf(target, feed, filed).unarchive).toEqual([{ id: x, ref: "x", to: "backlog" }]);
+    expect(movesOf(target, feed, filed).toUnarchive).toEqual([{ question: x, ref: "x", to: "backlog" }]);
   });
 
   it("asks nothing when the Archive document is deleted around its questions, nor when they move after (DEL-051)", async () => {
@@ -566,10 +584,10 @@ describe("unarchiving when the archive goes (NEW-86, FRAME-066)", () => {
     deleteDocument(target, archive);
     expect(target.now.docs.size).toBe(0);
     const moves = movesOf(target, feed, filed);
-    expect(moves).toMatchObject({ archive: [], unarchive: [] });
+    expect(moves).toMatchObject({ toArchive: [], toUnarchive: [] });
     expect(moves.filed.size).toBe(0);
     drag(target, x, OUT);
-    expect(movesOf(target, feed, moves.filed).unarchive).toEqual([]);
+    expect(movesOf(target, feed, moves.filed).toUnarchive).toEqual([]);
   });
 
   it("asks the card back when its question is removed from an archive that still stands, unmoved (DEL-020)", async () => {
@@ -578,7 +596,7 @@ describe("unarchiving when the archive goes (NEW-86, FRAME-066)", () => {
     takeOut(target, [x]);
     expect(members(target.now, archive)).toHaveLength(1);
     expect(target.now.nodes.get(x)).toMatchObject({ x: x0, y: y0 });
-    expect(movesOf(target, feed, filed).unarchive).toEqual([{ id: x, ref: "x", to: "backlog" }]);
+    expect(movesOf(target, feed, filed).toUnarchive).toEqual([{ question: x, ref: "x", to: "backlog" }]);
   });
 
   it("asks nothing for the questions of a document that is no longer the archive (FRAME-060)", async () => {
@@ -587,7 +605,7 @@ describe("unarchiving when the archive goes (NEW-86, FRAME-066)", () => {
     const older = create("doc", { name: "Archive", pos: "U" as PositionKey, createdAt: 1, frame: { x: 3000, y: 0, w: 300, h: 200 }, role: "archive" });
     target.now = project(target.now, [theirs, older, sectionMarker(theirs.id, older.id, "V" as PositionKey)]);
     expect(archiveOf(target.now)?.id).toBe(older.id);
-    expect(movesOf(target, feed, filed).unarchive).toEqual([]);
+    expect(movesOf(target, feed, filed).toUnarchive).toEqual([]);
   });
 });
 

@@ -46,8 +46,8 @@ arrives as a question, and new or changed cards follow while that map is open.
   list it came from, Current or Backlog (NEW-86).
 - The bridge never moves a card file itself. It asks Ideator Local to, through the `move_cards` tool
   of Ideator's AI tools helper (`Contents/Helpers/ideator-mcp` in the copy, which the launcher hands
-  it as `IDEATOR_HELPER`), so a card keeps its color, deadline and place in the stack, exactly as
-  Manage Cards moves it. When Ideator Local isn't running, the helper starts it in the background, so
+  it as `IDEATOR_HELPER`), so a card keeps its color and deadline, exactly as Manage Cards moves it.
+  A card that comes back into Current goes on top of the stack, as from Manage Cards. When Ideator Local isn't running, the helper starts it in the background, so
   a move can take up to about a minute.
 - When a move does nothing, the card stays where it is, the bridge's log says why, and the map asks
   again the next time Ideator Local's cards change. That covers Ideator Local refusing it (its AI

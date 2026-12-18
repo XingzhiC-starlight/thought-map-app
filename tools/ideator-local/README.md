@@ -22,7 +22,7 @@ stops it). The bridge logs to `~/Library/Logs/ideator-bridge.log`.
 Ideator Local is named Ideator Local, with a blue icon and its own bundle id, so you can tell the two
 apart in the Dock. `install` keeps a checkout of XingzhiC-starlight/thought-map-ideator and the app it
 builds in `~/Library/Application Support/Ideator Local`; run it again, with Ideator Local quit, to take
-a newer main. It never updates itself, and it never runs the installed Ideator. At every start it
+a newer main (`IDEATOR_LOCAL_REF=<branch>` builds another branch). It never updates itself, and it never runs the installed Ideator. At every start it
 takes Ideator's settings, license included, so it can write; Ideator's own settings are only read. It
 is signed for this Mac only, so its first start after an install may ask once for access to the
 Documents folder. After pulling a change to the launcher or the bridge, quit Ideator Local, run

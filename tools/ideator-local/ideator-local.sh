@@ -5,7 +5,7 @@
 # its own name, blue icon and bundle id (NEW-86). It never runs or changes the owner's Ideator.
 #
 #   ideator-local.sh          start the bridge if it isn't running, then Ideator Local
-#   ideator-local.sh install  build Ideator Local from the repository's main and install it
+#   ideator-local.sh install  build Ideator Local from the repository's main (or IDEATOR_LOCAL_REF) and install it
 #   ideator-local.sh bridge   start only the bridge
 #   ideator-local.sh stop     stop the bridge (quit Ideator Local from its own menu)
 set -eu
@@ -17,6 +17,7 @@ SUPPORT="$HOME/Library/Application Support/Ideator Local"
 COPY="${IDEATOR_LOCAL_COPY:-$SUPPORT/Ideator Local.app}"
 SRC="${IDEATOR_LOCAL_SRC:-$SUPPORT/thought-map-ideator}"
 REPO="${IDEATOR_LOCAL_REPO:-https://github.com/XingzhiC-starlight/thought-map-ideator.git}"
+REF="${IDEATOR_LOCAL_REF:-main}"
 COPY_ID=com.system-compass.Ideator.local
 # The owner's Ideator, whose settings Ideator Local takes at every start. Only read, never written.
 IDEATOR_ID=com.system-compass.Ideator
@@ -36,7 +37,7 @@ start_bridge() {
   return 1
 }
 
-# Builds main of thought-map-ideator in its own checkout and puts the app at $COPY, beside the old one
+# Builds $REF of thought-map-ideator in its own checkout and puts the app at $COPY, beside the old one
 # first, so a failed build leaves the installed Ideator Local as it was. A release build, as Ideator's
 # own package.sh makes, signed ad hoc for this Mac, with the commit it was built from inside it.
 install_copy() {
@@ -46,11 +47,10 @@ install_copy() {
     echo "Quit Ideator Local first: it is running on $FOLDER" >&2
     return 1
   fi
-  if [[ -d "$SRC/.git" ]]; then
-    git -C "$SRC" fetch --quiet origin main && git -C "$SRC" checkout --quiet --detach FETCH_HEAD || return 1
-  else
+  if [[ ! -d "$SRC/.git" ]]; then
     mkdir -p "${SRC:h}" && git clone --quiet "$REPO" "$SRC" || return 1
   fi
+  git -C "$SRC" fetch --quiet origin "$REF" && git -C "$SRC" checkout --quiet --detach FETCH_HEAD || return 1
   commit=$(git -C "$SRC" rev-parse HEAD) || return 1
   xcodebuild -project "$SRC/Cards.xcodeproj" -scheme Ideator -configuration Release \
     -destination 'generic/platform=macOS' -derivedDataPath "$derived" -disableAutomaticPackageResolution -quiet build \

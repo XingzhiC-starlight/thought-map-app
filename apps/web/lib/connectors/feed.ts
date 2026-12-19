@@ -1,9 +1,9 @@
 import type { Mark } from "@/lib/model";
 
 // NEW-77: the card feed, version 1, as a local connector serves it (tools/ideator-local/bridge.mjs).
-// Source-neutral: any connector that serves this shape imports the same way. Read-only: the map never
-// writes back. Parsed at the boundary like every other input (ACCT-021): a malformed card is skipped,
-// a malformed feed is dropped whole.
+// Source-neutral: any connector that serves this shape imports the same way. The map's one write back
+// is archiving (NEW-85, archiveCards). Parsed at the boundary like every other input (ACCT-021): a
+// malformed card is skipped, a malformed feed is dropped whole.
 
 export type FeedBlock =
   | { readonly kind: "p"; readonly text: string; readonly marks: readonly Mark[] }
@@ -192,4 +192,27 @@ export function feedWatch(base: string): FeedWatch {
   let w = watches.get(base);
   if (!w) watches.set(base, (w = new FeedWatch(base)));
   return w;
+}
+
+// ---- the one write back (NEW-85) ----
+
+export interface ArchiveReply {
+  readonly archived: readonly string[];
+  /** Refs the bridge won't move: no such card, or its name or ID is in Archive already. */
+  readonly refused: readonly string[];
+}
+
+/** Asks the bridge to move the cards `refs` names into its Archive. Null when it can't be reached or takes no writes. */
+export async function archiveCards(base: string, refs: readonly string[]): Promise<ArchiveReply | null> {
+  try {
+    const res = await fetch(`${base}/v1/archive`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refs }) });
+    if (!res.ok) return null;
+    const raw: unknown = await res.json();
+    if (!isRecord(raw) || !Array.isArray(raw.archived) || !Array.isArray(raw.refused)) return null;
+    const archived = raw.archived.filter((r): r is string => typeof r === "string");
+    const refused = raw.refused.flatMap((r) => (isRecord(r) && typeof r.ref === "string" ? [r.ref] : []));
+    return { archived, refused };
+  } catch {
+    return null;
+  }
 }

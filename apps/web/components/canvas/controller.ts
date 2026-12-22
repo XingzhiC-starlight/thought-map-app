@@ -96,7 +96,7 @@ export class Controller {
   /** CLIP-009. */
   pasteCascade = { at: null as Point | null, count: 0 };
   /** ACCT-030: the account rows in MAP SETTINGS. */
-  account: Account = { email: "", groups: [] };
+  account: Account = { email: "", guest: null, groups: [] };
   setAccount(account: Account): void {
     this.account = account;
   }

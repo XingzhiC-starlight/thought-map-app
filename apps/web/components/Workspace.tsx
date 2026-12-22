@@ -371,7 +371,22 @@ export function Workspace({ world, account, enter, toast }: Props) {
             <div className="folder-meta">{metaOf({ kind: "folder", f: folder }, w)}</div>
           </div>
         ) : (
-          <h1 className="page-heading">Canvases</h1>
+          <>
+            <h1 className="page-heading">Canvases</h1>
+            {account.guest && (
+              <div className="guest-line">
+                {w.canvases.length > 0 ? (
+                  <>
+                    These canvases are only in this browser. <button onClick={account.guest.save}>Save to an account…</button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account? <button onClick={account.guest.signIn}>Sign in</button>
+                  </>
+                )}
+              </div>
+            )}
+          </>
         )}
         <div key={drillKey} className={grid ? "grid drill" : "list drill"} ref={content}>
           {grid ? (

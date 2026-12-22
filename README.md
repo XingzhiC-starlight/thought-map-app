@@ -8,7 +8,10 @@ Thought Map is a thinking tool. You map questions on a canvas and compile their 
 
 The app so far is the walking skeleton. It has the sign-in screen, the empty Canvases page, and the `save_items` server function. It has no canvas yet.
 
-Sign-in is switched off for now so work can go into the product itself. A visitor with no session gets a Supabase anonymous account, so `auth.uid()`, RLS and `save_items` run as they will with real accounts. Each browser is its own account, and clearing site data loses access to its canvases. Set `VITE_REQUIRE_SIGN_IN=true` (in `.env.local` or in Vercel) to bring the sign-in screen back. Anonymous sign-ins must be enabled in the Supabase project (`enable_anonymous_sign_ins` in `supabase/config.toml`).
+A visitor starts as a guest: a Supabase anonymous user, so `auth.uid()`, RLS and `save_items` treat guests and accounts alike. Only that browser can open a guest's canvases until the guest saves them to an account, with a code sent by email. Anonymous sign-ins must be enabled in the Supabase project (`enable_anonymous_sign_ins` in `supabase/config.toml`). Two optional build variables (in `.env.local` or in Vercel) change this:
+
+- `VITE_REQUIRE_SIGN_IN=true` starts every visitor at the sign-in screen, with no guests.
+- `VITE_GOOGLE_SIGN_IN=true` shows `Continue with Google` on the sign-in screen. Turn it on once Google is set up as a provider in the Supabase project.
 
 ## Run it locally
 
@@ -25,13 +28,13 @@ npm run dev
 
 `npm run db:start` starts Supabase in Docker and applies every migration in `supabase/migrations/`. `npm run db:env` writes `apps/web/.env.local` with the local Supabase URL and its publishable key.
 
-Open http://localhost:3000. To sign in:
+Open http://localhost:3000. The app opens on the Canvases page, as a guest. To save to an account:
 
-1. Type any email address and press Enter.
+1. Choose `Save to an account…` in the `⋮` menu, type any email address and press Enter.
 2. Open the local mailbox at http://127.0.0.1:55324. No real email leaves your computer.
-3. Open the newest message and click its link. The app opens on the empty Canvases page.
+3. Type the code from the newest message. Its link works too, in the same browser.
 
-`Continue with Google` does not work locally, because the local Supabase has no Google credentials.
+`VITE_FAKE_BACKEND=true npm run dev` runs the app without Supabase. There any code of 6 to 10 digits works except `000000`, and `taken@example.com` already has an account.
 
 The local Supabase uses ports 55320 to 55329, so it can run next to another Supabase project on the default ports. `npm run db:stop` stops it and keeps the data. `npm run db:reset` deletes the local data and applies the migrations again.
 
@@ -58,4 +61,6 @@ Add a new file to `supabase/migrations/` with `npx supabase migration new <name>
 - The build reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` and writes their values into the JavaScript it ships. A change to either variable takes effect at the next deployment.
 - Both variables are set by hand in the Vercel project for Production and Preview. They hold only public values, so no Supabase secret lives in Vercel. Supabase's Vercel integration does not fit this app. The variables it documents use the `NEXT_PUBLIC_` names, not the `VITE_` names the app reads. It also copies the secret key and the database password into Vercel. Look at it again when Supabase preview branches are turned on.
 - The data lives in the Supabase project `thought-map` (`sjzxdgwedkjoteggsqpy`, us-east-1). The publishable key is safe in the browser, because row-level security decides what each user can read and write.
+- Sign-in emails come from Supabase. Their three templates are in `supabase/templates/`, and a change to one is pasted into the hosted project by hand, under Authentication › Emails: `confirmation.html` is Confirm sign up, `magic_link.html` is Magic link, `email_change.html` is Change email address, each with the subject `Your Thought Map code`. Without them the emails hold a link and no code.
+- Supabase's built-in mail only reaches members of the Supabase organization, and only a few messages an hour. Anyone else gets a code only after custom SMTP is set up in the same place.
 - `save_items` is a Postgres function in that project. The browser calls it directly with the signed-in user's token. NEW-71 in the extraction notes says why.

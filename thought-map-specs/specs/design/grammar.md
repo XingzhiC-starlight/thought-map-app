@@ -103,7 +103,7 @@ GRAM-030 — Toasts are one sentence or fragment with no period, often with an e
 
 ## Edge cases
 
-GRAM-031 — A control that needs a visible disabled state uses opacity and `cursor: default`, and it never greys its ink. The opacity is 0.3 for dock undo/redo and Reverse, 0.4 for Paste style, and 0.5 for Send sign-in link.
+GRAM-031 — A control that needs a visible disabled state uses opacity and `cursor: default`, and it never greys its ink. The opacity is 0.3 for dock undo/redo and Reverse, 0.4 for Paste style, and 0.5 for Send code and Continue.
 
 GRAM-032 — Where a user's own content is translucent (fill opacity), the chrome around it never follows: border and text stay opaque.
 

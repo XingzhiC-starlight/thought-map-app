@@ -1,28 +1,15 @@
-import { useState } from "react";
 import { Brand } from "./Brand";
+import { CodeForm, type CodeSteps } from "./CodeForm";
 
-type Step = { kind: "form"; failed: boolean } | { kind: "sent"; address: string };
-
-type Props = {
-  sendLink: (email: string) => Promise<{ ok: boolean }>;
-  continueWithGoogle: () => void;
-  /** ACCT-043: what happened to unsaved work when the session was lost. */
+type Props = CodeSteps & {
+  /** ACCT-002: null hides the button. */
+  continueWithGoogle: (() => void) | null;
+  /** ACCT-043: what happened to unsaved work when the session was lost; or that a link was dead (ACCT-006). */
   note?: string | null;
 };
 
 // ACCT-001 to ACCT-004, CDLG-020 and CDLG-021.
-export function SignIn({ sendLink, continueWithGoogle, note = null }: Props) {
-  const [email, setEmail] = useState("");
-  const [step, setStep] = useState<Step>({ kind: "form", failed: false });
-  const canSend = email.includes("@");
-
-  async function send() {
-    if (!canSend) return;
-    const address = email.trim();
-    const { ok } = await sendLink(address);
-    setStep(ok ? { kind: "sent", address } : { kind: "form", failed: true });
-  }
-
+export function SignIn({ send, check, continueWithGoogle, note = null }: Props) {
   return (
     <main className="signin">
       <Brand />
@@ -30,46 +17,19 @@ export function SignIn({ sendLink, continueWithGoogle, note = null }: Props) {
         <div className="dialog-title" id="signin-title">
           Sign in
         </div>
-        {step.kind === "sent" ? (
-          <>
-            <div className="dialog-body">
-              A sign-in link is on its way to {step.address}. Open it in this browser.
-            </div>
-            <div className="dialog-actions">
-              <button className="button" onClick={() => setStep({ kind: "form", failed: false })}>
-                Back
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="dialog-body">
-            </div>
-            {note && <div className="dialog-note">{note}</div>}
-            {step.failed && <div className="dialog-note">Couldn&apos;t send the link — try again in a minute.</div>}
-            <input
-              className="dialog-field"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              aria-label="Email"
-              autoFocus
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") void send();
-              }}
-            />
-            <div className="dialog-actions">
+        <CodeForm
+          send={send}
+          check={check}
+          intro={null}
+          note={note}
+          other={
+            continueWithGoogle && (
               <button className="button" onClick={continueWithGoogle}>
                 Continue with Google
               </button>
-              <button className="button dark" disabled={!canSend} onClick={() => void send()}>
-                Send sign-in link
-              </button>
-            </div>
-          </>
-        )}
+            )
+          }
+        />
       </div>
     </main>
   );

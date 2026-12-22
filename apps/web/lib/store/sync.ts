@@ -321,6 +321,11 @@ class CanvasOutboxImpl implements CanvasOutbox {
     return false;
   }
 
+  /** The canvas this outbox writes to has just been created on the server: what waited for it goes now. */
+  created(): void {
+    this.#schedule();
+  }
+
   /** ACCT-043: every waiting wave into the pending store, due or not. */
   stash(): Promise<void> {
     return this.#persist(true);
@@ -629,7 +634,8 @@ class CanvasOutboxImpl implements CanvasOutbox {
     if (this.engine.halted) return;
     // ACCT-071, ACCT-042: what is due is in the pending store before anything else is decided.
     await this.#persist(force);
-    if (this.#holds > 0) return;
+    // A new canvas's items wait for the canvas: the server refuses, for good, what it cannot place yet.
+    if (this.#holds > 0 || this.engine.creating(this.canvas)) return;
     if (!force && (this.#retryAt !== null && this.#retryAt > this.engine.clock.now())) return this.#schedule();
     if (!force && !this.engine.online) return;
     this.#retryAt = null;
@@ -1031,6 +1037,9 @@ class RecordOutboxImpl implements RecordOutbox {
     this.#retryAt = null;
     await this.#tick(true);
   }
+  creating(canvas: CanvasId): boolean {
+    return this.#slots.has(`create:${canvas}`);
+  }
   /** A canvas's rename or placement waits for its pending create: the server knows the canvas only after the insert. */
   #waits(slot: RecordSlot): boolean {
     const i = slot.key.indexOf(":");
@@ -1105,6 +1114,7 @@ class RecordOutboxImpl implements RecordOutbox {
     }
     this.#sink?.settle(change, outcome.answer);
     if (slot.dueAt === null) this.#slots.delete(slot.key);
+    if (change.op === "createCanvas") this.engine.created(change.canvas);
     await this.engine.pending.clear([mark]);
     this.engine.emit();
     return "ok";
@@ -1249,6 +1259,12 @@ class Engine implements SyncInternals {
   records(): RecordOutbox {
     return this.#records;
   }
+  creating(canvas: CanvasId): boolean {
+    return this.#records.creating(canvas);
+  }
+  created(canvas: CanvasId): void {
+    this.#outboxes.get(canvas)?.created();
+  }
   drains(): DrainImpl {
     return new DrainImpl(this);
   }
@@ -1279,14 +1295,12 @@ class Engine implements SyncInternals {
     const drain = this.drains();
     const byScope = new Map<string, PendingEntry[]>();
     for (const e of mine) (byScope.get(e.scope) ?? byScope.set(e.scope, []).get(e.scope)!).push(e);
+    this.#records.adopt(byScope.get("world") ?? [], drain); // first: a canvas whose create is pending is not gone
+    byScope.delete("world");
     for (const [scope, group] of byScope) {
-      if (scope === "world") {
-        this.#records.adopt(group, drain);
-        continue;
-      }
       const canvas = scope as CanvasId;
       const entry = world.canvases.find((c) => c.id === canvas);
-      if (!entry || entry.role === "viewer") {
+      if (entry ? entry.role === "viewer" : !this.creating(canvas)) {
         await this.pending.remove(group); // ACCT-073, ACCT-065: canvas gone or not editable, dropped silently
         continue;
       }

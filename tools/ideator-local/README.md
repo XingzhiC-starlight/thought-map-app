@@ -3,10 +3,10 @@
 A second, personal Ideator whose cards show up on the System Map by themselves (NEW-77).
 A card's title becomes a question's text; the rest of the card becomes that question's note.
 
-It is its own build of Ideator, made from the thought-map-ideator repository and run on its own
-folder (`~/Documents/Ideator Local`) with Ideator's `-CardsFolder` option, plus a small bridge that
-serves that folder to the map and asks Ideator Local to move the cards the map archives into Archive,
-and back out. Your everyday Ideator, its cards and its AI tools setup are untouched.
+It is its own build of Ideator, made from the thought-map-ideator repository, that keeps its cards in
+its own folder (`~/Documents/Ideator Local`), plus a small bridge that serves that folder to the map and
+asks Ideator Local to move the cards the map archives into Archive, and back out. Your everyday Ideator,
+its cards and its AI tools setup are untouched.
 
 ## Start it
 
@@ -22,11 +22,20 @@ stops it). The bridge logs to `~/Library/Logs/ideator-bridge.log`.
 Ideator Local is named Ideator Local, with a blue icon and its own bundle id, so you can tell the two
 apart in the Dock. `install` keeps a checkout of XingzhiC-starlight/thought-map-ideator and the app it
 builds in `~/Library/Application Support/Ideator Local`; run it again, with Ideator Local quit, to take
-a newer main (`IDEATOR_LOCAL_REF=<branch>` builds another branch). It never updates itself, and it never runs the installed Ideator. At every start it
-takes Ideator's settings, license included, so it can write; Ideator's own settings are only read. It
-is signed for this Mac only, so its first start after an install may ask once for access to the
-Documents folder. After pulling a change to the launcher or the bridge, quit Ideator Local, run
-`ideator-local.sh stop` and `make-app.sh`, then open the app again.
+a newer main (`IDEATOR_LOCAL_REF=<branch>` builds another branch). It never updates itself, and it never
+runs the installed Ideator. The first `install` copies Ideator's settings, license included, so that
+Ideator Local can write. After that its settings are its own, and Ideator's are only ever read. Ideator
+Local is signed for this Mac only, so its first start after an install may ask once for access to the
+Documents folder.
+
+You can also open Ideator Local itself, for example from the Dock or at login. It is the same copy that
+the launcher opens, but only the launcher starts the bridge. To have the bridge start with the Mac, add
+the launcher (`~/Applications/Ideator Local.app`) in **System Settings › General › Login Items**. Ideator
+Local's global shortcut starts out the same as Ideator's, so if you keep both open, change one of them in
+its Settings.
+
+After you pull a change to the launcher or the bridge, run `ideator-local.sh stop` and `make-app.sh`,
+then open the launcher again. You don't need to quit Ideator Local.
 
 ## Link a map
 

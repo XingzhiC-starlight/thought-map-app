@@ -181,7 +181,7 @@ function go() {
   free();
   if (step.do === "hang") return setInterval(() => {}, 1000);
   if (step.do === "exit") process.exit(3);
-  if (step.do === "move" || step.do === "move-then-error") move(process.argv[3], ids.filter((id) => !step.only || step.only.includes(id)), from, to);
+  if (step.do === "move" || step.do === "move-then-error") move(process.argv[3] ?? step.folder, ids.filter((id) => !step.only || step.only.includes(id)), from, to);
   const reply =
     step.do === "garbage" ? "Ideator says hi"
     : step.do === "error" || step.do === "move-then-error" ? JSON.stringify({ jsonrpc: "2.0", id: call.id, error: { code: -32601, message: "Unknown tool: move_cards" } })
@@ -205,7 +205,7 @@ async function withCards(files, plan, body) {
   const folder = await folderWith(files);
   const fake = await fakeHelper(plan);
   try {
-    await body({ folder, fake, helper: { path: fake.path, timeoutMs: 5000 } });
+    await body({ folder, fake, helper: { path: fake.path, args: ["-CardsFolder", folder], timeoutMs: 5000 } });
   } finally {
     await rm(folder, { recursive: true, force: true });
     await rm(fake.dir, { recursive: true, force: true });
@@ -338,8 +338,8 @@ test("a move that couldn't be asked is a failed call: a JSON-RPC error, an answe
       assert.match(result.failedCalls[0], why, mode);
     });
   }
-  await withCards({ [`Archive/Idea — ${A}.md`]: "# Idea\n" }, [{ do: "move" }], async ({ folder }) => {
-    const result = await unarchiveCards(folder, [{ ref: A, to: "current" }], { path: path.join(folder, "no-such-helper"), timeoutMs: 5000 });
+  await withCards({ [`Archive/Idea — ${A}.md`]: "# Idea\n" }, [{ do: "move" }], async ({ folder, helper }) => {
+    const result = await unarchiveCards(folder, [{ ref: A, to: "current" }], { ...helper, path: path.join(folder, "no-such-helper") });
     assert.deepEqual(result.refused, [{ ref: A, why: "stayed" }]);
     assert.match(result.failedCalls[0], /^archive to current: the helper didn't start: .*ENOENT/);
   });
@@ -357,9 +357,9 @@ test("the folder is read again after a move that couldn't be asked: a card Ideat
 });
 
 test("a helper that never answers is killed at the timeout, and its move is a failed call", async () => {
-  await withCards({ [`Idea — ${A}.md`]: "# Idea\n" }, [{ do: "hang" }], async ({ folder, fake }) => {
+  await withCards({ [`Idea — ${A}.md`]: "# Idea\n" }, [{ do: "hang" }], async ({ folder, fake, helper }) => {
     const started = Date.now();
-    const result = await archiveCards(folder, [A], { path: fake.path, timeoutMs: 400 });
+    const result = await archiveCards(folder, [A], { ...helper, timeoutMs: 400 });
     assert.ok(Date.now() - started < 3000);
     assert.deepEqual(result.refused, [{ ref: A, why: "stayed" }]);
     assert.deepEqual(result.failedCalls, ["current to archive: the helper gave no answer within 0.4 s"]);
@@ -439,6 +439,26 @@ test("the bridge's writes answer {archived|unarchived, refused} once the feed sh
       [["-CardsFolder", folder], call([A], "current", "archive")],
       [["-CardsFolder", folder], call([A], "archive", "backlog")],
     ]);
+  });
+});
+
+test("on Ideator Local's own folder the helper gets no arguments, with IDEATOR_FOLDER unset or naming it", async () => {
+  const files = { [`Documents/Ideator Local/Idea — ${A}.md`]: "# Idea\n", [`Documents/Ideator Local/Other — ${B}.md`]: "# Other\n" };
+  await withCards(files, [], async ({ folder: home, fake }) => {
+    const own = path.join(home, "Documents", "Ideator Local");
+    // A call with no arguments names no folder, so the plan does.
+    await writeFile(path.join(fake.dir, "plan.json"), JSON.stringify([{ do: "move", folder: own }]));
+    for (const [named, ref] of [[undefined, A], [own, B]]) {
+      const bridge = await startBridge(named, { HOME: home, IDEATOR_HELPER: fake.path });
+      try {
+        const res = await send(bridge.port, "POST", "/v1/archive", { refs: [ref] });
+        assert.deepEqual([res.status, JSON.parse(res.text)], [200, { archived: [ref], refused: [] }]);
+        assert.equal(await placeOf(bridge.port, ref), "archive");
+      } finally {
+        await bridge.stop();
+      }
+    }
+    assert.deepEqual((await fake.calls()).map((c) => c.argv), [[], []]);
   });
 });
 

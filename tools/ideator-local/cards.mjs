@@ -178,11 +178,11 @@ export async function readCards(folder) {
 
 const HANDOFF_REPLY_LIMIT = 1 << 20;
 
-function exchange({ path: helper, timeoutMs }, folder, line) {
+function exchange({ path: helper, args, timeoutMs }, line) {
   return new Promise((resolve) => {
     let child;
     try {
-      child = spawn(helper, ["-CardsFolder", folder], { stdio: ["pipe", "pipe", "pipe"] });
+      child = spawn(helper, args, { stdio: ["pipe", "pipe", "pipe"] });
     } catch (cause) {
       return resolve({ failed: `the helper didn't start: ${cause.message}` });
     }
@@ -224,9 +224,9 @@ function exchange({ path: helper, timeoutMs }, folder, line) {
   });
 }
 
-async function askMove(helper, folder, { ids, from, to }) {
+async function askMove(helper, { ids, from, to }) {
   const call = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "move_cards", arguments: { ids, from, to } } };
-  const answer = await exchange(helper, folder, JSON.stringify(call));
+  const answer = await exchange(helper, JSON.stringify(call));
   if (answer.failed) return { handled: false, text: answer.failed };
   let reply;
   try {
@@ -265,7 +265,7 @@ async function moveCards(folder, moves, done, helper) {
   const said = new Map();
   const failedCalls = [];
   for (const group of groups.values()) {
-    const answer = await askMove(helper, folder, group);
+    const answer = await askMove(helper, group);
     if (!answer.handled) failedCalls.push(`${group.from} to ${group.to}: ${answer.text}`);
     const text = answer.handled ? `Ideator answered ${JSON.stringify(answer.text)}` : answer.text;
     for (const id of group.ids) said.set(id, text);
@@ -286,7 +286,7 @@ async function moveCards(folder, moves, done, helper) {
 
 /**
  * NEW-85: asks Ideator to move the cards `refs` names from Current or Backlog into Archive. A card
- * already in Archive counts as archived and isn't asked for. `helper` is `{ path, timeoutMs }`.
+ * already in Archive counts as archived and isn't asked for. `helper` is `{ path, args, timeoutMs }`.
  */
 export async function archiveCards(folder, refs, helper) {
   const { moved, ...rest } = await moveCards(folder, refs.map((ref) => ({ ref, to: "archive" })), (place) => place === "archive", helper);

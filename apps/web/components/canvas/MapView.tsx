@@ -216,15 +216,16 @@ export function MapView() {
         } else ctl.selectEdges([id]);
         return;
       }
+      case "frame":
       case "tab": {
+        if (kind === "frame" && (e.shiftKey || e.metaKey || e.ctrlKey)) break; // NEW-83, FRAME-020
         const doc = hit!.dataset.id as DocId;
         ctl.selectFrame(doc);
         return startFrameMove(e, doc, p);
       }
-      default:
-        ctl.clearSelection();
-        return startMarquee(e, p);
     }
+    ctl.clearSelection();
+    return startMarquee(e, p);
   };
 
   // ---- gesture helpers ----
@@ -535,6 +536,7 @@ export function MapView() {
         onDoubleClick={onDoubleClick}
       >
         <div className="world" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transition: s.nudging ? "transform 180ms cubic-bezier(0.2,0,0,1)" : "none" }}>
+          {mapEditable && <FrameBodies view={view} s={s} />}
           <Frames view={view} s={s} editable={mapEditable} />
           <Edges view={view} s={s} selected={selectedEdges} editable={mapEditable} />
           {nodes.map((n) => {
@@ -574,6 +576,22 @@ export function MapView() {
 }
 
 // ---- frames (FRAME-012, COMP-054) ----
+
+/** NEW-83, FRAME-020, COMP-054. */
+function FrameBodies({ view, s }: { view: CanvasView; s: ShellState }) {
+  const g = s.gesture;
+  const cursor = g !== null && g.kind !== "frameMove" ? undefined : s.tool !== "select" ? "crosshair" : "move";
+  const bodies = framesInOrder(view)
+    .map((d) => ({ id: d.id, f: displayFrame(view, d.id, g)! }))
+    .sort((a, b) => b.f.w * b.f.h - a.f.w * a.f.h);
+  return (
+    <>
+      {bodies.map(({ id, f }) => (
+        <div key={id} className="frame-body" data-kind="frame" data-id={id} style={{ left: f.x, top: f.y, width: f.w, height: f.h, cursor }} />
+      ))}
+    </>
+  );
+}
 
 function Frames({ view, s, editable }: { view: CanvasView; s: ShellState; editable: boolean }) {
   const ctl = useCtl();

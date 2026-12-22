@@ -144,6 +144,12 @@ body {
   outline-color: var(--accent);
 }
 
+/* NEW-83 */
+.frame-body {
+  position: absolute;
+  pointer-events: auto;
+}
+
 /* NEW-79 */
 .frame-hit {
   position: absolute;

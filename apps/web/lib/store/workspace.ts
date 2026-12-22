@@ -127,7 +127,9 @@ export function holdWorld(loaded: World, sync: Sync): WorldStore {
  */
 export async function openWorld(sync: Sync): Promise<{ readonly world: WorldStore; readonly landing: CanvasId | null }> {
   const s = sync[internals];
-  const loaded = await loadWorld(s.client, s.user); // ACCT-020: one round; throws on malformed data
+  // ACCT-020: one round; throws on malformed data. ACCT-037: another user's session would read it as empty, and replay
+  // would then drop this user's pending changes.
+  const loaded = await s.asUser(loadWorld(s.client, s.user));
   const landing = landingCanvas(loaded); // WS-001
   await s.replay(loaded, landing); // ACCT-073
   return { world: new WorldHolder(loaded, sync), landing };

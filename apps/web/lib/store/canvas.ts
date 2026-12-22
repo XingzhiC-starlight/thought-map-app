@@ -184,7 +184,7 @@ class Session implements CanvasSession {
     const resume = session.#outbox.holdSends(); // ACCT-017, ACCT-073: catch up before this canvas sends
     const live = session.#listen(); // ACCT-027, ACCT-018: live rows start now and wait in a buffer
     try {
-      const rows = await readCanvasItems(s.client, id); // keyset-paged; ACCT-063: malformed data throws
+      const rows = await s.asUser(readCanvasItems(s.client, id)); // keyset-paged; ACCT-063: malformed data throws
       if (!s.isCurrent(token)) throw new CanvasSuperseded();
       session.#receive(rows);
       await s.adoptFor(id); // ACCT-027, ACCT-073: this canvas's pending entries laid over before the first render
@@ -453,7 +453,7 @@ class Session implements CanvasSession {
   /** ACCT-017: the whole canvas again; the merge makes the re-read harmless. */
   async #catchUp(): Promise<void> {
     if (this.#closed) return;
-    const rows = await readCanvasItems(this.sync.client, this.id);
+    const rows = await this.sync.asUser(readCanvasItems(this.sync.client, this.id));
     this.#receive(rows);
   }
   /** Opens the live feed into a buffer that `flush` releases (ACCT-027). Rows go to #receive. */

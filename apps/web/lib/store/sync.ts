@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { failureOf, type Failure } from "@/lib/failure";
 import { sendAct, type Answer, type Collision, type Inbound, type OutgoingWrite } from "@/lib/items";
 import {
   NO_VERSION,
@@ -80,6 +81,8 @@ export interface SyncDeps {
   readonly client: SupabaseClient;
   /** The signed-in session; only the user id is read. */
   readonly session: { readonly user: { readonly id: string } };
+  /** ACCT-037: the guest whose canvases moved into this account, so its pending changes move too. */
+  readonly movedFrom?: string | null;
   readonly notify: (notice: Notice) => void;
   /** Defaults to Date.now and setTimeout. */
   readonly clock?: Clock;
@@ -97,13 +100,18 @@ export interface Sync {
   /** For the status word (ACCT-040) and for whether Sign out asks first (ACCT-031: `unsaved`). */
   state(): SaveState;
   subscribe(listener: () => void): () => void;
+  /** Sends everything unsaved now. True once nothing is unsaved, false when saving is failing or offline. */
+  settled(): Promise<boolean>;
   /**
    * ACCT-031, ACCT-074: halts saving, empties this user's pending entries, then signs this browser
    * out (local scope). The engine's own auth listener knows this SIGNED_OUT was asked for, so it is
    * never mistaken for a lost session. Also the last step after `delete_account()` (ACCT-032).
    */
   signOut(): Promise<void>;
-  /** Unmount (StrictMode runs boot twice, reloads): halts, keeps the pending store, releases the writer lock. Idempotent. */
+  /**
+   * Unmount (StrictMode runs boot twice) and a change of user (ACCT-037): halts, moves what sits in a debounce
+   * window into the pending store, releases the writer lock. Idempotent.
+   */
   stop(): Promise<void>;
   readonly [internals]: SyncInternals;
 }
@@ -130,6 +138,8 @@ export interface SyncInternals {
   liveState(state: LiveState | null): void;
   /** Ends every outbox's sending and notifies the app (ACCT-043). */
   sessionLost(): void;
+  /** ACCT-037: what was read under this user's session. Throws when the browser has changed user meanwhile. */
+  asUser<T>(read: Promise<T>): Promise<T>;
 }
 
 /** An Edit with its item's kind, which the session resolves from what it has received or created. */
@@ -697,7 +707,7 @@ class CanvasOutboxImpl implements CanvasOutbox {
     if (flights.length === 0) return "none";
     await this.engine.pending.write(puts, removes);
     for (const f of flights) f.wave.drain?.take();
-    const outcome = await sendAct(this.engine.client, this.canvas, writer, flights.map((f) => f.write));
+    const outcome = await this.engine.vouch(await sendAct(this.engine.client, this.canvas, writer, flights.map((f) => f.write)));
     if (!outcome.ok) {
       for (const f of flights) {
         // Back into the queue ahead of anything newer, state intact, bases unchanged (ACCT-041).
@@ -1095,7 +1105,7 @@ class RecordOutboxImpl implements RecordOutbox {
     const mark: SentMark = { user: this.engine.user, scope: "world", item: slot.key, group: "*", writer, seq };
     await this.engine.pending.write([this.#entryOf(slot, change, seq, writer, base)], []);
     slot.drain?.take();
-    const outcome = await sendWorldChange(this.engine.client, writer, change, base);
+    const outcome = await this.engine.vouch(await sendWorldChange(this.engine.client, writer, change, base));
     // ACCT-017, ACCT-073: a replayed rename someone else beat counts toward the toast like any refused group.
     if (outcome.ok && outcome.answer.kind === "conflict") slot.drain?.discarded(slot.key);
     slot.drain?.answered();
@@ -1146,6 +1156,7 @@ class Engine implements SyncInternals {
   readonly #cleanups: (() => void)[] = [];
   /** The Web Lock releases: this tab's writer and every writer it adopted. Released on stop, and when saving halts. */
   readonly #locks: (() => void)[] = [];
+  #stashed: Promise<unknown> = Promise.resolve();
   #seq = 0;
   #live: LiveState | null = null;
   #current: { token: symbol; close: () => void } | null = null;
@@ -1161,11 +1172,12 @@ class Engine implements SyncInternals {
     if (deps.pending) this.pending = deps.pending;
   }
 
-  async start(given: PendingStore | undefined): Promise<void> {
+  async start(given: PendingStore | undefined, movedFrom: string | null): Promise<void> {
     await this.#holdLock(this.writer);
     // ACCT-076: a store that fails later (quota, a dropped connection) degrades to memory and saving goes on.
     this.pending = degrading(given ?? (await openPendingStore()));
-    await this.pending.purge(this.user); // ACCT-061, ACCT-074
+    // ACCT-061, ACCT-074, ACCT-037. Not after another tab has changed the user: this would delete the new user's entries.
+    if (!(await this.#sessionFailure())) await this.pending.purge(this.user, movedFrom as UserId | null);
     if (typeof window !== "undefined") {
       this.online = navigator.onLine;
       const on = (name: string, fn: (e: Event) => void) => {
@@ -1344,13 +1356,51 @@ class Engine implements SyncInternals {
     for (const l of this.#listeners) l();
   }
 
+  async settled(): Promise<boolean> {
+    await Promise.all([this.#records.flushNow(), ...[...this.#outboxes.values()].map((o) => o.flushNow())]);
+    return new Promise((resolve) => {
+      const check = () => {
+        const { unsaved, retrying, online, halted } = this.state();
+        if (unsaved && !retrying && online && !halted) return;
+        unsubscribe();
+        resolve(!unsaved);
+      };
+      const unsubscribe = this.subscribe(check);
+      check();
+    });
+  }
+
+  /** Why the session in this browser no longer speaks for this user, or null while it does. */
+  async #sessionFailure(): Promise<Failure | null> {
+    const { data, error } = await this.client.auth.getSession();
+    if (error) return failureOf(error);
+    return data.session?.user.id === this.user ? null : "session";
+  }
+  /**
+   * ACCT-037: a request carries whichever session the browser holds when it leaves, and another tab may have
+   * changed the user by then. An answer counts only while the session is still this user's. Any other is a
+   * failure, so the change stays pending where a refusal would drop it.
+   */
+  async vouch<T>(outcome: T): Promise<T | { readonly ok: false; readonly failure: Failure }> {
+    const failure = await this.#sessionFailure();
+    return failure ? { ok: false, failure } : outcome;
+  }
+  async asUser<T>(read: Promise<T>): Promise<T> {
+    const result = await read;
+    if (await this.#sessionFailure()) throw new Error("the session is no longer this user's");
+    return result;
+  }
+
+  /** What sits in a debounce window goes into the pending store, so the next boot replays it (ACCT-043, ACCT-037). */
+  #stash(): Promise<unknown> {
+    if (this.#signingOut) return this.#stashed; // ACCT-074: signing out has just emptied the store
+    return (this.#stashed = Promise.allSettled([this.#stashed, this.#records.stash(), ...[...this.#outboxes.values()].map((o) => o.stash())]));
+  }
   sessionLost(): void {
     if (this.halted) return;
     const unsaved = this.state().unsaved;
     this.halted = true;
-    // What sat in a debounce window goes into the store too, so signing in again replays it (ACCT-043);
-    // then the writer locks go, so the next tab can adopt it all.
-    void Promise.allSettled([this.#records.stash(), ...[...this.#outboxes.values()].map((o) => o.stash())]).then(() => this.#releaseLocks());
+    void this.#stash().then(() => this.#releaseLocks()); // the locks go last, so the next tab can adopt it all
     this.emit();
     this.notify({ kind: "sessionLost", pending: !unsaved ? "none" : this.pending.durable ? "kept" : "lost" });
   }
@@ -1370,6 +1420,7 @@ class Engine implements SyncInternals {
     this.halted = true;
     this.#current?.close();
     for (const cleanup of this.#cleanups.splice(0)) cleanup();
+    await this.#stash();
     this.#releaseLocks();
     this.pending.close();
     this.emit();
@@ -1387,10 +1438,11 @@ class Engine implements SyncInternals {
  */
 export async function startSync(deps: SyncDeps): Promise<Sync> {
   const engine = new Engine(deps);
-  await engine.start(deps.pending);
+  await engine.start(deps.pending, deps.movedFrom ?? null);
   return {
     state: () => engine.state(),
     subscribe: (l) => engine.subscribe(l),
+    settled: () => engine.settled(),
     signOut: () => engine.signOut(),
     stop: () => engine.stop(),
     [internals]: engine,

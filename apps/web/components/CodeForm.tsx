@@ -117,7 +117,8 @@ export function CodeForm({ send, check, intro, note = null, address: given = "",
   return (
     <>
       <div className="dialog-body">
-        Enter the code we sent to {address}.{!inWebView() && " You can also open the link in that email in this browser."}
+        {/* The hosted project's own mail holds a link and no code, until custom SMTP lets its templates be edited. */}
+        {inWebView() ? `Enter the code we sent to ${address}.` : `We sent an email to ${address}. Open its link in this browser, or enter its code here.`}
       </div>
       {news && (
         <div className={news.failed ? "dialog-note" : "dialog-body"} role={news.failed ? "alert" : "status"}>

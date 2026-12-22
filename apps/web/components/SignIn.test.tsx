@@ -62,7 +62,7 @@ it("Enter sends to the trimmed address and asks for the code, and Back keeps the
   const { user, send } = signIn();
   await user.type(email(), "  mei@example.com {Enter}");
   expect(send).toHaveBeenCalledWith("mei@example.com");
-  expect(await screen.findByText("Enter the code we sent to mei@example.com. You can also open the link in that email in this browser.")).toBeTruthy();
+  expect(await screen.findByText("We sent an email to mei@example.com. Open its link in this browser, or enter its code here.")).toBeTruthy();
   expect(document.activeElement).toBe(code());
   expect(code().autocomplete).toBe("one-time-code");
   expect(code().inputMode).toBe("numeric");

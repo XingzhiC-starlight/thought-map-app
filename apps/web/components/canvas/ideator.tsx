@@ -1,17 +1,17 @@
 import "./notes.css";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { archiveCards, feedWatch, unarchiveCards, type CardFeed, type FeedState } from "@/lib/connectors/feed";
+import { archiveCards, feedWatch, unarchiveCards, type CardFeed, type CardSource, type FeedState } from "@/lib/connectors/feed";
 import { archiveMoves, filedAfter, runImport, type ImportResult, type ImportTarget } from "@/lib/connectors/importer";
-import { bridgeUrl, linkCanvas, linkedCanvas, loadFiled, saveFiled, seenLedger, subscribeLink } from "@/lib/connectors/local";
+import { cardSource, linkCanvas, linkedCanvas, loadFiled, saveFiled, seenLedger, selfLink, subscribeLink } from "@/lib/connectors/local";
 import type { ItemFields, NodeId, PositionKey } from "@/lib/model";
 import { useOutside } from "./Chrome";
 import { useCtl, type Controller } from "./controller";
 import { archiveOf, docOf, planArchive, questionFields } from "./ops";
 
 // NEW-77: this computer's Ideator cards become questions on the one map this browser links. The pill
-// in the map's corner shows the bridge and links or unlinks the map; while the map shows, its tab
-// imports. Mounted in the map region, so a presentation pauses imports and they catch up after.
-// NEW-85, NEW-86
+// in the map's corner shows whether they are coming and links or unlinks the map; while the map
+// shows, its tab imports. Mounted in the map region, so a presentation pauses imports and they catch
+// up after. NEW-85, NEW-86, NEW-89
 
 const OFF: FeedState = { status: "offline", feed: null };
 const offSnapshot = () => OFF;
@@ -20,8 +20,8 @@ const RETRY_MS = 3000;
 /** NEW-85: how long the map is left still before its archive is compared with the feed. */
 const SETTLE_MS = 400;
 
-function useFeed(base: string | null): FeedState {
-  const watch = base ? feedWatch(base) : null;
+function useFeed(from: CardSource | null): FeedState {
+  const watch = from ? feedWatch(from) : null;
   return useSyncExternalStore(watch ? watch.subscribe : offSubscribe, watch ? watch.get : offSnapshot);
 }
 
@@ -135,6 +135,18 @@ function useImport(ctl: Controller, feed: CardFeed | null, on: boolean): ImportR
   return on ? last : null;
 }
 
+/** NEW-89: looked at again when the map changes, since its questions can arrive after the feed. */
+function useSelfLink(ctl: Controller, from: CardSource | null, feed: CardFeed | null): void {
+  useEffect(() => {
+    if (!from || !feed) return;
+    const check = () => {
+      if (ctl.canEdit()) selfLink(from, ctl.session.id, ctl.view(), feed);
+    };
+    check();
+    return ctl.session.subscribe(check);
+  }, [ctl, from, feed]);
+}
+
 /** NEW-85, NEW-86, DEL-025, DEL-051 */
 class ArchiveSync {
   #feed: CardFeed | null = null;
@@ -145,7 +157,7 @@ class ArchiveSync {
 
   constructor(
     readonly ctl: Controller,
-    readonly base: string,
+    readonly from: CardSource,
   ) {}
 
   feed(feed: CardFeed | null): void {
@@ -166,8 +178,8 @@ class ArchiveSync {
     const refs = moves.toArchive.filter((r) => !this.#refused.has(r) && !asked.has(r));
     if (refs.length === 0 && moves.toUnarchive.length === 0) return saveFiled(canvas, source, moves.filed);
     this.#sending = true;
-    const archived = refs.length > 0 ? await archiveCards(this.base, refs) : { refused: [] };
-    const unarchived = moves.toUnarchive.length > 0 ? await unarchiveCards(this.base, moves.toUnarchive) : { refused: [] };
+    const archived = refs.length > 0 ? await archiveCards(this.from, refs) : { refused: [] };
+    const unarchived = moves.toUnarchive.length > 0 ? await unarchiveCards(this.from, moves.toUnarchive) : { refused: [] };
     this.#sending = false;
     this.#last = archived && unarchived ? { feed, failed: false, asked: new Set([...asked, ...refs]) } : { feed, failed: true };
     for (const r of archived?.refused ?? []) this.#refused.add(r);
@@ -181,8 +193,8 @@ class ArchiveSync {
   }
 }
 
-function useArchiveSync(ctl: Controller, base: string | null, feed: CardFeed | null, on: boolean): void {
-  const [sync] = useState(() => (base ? new ArchiveSync(ctl, base) : null));
+function useArchiveSync(ctl: Controller, from: CardSource | null, feed: CardFeed | null, on: boolean): void {
+  const [sync] = useState(() => (from ? new ArchiveSync(ctl, from) : null));
   useEffect(() => {
     if (!on || !sync) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -216,13 +228,14 @@ function arrived(ctl: Controller, created: readonly NodeId[], moved: readonly No
 
 export function IdeatorConnector() {
   const ctl = useCtl();
-  const [base] = useState(bridgeUrl);
+  const [from] = useState(cardSource);
   const link = useSyncExternalStore(subscribeLink, linkedCanvas, () => null);
-  const linked = base !== null && link === ctl.session.id;
-  const { status, feed } = useFeed(base);
+  const linked = from !== null && link === ctl.session.id;
+  const { status, feed } = useFeed(from);
+  useSelfLink(ctl, from, feed);
   const leader = useLeader(ctl.session.id, linked);
   const last = useImport(ctl, feed, linked && leader);
-  useArchiveSync(ctl, base, feed, linked && leader);
+  useArchiveSync(ctl, from, feed, linked && leader);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -233,7 +246,7 @@ export function IdeatorConnector() {
     ctl.menuEscapes.add(esc);
     return () => void ctl.menuEscapes.delete(esc);
   }, [open, ctl]);
-  if (!base) return null;
+  if (!from) return null;
 
   const name = feed?.source.name ?? "Ideator";
   const count = feed?.cards.length ?? 0;

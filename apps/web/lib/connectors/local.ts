@@ -1,10 +1,11 @@
-import type { CanvasId, DocId, NodeId } from "@/lib/model";
+import type { CanvasId, CanvasView, DocId, NodeId } from "@/lib/model";
+import type { AppChannel, CardFeed, CardSource } from "./feed";
 import type { Ledger } from "./importer";
 
-// NEW-77: what one browser remembers about its connector: where the bridge is, which map it feeds,
-// and which cards it has imported. Per browser on purpose: the bridge runs on this computer, so the
-// link belongs to it, not to the account. Nothing here is a secret.
-// NEW-86
+// NEW-77: where this browser's cards come from, and what it remembers about them: which map they
+// feed and which cards it has imported. Per browser on purpose: the cards are on this computer, so
+// the link belongs to it, not to the account. Nothing here is a secret.
+// NEW-86, NEW-89
 
 const BRIDGE = "thought-map:ideator:bridge";
 const LINK = "thought-map:ideator:link";
@@ -30,17 +31,15 @@ const write = (key: string, value: string | null): void => {
   }
 };
 
-let bridge: string | null | undefined;
 /**
  * The bridge's address, or null while the connector is off. A build sets VITE_IDEATOR_BRIDGE to turn
  * it on for every visit; otherwise one browser opts in by opening the app with ?ideator=on (and out
  * with ?ideator=off), so no other visitor's browser ever reaches for this computer's ports. Only a
  * loopback address is accepted, so a link can point the app at nothing but the visitor's own machine.
  */
-export function bridgeUrl(): string | null {
-  if (bridge !== undefined) return bridge;
+function bridgeUrl(): string | null {
   const built = import.meta.env.VITE_IDEATOR_BRIDGE;
-  if (typeof built === "string" && LOOPBACK.test(built)) return (bridge = built);
+  if (typeof built === "string" && LOOPBACK.test(built)) return built;
   const url = new URL(location.href);
   const flag = url.searchParams.get("ideator");
   if (flag === "on" || flag === "off") {
@@ -49,17 +48,40 @@ export function bridgeUrl(): string | null {
     history.replaceState(history.state, "", url);
   }
   const stored = read(BRIDGE);
-  return (bridge = stored && LOOPBACK.test(stored) ? stored : null);
+  return stored && LOOPBACK.test(stored) ? stored : null;
+}
+
+let source: CardSource | null | undefined;
+/** NEW-89: the app this page runs in, else this browser's bridge (NEW-77 (2)), else null while the connector is off. */
+export function cardSource(): CardSource | null {
+  if (source !== undefined) return source;
+  const app = (globalThis as { webkit?: { messageHandlers?: { ideator?: AppChannel } } }).webkit?.messageHandlers?.ideator;
+  if (app) return (source = { kind: "app", app });
+  const base = bridgeUrl();
+  return (source = base === null ? null : { kind: "loopback", base });
 }
 
 const linkListeners = new Set<() => void>();
-/** The canvas this browser's bridge feeds, if any. */
+/** The canvas this browser's cards feed, if any. */
 export function linkedCanvas(): CanvasId | null {
-  return read(LINK) as CanvasId | null;
+  return (read(LINK) || null) as CanvasId | null;
 }
+/** NEW-89: no canvas is stored as "", a choice, which a browser that never made one doesn't have. */
 export function linkCanvas(canvas: CanvasId | null): void {
-  write(LINK, canvas);
+  write(LINK, canvas ?? "");
   for (const l of linkListeners) l();
+}
+/**
+ * NEW-89: in the app, where no choice was ever made, a map that already holds one of the feed's cards
+ * links itself. Matched on the card as well as the source: every Ideator Local has the same source
+ * id, and a map someone else shared must not take this one's cards.
+ */
+export function selfLink(from: CardSource, canvas: CanvasId, view: CanvasView, feed: CardFeed): void {
+  if (from.kind !== "app" || read(LINK) !== null) return;
+  const refs = new Set(feed.cards.map((c) => c.ref));
+  for (const { type, origin } of view.nodes.values()) {
+    if (type === "question" && origin?.source === feed.source.id && refs.has(origin.ref)) return linkCanvas(canvas);
+  }
 }
 export function subscribeLink(listener: () => void): () => void {
   linkListeners.add(listener);

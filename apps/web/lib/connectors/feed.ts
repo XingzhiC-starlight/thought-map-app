@@ -1,9 +1,9 @@
 import type { Mark } from "@/lib/model";
 
-// NEW-77: the card feed, version 1, as a local connector serves it (tools/ideator-local/bridge.mjs).
-// Source-neutral: any connector that serves this shape imports the same way. NEW-85, NEW-86. Parsed
-// at the boundary like every other input (ACCT-021): a malformed card is skipped, a malformed feed is
-// dropped whole.
+// NEW-77: the card feed, version 1, as a local connector serves it (tools/ideator-local/bridge.mjs,
+// or the Ideator Local app the page runs in). Source-neutral: any connector that serves this shape
+// imports the same way. NEW-85, NEW-86, NEW-89. Parsed at the boundary like every other input
+// (ACCT-021): a malformed card is skipped, a malformed feed is dropped whole.
 
 export type FeedBlock =
   | { readonly kind: "p"; readonly text: string; readonly marks: readonly Mark[] }
@@ -107,6 +107,17 @@ export function tidyMarks(marks: readonly Mark[]): Mark[] {
   return out.sort((a, b) => a.start - b.start || a.end - b.end || (a.kind < b.kind ? -1 : 1));
 }
 
+// ---- where the cards come from ----
+
+/** NEW-89: the message handler Ideator Local gives the page it shows. */
+export interface AppChannel {
+  postMessage(
+    message: { readonly call: "cards"; readonly after: number | null } | { readonly call: "archive" | "unarchive"; readonly body: string },
+  ): Promise<unknown>;
+}
+
+export type CardSource = { readonly kind: "app"; readonly app: AppChannel } | { readonly kind: "loopback"; readonly base: string };
+
 // ---- the live feed ----
 
 export type FeedStatus = "connecting" | "online" | "offline";
@@ -117,25 +128,51 @@ export interface FeedState {
 }
 
 /**
- * One EventSource per tab and bridge, shared by every subscriber and closed a moment after the last
- * one leaves. The bridge sends the whole feed on connect and again after each change.
+ * One run of the feed's JSON from a source: the whole feed at once and again after each change, until
+ * it is stopped. `lost` says whether the run is over, so that another has to be started.
  */
+function listen(from: CardSource, receive: (json: string) => void, lost: (over: boolean) => void): () => void {
+  if (from.kind === "loopback") {
+    const events = new EventSource(`${from.base}/v1/events`);
+    events.addEventListener("cards", (e) => receive((e as MessageEvent<string>).data));
+    // A dropped connection retries by itself; a refused one (CLOSED) is over.
+    events.onerror = () => lost(events.readyState === EventSource.CLOSED);
+    return () => events.close();
+  }
+  // NEW-89: each ask waits until the app has a version other than `after`.
+  let stopped = false;
+  void (async () => {
+    let after: number | null = null;
+    for (;;) {
+      const reply: unknown = await from.app.postMessage({ call: "cards", after }).catch(() => null);
+      if (stopped) return;
+      if (!isRecord(reply) || typeof reply.version !== "number" || typeof reply.feed !== "string") return lost(true);
+      after = reply.version;
+      receive(reply.feed);
+    }
+  })();
+  return () => {
+    stopped = true;
+  };
+}
+
+/** One run per tab and source, shared by every subscriber and stopped a moment after the last one leaves. */
 class FeedWatch {
   #state: FeedState = { status: "connecting", feed: null };
   readonly #listeners = new Set<() => void>();
-  #source: EventSource | null = null;
+  #stop: (() => void) | null = null;
   #retry: ReturnType<typeof setTimeout> | null = null;
   #idle: ReturnType<typeof setTimeout> | null = null;
   #delay = 2000;
 
-  constructor(readonly base: string) {}
+  constructor(readonly from: CardSource) {}
 
   readonly get = (): FeedState => this.#state;
   readonly subscribe = (listener: () => void): (() => void) => {
     this.#listeners.add(listener);
     if (this.#idle) clearTimeout(this.#idle);
     this.#idle = null;
-    if (!this.#source && !this.#retry) this.#open();
+    if (!this.#stop && !this.#retry) this.#open();
     return () => {
       this.#listeners.delete(listener);
       if (this.#listeners.size === 0) this.#idle = setTimeout(() => this.#close(), 1000);
@@ -150,47 +187,49 @@ class FeedWatch {
   }
   #open(): void {
     this.#retry = null;
-    const source = new EventSource(`${this.base}/v1/events`);
-    this.#source = source;
-    source.addEventListener("cards", (e) => {
-      let feed: CardFeed | null = null;
-      try {
-        feed = parseFeed(JSON.parse((e as MessageEvent<string>).data));
-      } catch {
-        feed = null;
-      }
-      if (!feed) {
-        console.warn("The card feed was malformed and is ignored (NEW-77).");
-        return;
-      }
-      this.#delay = 2000;
-      this.#set({ status: "online", feed });
-    });
-    source.onerror = () => {
-      this.#set({ status: "offline" });
-      // A dropped connection retries by itself; a refused one (CLOSED) is reopened here, backing off.
-      if (source.readyState === EventSource.CLOSED) {
-        source.close();
-        this.#source = null;
-        this.#retry = setTimeout(() => this.#open(), this.#delay);
-        this.#delay = Math.min(30000, this.#delay * 2);
-      }
-    };
+    this.#stop = listen(
+      this.from,
+      (json) => this.#receive(json),
+      (over) => this.#lost(over),
+    );
+  }
+  #receive(json: string): void {
+    let feed: CardFeed | null = null;
+    try {
+      feed = parseFeed(JSON.parse(json));
+    } catch {
+      feed = null;
+    }
+    if (!feed) {
+      console.warn("The card feed was malformed and is ignored (NEW-77).");
+      return;
+    }
+    this.#delay = 2000;
+    this.#set({ status: "online", feed });
+  }
+  #lost(over: boolean): void {
+    this.#set({ status: "offline" });
+    if (!over) return;
+    // Started again here, backing off.
+    this.#stop?.();
+    this.#stop = null;
+    this.#retry = setTimeout(() => this.#open(), this.#delay);
+    this.#delay = Math.min(30000, this.#delay * 2);
   }
   #close(): void {
     this.#idle = null;
     if (this.#retry) clearTimeout(this.#retry);
     this.#retry = null;
-    this.#source?.close();
-    this.#source = null;
+    this.#stop?.();
+    this.#stop = null;
     this.#state = { status: "connecting", feed: null };
   }
 }
 
-const watches = new Map<string, FeedWatch>();
-export function feedWatch(base: string): FeedWatch {
-  let w = watches.get(base);
-  if (!w) watches.set(base, (w = new FeedWatch(base)));
+const watches = new Map<CardSource, FeedWatch>();
+export function feedWatch(from: CardSource): FeedWatch {
+  let w = watches.get(from);
+  if (!w) watches.set(from, (w = new FeedWatch(from)));
   return w;
 }
 
@@ -207,11 +246,19 @@ export interface MoveReply {
   readonly refused: readonly string[];
 }
 
-async function post(base: string, path: string, body: object): Promise<MoveReply | null> {
+/** A move's answer as the source gives it, or null when the move did nothing to count on. */
+async function ask(from: CardSource, call: "archive" | "unarchive", body: string): Promise<unknown> {
+  if (from.kind === "app") {
+    const reply = await from.app.postMessage({ call, body });
+    return typeof reply === "string" ? JSON.parse(reply) : null;
+  }
+  const res = await fetch(`${from.base}/v1/${call}`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+  return res.ok ? res.json() : null;
+}
+
+async function move(from: CardSource, call: "archive" | "unarchive", body: object): Promise<MoveReply | null> {
   try {
-    const res = await fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!res.ok) return null;
-    const raw: unknown = await res.json();
+    const raw = await ask(from, call, JSON.stringify(body));
     if (!isRecord(raw) || !Array.isArray(raw.refused)) return null;
     return { refused: raw.refused.flatMap((r) => (isRecord(r) && typeof r.ref === "string" ? [r.ref] : [])) };
   } catch {
@@ -220,7 +267,7 @@ async function post(base: string, path: string, body: object): Promise<MoveReply
 }
 
 /** NEW-85 */
-export const archiveCards = (base: string, refs: readonly string[]) => post(base, "/v1/archive", { refs });
+export const archiveCards = (from: CardSource, refs: readonly string[]) => move(from, "archive", { refs });
 
 /** NEW-86 */
-export const unarchiveCards = (base: string, cards: readonly Unarchive[]) => post(base, "/v1/unarchive", { cards: cards.map(({ ref, to }) => ({ ref, to })) });
+export const unarchiveCards = (from: CardSource, cards: readonly Unarchive[]) => move(from, "unarchive", { cards: cards.map(({ ref, to }) => ({ ref, to })) });

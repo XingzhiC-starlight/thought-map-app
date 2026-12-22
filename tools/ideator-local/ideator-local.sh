@@ -30,7 +30,9 @@ start_bridge() {
   IDEATOR_BRIDGE_PORT="$PORT" IDEATOR_HELPER="$COPY/Contents/Helpers/ideator-mcp" \
     nohup "$NODE" "$HERE/bridge.mjs" >>"$LOG" 2>&1 &
   disown
-  for _ in {1..20}; do bridge_up && return; sleep 0.1; done
+  # Ten seconds: node starts slowly right after login, and a first start waits for the answer to
+  # macOS's question about the Documents folder.
+  for _ in {1..100}; do bridge_up && return; sleep 0.1; done
   echo "The bridge didn't start; see $LOG" >&2
   return 1
 }
@@ -94,6 +96,6 @@ if ! installed; then
   echo "[ideator-local] Ideator Local isn't installed at $COPY: run ideator-local.sh install" | tee -a "$LOG" >&2
   exit 1
 fi
-# With no arguments this is Ideator Local's normal run, on its own folder. macOS brings a running
-# copy forward instead of starting a second one.
+# Without arguments Ideator Local runs on its own folder, and macOS brings a running copy forward
+# instead of starting a second one.
 open "$COPY"

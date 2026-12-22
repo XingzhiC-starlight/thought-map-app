@@ -24,13 +24,15 @@ apart in the Dock. `install` keeps a checkout of XingzhiC-starlight/thought-map-
 builds in `~/Library/Application Support/Ideator Local`; run it again, with Ideator Local quit, to take
 a newer main (`IDEATOR_LOCAL_REF=<branch>` builds another branch). It never updates itself, and it never
 runs the installed Ideator. The first `install` copies Ideator's settings, license included, so that
-Ideator Local can write. After that its settings are its own. The launcher only reads Ideator's settings. It
-is signed for this Mac only, so its first start after an install may ask once for access to the Documents
-folder.
+Ideator Local can write. After that its settings are its own, and Ideator's are only ever read. Ideator
+Local is signed for this Mac only, so its first start after an install may ask once for access to the
+Documents folder.
 
 You can also open Ideator Local itself, for example from the Dock or at login. It is the same copy that
 the launcher opens, but only the launcher starts the bridge. To have the bridge start with the Mac, add
-the launcher (`~/Applications/Ideator Local.app`) in **System Settings › General › Login Items**.
+the launcher (`~/Applications/Ideator Local.app`) in **System Settings › General › Login Items**. Ideator
+Local's global shortcut starts out the same as Ideator's, so if you keep both open, change one of them in
+its Settings.
 
 After you pull a change to the launcher or the bridge, run `ideator-local.sh stop` and `make-app.sh`,
 then open the launcher again. You don't need to quit Ideator Local.

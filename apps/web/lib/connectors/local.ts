@@ -1,13 +1,15 @@
-import type { CanvasId } from "@/lib/model";
+import type { CanvasId, DocId, NodeId } from "@/lib/model";
 import type { Ledger } from "./importer";
 
 // NEW-77: what one browser remembers about its connector: where the bridge is, which map it feeds,
 // and which cards it has imported. Per browser on purpose: the bridge runs on this computer, so the
 // link belongs to it, not to the account. Nothing here is a secret.
+// NEW-86
 
 const BRIDGE = "thought-map:ideator:bridge";
 const LINK = "thought-map:ideator:link";
 const seenKey = (canvas: CanvasId, source: string) => `thought-map:ideator:seen:${canvas}:${source}`;
+const filedKey = (canvas: CanvasId, source: string) => `thought-map:ideator:filed:${canvas}:${source}`;
 export const DEFAULT_BRIDGE = "http://127.0.0.1:55340";
 
 const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d{2,5}$/;
@@ -92,4 +94,34 @@ export function seenLedger(canvas: CanvasId, source: string): Ledger {
       if (refs.size !== size) write(key, JSON.stringify([...refs]));
     },
   };
+}
+
+/** NEW-86 */
+export interface FiledAt {
+  readonly archive: DocId;
+  readonly x: number;
+  readonly y: number;
+}
+export type Filed = ReadonlyMap<NodeId, FiledAt>;
+
+/** Empty when none is saved, or when any entry doesn't read as one. */
+export function loadFiled(canvas: CanvasId, source: string): Filed {
+  try {
+    const raw: unknown = JSON.parse(read(filedKey(canvas, source)) ?? "[]");
+    if (!Array.isArray(raw)) return new Map();
+    const filed = new Map<NodeId, FiledAt>();
+    for (const e of raw) {
+      if (typeof e !== "object" || e === null) return new Map();
+      const { id, archive, x, y } = e as Record<string, unknown>;
+      if (typeof id !== "string" || typeof archive !== "string" || typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)) return new Map();
+      filed.set(id as NodeId, { archive: archive as DocId, x, y });
+    }
+    return filed;
+  } catch {
+    return new Map();
+  }
+}
+
+export function saveFiled(canvas: CanvasId, source: string, filed: Filed): void {
+  write(filedKey(canvas, source), filed.size === 0 ? null : JSON.stringify([...filed].map(([id, at]) => ({ id, ...at }))));
 }

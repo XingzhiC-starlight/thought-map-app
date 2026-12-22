@@ -1,22 +1,33 @@
 #!/usr/bin/env node
 // The Ideator bridge (NEW-77): serves one Ideator notes folder to the System Map, on this Mac only.
 // It holds no secret: the System Map imports the cards in the browser, through the signed-in
-// person's own session. Its one write moves cards the map archived into Ideator's Archive (NEW-85).
+// person's own session. NEW-85, NEW-86.
 //
-//   GET  /v1/cards    the folder's cards, as JSON (the card feed, version 1)
-//   GET  /v1/events   the same, as server-sent events: once on connect, then on every change
-//   GET  /v1/health   whether the bridge is up, and on which folder
-//   POST /v1/archive  {"refs": [...]} moves those cards into Archive; answers {archived, refused}
+//   GET  /v1/cards      the folder's cards, as JSON (the card feed, version 1)
+//   GET  /v1/events     the same, as server-sent events: once on connect, then on every change
+//   GET  /v1/health     whether the bridge is up, on which folder, and whether it takes writes (`moves`)
+//   POST /v1/archive    {"refs": [...]} moves those cards into Archive; answers {archived, refused}
+//   POST /v1/unarchive  {"cards": [{ref, to}]} moves those cards out of Archive into `to`, current or
+//                       backlog; answers {unarchived, refused}
+//
+// A write answers once the folder has been read again, and the feed that shows the move has gone
+// out. A card already where it should be counts as moved. Refused: a ref no card has (`missing`), and
+// a card Ideator was asked to move that didn't (`stayed`, with what Ideator said in the log). It
+// answers 502 when a call did nothing to count on (the helper didn't answer, answered with no
+// result, or answered `isError`, as it does when Ideator refuses the call or can't be reached), so
+// the map asks again on a later feed, and 503, moving nothing, while it has no helper to ask.
 //
 // Settings, all optional: IDEATOR_FOLDER (default ~/Documents/Ideator Local), IDEATOR_BRIDGE_PORT
 // (55340), IDEATOR_SOURCE_ID ("ideator-local"), IDEATOR_SOURCE_NAME ("Ideator Local"),
-// IDEATOR_ALLOWED_ORIGINS (comma-separated origins beyond localhost and the deployed app).
+// IDEATOR_ALLOWED_ORIGINS (comma-separated origins beyond localhost and the deployed app),
+// IDEATOR_HELPER (Ideator's helper, <app>/Contents/Helpers/ideator-mcp; without it the writes are
+// off), IDEATOR_HELPER_TIMEOUT_MS (how long a move may take, 75000).
 
-import { mkdirSync, watch } from "node:fs";
+import { accessSync, constants, mkdirSync, statSync, watch } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { archiveCards, readCards } from "./cards.mjs";
+import { archiveCards, readCards, unarchiveCards } from "./cards.mjs";
 
 const PORT = Number(process.env.IDEATOR_BRIDGE_PORT ?? 55340);
 const FOLDER = path.resolve(process.env.IDEATOR_FOLDER ?? path.join(os.homedir(), "Documents", "Ideator Local"));
@@ -28,6 +39,34 @@ const SOURCE = {
 const ORIGINS = new Set(["https://thought-map-six.vercel.app", ...(process.env.IDEATOR_ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean)]);
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+const HELPER_TIMEOUT_MS = 75_000;
+const BODY_LIMIT = 1 << 20;
+const timeout = Number(process.env.IDEATOR_HELPER_TIMEOUT_MS);
+const HELPER = {
+  path: process.env.IDEATOR_HELPER ? path.resolve(process.env.IDEATOR_HELPER) : null,
+  timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : HELPER_TIMEOUT_MS,
+};
+
+function writesOffReason() {
+  if (!HELPER.path) return "IDEATOR_HELPER is not set";
+  try {
+    if (!statSync(HELPER.path).isFile()) return `${HELPER.path} is not a file`;
+    accessSync(HELPER.path, constants.X_OK);
+    return null;
+  } catch (cause) {
+    return `${HELPER.path} is not an executable file (${cause.code})`;
+  }
+}
+
+const sayWrites = (off) => console.log(off ? `[ideator-bridge] writes are off: ${off}` : `[ideator-bridge] writes are on: moving cards through ${HELPER.path}`);
+let writesOff = writesOffReason();
+sayWrites(writesOff);
+function checkWrites() {
+  const now = writesOffReason();
+  if ((now === null) !== (writesOff === null)) sayWrites(now);
+  writesOff = now;
+  return now === null;
+}
 
 /** Only the System Map's own pages may read the notes: any other site the browser opens is refused. */
 const allowedOrigin = (origin) => origin === undefined || LOCAL_ORIGIN.test(origin) || ORIGINS.has(origin);
@@ -36,15 +75,14 @@ let snapshot = { v: 1, source: SOURCE, folder: FOLDER, missing: true, cards: [] 
 let body = JSON.stringify(snapshot);
 const listeners = new Set();
 
-/** Scans and moves take turns, so a scan never catches a card halfway into Archive, in two lists at once. */
-let turn = Promise.resolve();
-function inTurn(work) {
-  const run = turn.then(work);
-  turn = run.catch(() => {});
+let folderQueue = Promise.resolve();
+function onFolder(work) {
+  const run = folderQueue.then(work);
+  folderQueue = run.catch(() => {});
   return run;
 }
 
-const rescan = () => inTurn(scan);
+const rescan = () => onFolder(scan);
 async function scan() {
   let next;
   try {
@@ -68,22 +106,34 @@ const soon = () => {
   timer = setTimeout(rescan, 150);
 };
 
-/** The request's refs: null unless its body is `{"refs": [...]}`, within the limits below. */
-async function refsOf(req) {
+async function bodyOf(req) {
   const chunks = [];
   let size = 0;
   try {
     for await (const chunk of req) {
       size += chunk.length;
-      if (size <= 1 << 20) chunks.push(chunk);
+      if (size <= BODY_LIMIT) chunks.push(chunk);
     }
-    if (size > 1 << 20) return null;
-    const { refs } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    return Array.isArray(refs) && refs.length <= 5000 && refs.every((r) => typeof r === "string" && r.length > 0 && r.length <= 512) ? refs : null;
+    return size > BODY_LIMIT ? null : JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch {
     return null;
   }
 }
+
+const isRef = (r) => typeof r === "string" && r.length > 0 && r.length <= 512;
+const listOf = (v, ok) => (Array.isArray(v) && v.length <= 5000 && v.every(ok) ? v : null);
+
+const WRITES = new Map([
+  ["/v1/archive", { verb: "archive", parse: (b) => listOf(b?.refs, isRef), run: (refs) => archiveCards(FOLDER, refs, HELPER) }],
+  [
+    "/v1/unarchive",
+    {
+      verb: "unarchive",
+      parse: (b) => listOf(b?.cards, (c) => isRef(c?.ref) && (c.to === "current" || c.to === "backlog"))?.map(({ ref, to }) => ({ ref, to })) ?? null,
+      run: (cards) => unarchiveCards(FOLDER, cards, HELPER),
+    },
+  ],
+]);
 
 function cors(req, res) {
   const origin = req.headers.origin;
@@ -112,27 +162,45 @@ const server = http.createServer(async (req, res) => {
     res.end();
     return;
   }
-  if (url.pathname === "/v1/archive") {
+  const write = WRITES.get(url.pathname);
+  if (write) {
     if (req.method !== "POST") {
       res.writeHead(405).end();
       return;
     }
-    const refs = await refsOf(req);
-    if (!refs) {
+    const input = write.parse(await bodyOf(req));
+    if (!input) {
       res.writeHead(400).end();
       return;
     }
-    try {
-      const result = await inTurn(() => archiveCards(FOLDER, refs));
-      if (result.archived.length > 0) console.log(`[ideator-bridge] archived ${result.archived.length} card(s)`);
-      for (const { ref, why } of result.refused) console.warn(`[ideator-bridge] didn't archive ${ref}: ${why}`);
-      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-      res.end(JSON.stringify(result));
-    } catch (cause) {
-      console.error(`[ideator-bridge] couldn't archive:`, cause.message);
-      res.writeHead(500).end();
+    if (!checkWrites()) {
+      res.writeHead(503).end();
+      return;
     }
-    soon();
+    let result = null;
+    try {
+      result = await onFolder(() => write.run(input));
+    } catch (cause) {
+      console.error(`[ideator-bridge] couldn't ${write.verb}:`, cause.message);
+    }
+    await rescan();
+    if (!result) {
+      res.writeHead(500).end();
+      return;
+    }
+    const { said, failedCalls, ...reply } = result;
+    const moved = reply[`${write.verb}d`];
+    if (moved.length > 0) console.log(`[ideator-bridge] ${write.verb}d ${moved.length} card(s)`);
+    for (const why of failedCalls) console.error(`[ideator-bridge] moving cards from ${why}; the map will ask again`);
+    for (const { ref, why } of reply.refused) {
+      console.warn(`[ideator-bridge] didn't ${write.verb} ${ref}: ${why}${said.has(ref) ? `: ${said.get(ref)}` : ""}`);
+    }
+    if (failedCalls.length > 0) {
+      res.writeHead(502).end();
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.end(JSON.stringify(reply));
     return;
   }
   if (req.method !== "GET") {
@@ -142,7 +210,7 @@ const server = http.createServer(async (req, res) => {
   switch (url.pathname) {
     case "/v1/health":
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-      res.end(JSON.stringify({ ok: true, source: SOURCE, folder: FOLDER, missing: snapshot.missing, cards: snapshot.cards.length }));
+      res.end(JSON.stringify({ ok: true, source: SOURCE, folder: FOLDER, missing: snapshot.missing, cards: snapshot.cards.length, moves: checkWrites() }));
       return;
     case "/v1/cards":
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });

@@ -106,17 +106,30 @@ const answerFields = (node: NodeId, b: FeedBlock, pos: PositionKey): ItemFields<
 /** The question an imported card names in a canvas: the same id in every tab and on every device. */
 export const questionIdOf = (canvas: CanvasId, source: string, ref: string) => derivedId("node", canvas, source, ref);
 
+/**
+ * Each card's question in `view`: the one with the id in `derived`, else one that came from the card
+ * under another id, as in a canvas restored from a backup beside the first (NEW-87 (3)). `derived` for
+ * a card that has none.
+ */
+function questionsOf(view: CanvasView, { source, cards }: CardFeed, derived: readonly NodeId[]): NodeId[] {
+  const held = new Map<string, NodeId>();
+  for (const { id, type, origin } of view.nodes.values()) if (type === "question" && origin?.source === source.id) held.set(origin.ref, id);
+  return cards.map((c, i) => (view.nodes.has(derived[i]) ? derived[i] : (held.get(c.ref) ?? derived[i])));
+}
+
 /** Imports `feed` into the target: creates the new cards' questions, updates the unedited ones. */
 export async function runImport(target: ImportTarget, feed: CardFeed, seen: Ledger): Promise<ImportResult> {
   const source = feed.source.id;
-  const ids = await Promise.all(feed.cards.map((c) => questionIdOf(target.canvas, source, c.ref)));
+  const derived = await Promise.all(feed.cards.map((c) => questionIdOf(target.canvas, source, c.ref)));
   const before = target.view();
-  const fresh = feed.cards.flatMap((c, i) => (!before.nodes.has(ids[i]) && !seen.has(c.ref) ? [i] : []));
+  const standing = questionsOf(before, feed, derived);
+  const fresh = feed.cards.flatMap((c, i) => (!before.nodes.has(standing[i]) && !seen.has(c.ref) ? [i] : []));
   // The first answer's blocks get derived ids too, so a create refused as "id taken" leaves no stray answer.
   const blockIds = new Map<number, BlockId[]>();
-  for (const i of fresh) blockIds.set(i, await Promise.all(feed.cards[i].blocks.map((_, k) => derivedId("block", ids[i], "answer", String(k)))));
+  for (const i of fresh) blockIds.set(i, await Promise.all(feed.cards[i].blocks.map((_, k) => derivedId("block", derived[i], "answer", String(k)))));
 
   const view = target.view();
+  const ids = questionsOf(view, feed, derived);
   const known: string[] = [];
   const creates: { card: FeedCard; id: NodeId; blocks: BlockId[] }[] = [];
   const updates: Change[][] = [];

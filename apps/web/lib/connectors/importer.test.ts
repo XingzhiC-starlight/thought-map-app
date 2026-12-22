@@ -148,6 +148,24 @@ describe("the Ideator import (NEW-77)", () => {
     expect(target.now.nodes.get(id)!.text).toBe("A");
   });
 
+  it("knows its questions by the card they came from where a restored canvas gave them other ids (NEW-87)", async () => {
+    const { target } = board();
+    await runImport(target, feedOf(card("x", "Old title", "r1"), card("y", "Kept", "r1")), ledger());
+    const restored = board(
+      [...target.now.nodes.values()].reduce(
+        (view, { origin }, i) => project(view, [createAt("node", `restored-${i}` as NodeId, { ...question(i === 0 ? "Old title" : "Kept", "a0" as PositionKey), origin })]),
+        buildView(EMPTY_CONTENT),
+      ),
+    ).target;
+
+    const seen = ledger();
+    const result = await runImport(restored, feedOf(card("x", "New title", "r2"), card("y", "Kept", "r1"), card("z", "Added", "r1")), seen);
+
+    expect(result).toMatchObject({ created: [await questionIdOf(CANVAS, "ideator-local", "z")], updated: 1 });
+    expect([...restored.now.nodes.values()].map((n) => n.text).sort()).toEqual(["Added", "Kept", "New title"]);
+    expect([...seen.refs].sort()).toEqual(["x", "y", "z"]);
+  });
+
   it("places new questions in the visible area, clear of what is there", async () => {
     const mine = create("node", question("mine", "a0" as PositionKey));
     const { target } = board(project(buildView(EMPTY_CONTENT), [{ ...mine, fields: { ...mine.fields, x: 40, y: 40 } }]));

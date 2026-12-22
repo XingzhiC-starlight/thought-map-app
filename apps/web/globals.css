@@ -247,6 +247,7 @@ textarea {
 
 .signin .brand {
   width: 430px;
+  max-width: calc(100vw - 32px);
   margin-bottom: 20px;
   align-items: flex-start;
 }
@@ -285,6 +286,7 @@ textarea {
 .dialog-body {
   font-size: 13.5px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
   color: var(--text-2);
 }
 

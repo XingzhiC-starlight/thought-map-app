@@ -34,7 +34,7 @@ COLLAB-013 — `Invite` sends the trimmed, lower-cased address with the chosen r
 
 COLLAB-014 — Picking a role applies at once and reaches the member live (COLLAB-019). `Remove` takes a member's access away at once, unconfirmed — nothing is destroyed, and they can be invited again; on a pending invite it withdraws the invite. `Resend invite`, on a pending invite only, sends the invitation email (COLLAB-017) again at once, unconfirmed, and changes nothing else; a refusal shows COLLAB-013's `Couldn't send the invite` note. Picking the current role is a no-op.
 
-COLLAB-015 — Joining needs no acceptance step. An invite to an address that already has an account makes that account a member at once; any other invite waits, and becomes a membership the first time an account with that verified email signs in, by link or by Google.
+COLLAB-015 — Joining needs no acceptance step. An invite to an address that already has an account makes that account a member at once; any other invite waits, and becomes a membership the first time an account with that verified email signs in, by code, link or Google.
 
 COLLAB-016 — A canvas you join lands in the root's first slot of your Canvases page ([WSO-017](workspace-organize.md)) — live if you are signed in, otherwise at your next load — with the toast `"<name>" shared with you`, or `N canvases shared with you` when several arrive in one load. Where you file it (folder, order) and how you look at it (posture) are yours alone ([OM-027](object-model.md)); filing it changes nothing for anyone else.
 

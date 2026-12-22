@@ -7,5 +7,7 @@ export interface AccountRow {
 export interface Account {
   /** Empty for a guest. */
   readonly email: string;
+  /** ACCT-009: a guest's two ways to the account dialog; null with an account. */
+  readonly guest: { readonly save: () => void; readonly signIn: () => void } | null;
   readonly groups: readonly (readonly AccountRow[])[];
 }

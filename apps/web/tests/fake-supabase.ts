@@ -94,7 +94,7 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
       const rows = [...items.values()].filter((r) => r.canvas_id === canvas && !r.deleted);
       if (!c || rows.length === 0) return;
       tables.canvas_backups.push({
-        id: crypto.randomUUID(), canvas_id: canvas, name: c.name, taken_at: new Date().toISOString(),
+        id: crypto.randomUUID(), user_id: tables.members.find((m) => m.canvas_id === canvas && m.role === "owner")?.user_id ?? fake.user, canvas_id: canvas, name: c.name, taken_at: new Date().toISOString(),
         ver: Math.max(c.name_ver as number, ...rows.map((r) => r.ver)),
         question_count: rows.filter((r) => r.kind === "node" && (r.data.type ?? "question") === "question").length,
         items: structuredClone(rows.map((r) => ({ id: r.id, kind: r.kind, data: r.data, groups: Object.keys(r.vers).filter((g) => g !== "deleted") }))),
@@ -258,13 +258,22 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
         return { data: { reason: null, nameVersion: canvas.name_ver }, error: null, status: 200 };
       }
       if (name === "import_canvas" || name === "restore_backup") {
-        const backup = tables.canvas_backups.find((b) => b.id === params.p_backup);
+        const backup = tables.canvas_backups.find((b) => b.id === params.p_backup && b.user_id === fake.user);
         if (name === "restore_backup" && !backup) return { data: null, error: { code: "P0002", message: "no such backup" }, status: 400 };
         const gone = backup && !tables.canvases.some((c) => c.id === backup.canvas_id);
         const canvas = gone ? (backup.canvas_id as string) : crypto.randomUUID();
         addCanvas(canvas, (gone ? backup.name : (params.p_copy_name ?? params.p_name)) as string);
         fillCanvas(canvas, structuredClone((backup?.items ?? params.p_items) as Row[]));
         return { data: canvas, error: null, status: 200 };
+      }
+      if (name === "offer_guest_canvases") return { data: `ticket-of-${fake.user}`, error: null, status: 200 };
+      if (name === "claim_guest_canvases") {
+        const guest = (params.p_secret as string).slice("ticket-of-".length);
+        const keeps = tables.preferences.some((p) => p.user_id === fake.user);
+        if (keeps) tables.preferences = tables.preferences.filter((p) => p.user_id !== guest);
+        const theirs = Object.values(tables).flat().filter((r) => r.user_id === guest);
+        for (const r of theirs) r.user_id = fake.user;
+        return { data: theirs.length, error: null, status: 200 };
       }
       return { data: null, error: { message: `no rpc ${name}` }, status: 404 };
     };
@@ -274,7 +283,9 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
 
   function from(table: string) {
     const q = { filters: [] as ((r: Row) => boolean)[], order: null as string | null, limit: null as number | null, op: "select" as string, payload: null as Row | null, single: false, maybe: false };
-    const rowsOf = (): Row[] => (table === "items" ? ([...items.values()] as unknown as Row[]) : (tables[table] ?? []));
+    // Row-level security, for the tables that belong to one person.
+    const mine = (r: Row) => r.user_id === undefined || r.user_id === fake.user;
+    const rowsOf = (): Row[] => (table === "items" ? ([...items.values()] as unknown as Row[]) : (tables[table] ?? []).filter(mine));
     const exec = async (): Promise<Result> => {
       const f = failed();
       if (f) return f;
@@ -294,13 +305,13 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
         tables[table] = (tables[table] ?? []).filter((r) => !rows.includes(r));
       } else if (q.op === "insert" || q.op === "upsert") {
         const key = table === "preferences" ? "user_id" : "id";
-        const existing = (tables[table] ?? []).find((r) => r[key] === (q.payload![key] ?? fake.user));
+        const existing = rowsOf().find((r) => r[key] === (q.payload![key] ?? fake.user));
         if (existing && q.op === "insert") return { data: null, error: { code: "23505", message: "duplicate" }, status: 409 };
         if (existing) Object.assign(existing, q.payload);
         else {
-          if (table === "canvases") rows = [addCanvas(q.payload!.id as string, "Untitled canvas")];
+          if (table === "canvases") rows = [addCanvas(q.payload!.id as string, (q.payload!.name as string) ?? "Untitled canvas")];
           else {
-            const stored: Row = { [key]: fake.user, ...q.payload };
+            const stored: Row = { user_id: fake.user, ...q.payload };
             (tables[table] ??= []).push(stored);
             rows = [stored];
           }

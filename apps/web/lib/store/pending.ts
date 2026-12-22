@@ -56,8 +56,12 @@ export interface PendingStore {
   clear(sent: readonly SentMark[]): Promise<void>;
   /** ACCT-073, ACCT-065: drop entries the server will never take. */
   remove(entries: readonly PendingEntry[]): Promise<void>;
-  /** ACCT-061, ACCT-074: keep only `keep`'s entries; `null` empties the store. */
-  purge(keep: UserId | null): Promise<void>;
+  /**
+   * ACCT-061, ACCT-074: keep only `keep`'s entries; `null` empties the store. ACCT-037: `movedFrom` is a guest
+   * whose canvases are now `keep`'s, so its entries become `keep`'s first, in the same transaction: an entry
+   * another tab writes for the guest meanwhile is either moved or left for the next boot, never deleted.
+   */
+  purge(keep: UserId | null, movedFrom?: UserId | null): Promise<void>;
   close(): void;
 }
 
@@ -67,6 +71,13 @@ const KEY_PATH = ["user", "scope", "item", "group"];
 
 type Key = readonly [string, string, string, string];
 const keyOf = (e: { user: string; scope: string; item: string; group: string }): Key => [e.user, e.scope, e.item, e.group];
+
+/**
+ * ACCT-037: whether a guest's entry takes the account's place of the same key, where `held` may already be. A change made
+ * as the account came later and stands; the guest's own earlier state gives way. The account keeps its own preferences.
+ */
+const follows = (entry: PendingEntry, held: PendingEntry | null): boolean =>
+  entry.item !== "preferences" && (held === null || (held.writer === entry.writer && held.seq < entry.seq));
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -157,9 +168,15 @@ class IndexedDbStore implements PendingStore {
     for (const entry of entries) tx.objectStore(STORE).delete(keyOf(entry) as unknown as IDBValidKey);
     await done(tx);
   }
-  async purge(keep: UserId | null): Promise<void> {
+  async purge(keep: UserId | null, movedFrom: UserId | null = null): Promise<void> {
     const tx = this.db.transaction(STORE, "readwrite");
     const store = tx.objectStore(STORE);
+    if (keep !== null && movedFrom !== null) {
+      for (const entry of parseAll(await request(store.getAll(IDBKeyRange.bound([movedFrom], [movedFrom, "￿"]))))) {
+        const moved = { ...entry, user: keep };
+        if (follows(entry, parseEntry(await request(store.get(keyOf(moved) as unknown as IDBValidKey))))) store.put(moved);
+      }
+    }
     if (keep === null) store.clear();
     else {
       store.delete(IDBKeyRange.upperBound([keep], true));
@@ -194,7 +211,13 @@ export class MemoryStore implements PendingStore {
   async remove(entries: readonly PendingEntry[]): Promise<void> {
     for (const entry of entries) this.#entries.delete(this.#key(entry));
   }
-  async purge(keep: UserId | null): Promise<void> {
+  async purge(keep: UserId | null, movedFrom: UserId | null = null): Promise<void> {
+    if (keep !== null && movedFrom !== null) {
+      for (const entry of await this.load(movedFrom)) {
+        const moved = { ...entry, user: keep };
+        if (follows(entry, this.#entries.get(this.#key(moved)) ?? null)) this.#entries.set(this.#key(moved), moved);
+      }
+    }
     for (const [key, entry] of this.#entries) if (keep === null || entry.user !== keep) this.#entries.delete(key);
   }
   close(): void {}
@@ -236,7 +259,7 @@ export function degrading(store: PendingStore): PendingStore {
     write: guarded((s, puts: readonly PendingEntry[], removes: readonly SentMark[]) => s.write(puts, removes)),
     clear: guarded((s, sent: readonly SentMark[]) => s.clear(sent)),
     remove: guarded((s, entries: readonly PendingEntry[]) => s.remove(entries)),
-    purge: guarded((s, keep: UserId | null) => s.purge(keep)),
+    purge: guarded((s, keep: UserId | null, movedFrom?: UserId | null) => s.purge(keep, movedFrom)),
     close: () => inner.close(),
   };
 }

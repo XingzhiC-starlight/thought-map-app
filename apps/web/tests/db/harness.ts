@@ -55,6 +55,30 @@ export async function signedInUser(): Promise<TestUser> {
   return { id: data.user.id, email, client };
 }
 
+/** A visitor without an account (ACCT-008). */
+export async function guestUser(): Promise<TestUser> {
+  const client = createClient(target.url, target.publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await client.auth.signInAnonymously();
+  if (error) throw error;
+  created.push(data.user!.id);
+  return { id: data.user!.id, email: "", client };
+}
+
+/** ACCT-035, without the email: the guest's user gets an address and stops being anonymous. */
+export async function becomeAccount(guest: TestUser): Promise<void> {
+  const { data, error } = await admin.auth.admin.updateUserById(guest.id, { email: `test-${crypto.randomUUID()}@example.com`, email_confirm: true });
+  if (error) throw error;
+  if (data.user.is_anonymous) throw new Error("still a guest");
+}
+
+export async function userExists(id: string): Promise<boolean> {
+  const { data, error } = await admin.auth.admin.getUserById(id);
+  if (error && error.code !== "user_not_found") throw error;
+  return !!data.user;
+}
+
 export async function newCanvas(owner: TestUser): Promise<string> {
   const { data, error } = await owner.client.from("canvases").insert({}).select("id").single();
   if (error) throw error;
@@ -74,5 +98,8 @@ export async function deleteUser(id: string) {
 }
 
 export async function deleteTestUsers() {
-  for (const id of [...created]) await deleteUser(id);
+  for (const id of created.splice(0)) {
+    const { error } = await admin.auth.admin.deleteUser(id);
+    if (error && error.code !== "user_not_found") throw error; // a guest is gone once an account has claimed it
+  }
 }

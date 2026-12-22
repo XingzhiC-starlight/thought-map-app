@@ -96,6 +96,50 @@ describe("the records outbox", () => {
   });
 });
 
+describe("a new canvas", () => {
+  const fresh = "c2" as CanvasId;
+  const question = () => create("node", { text: "First?", x: 0, y: 0, w: 210, h: 88, style: questionStyle, type: "question", z: "a0" as never });
+
+  it("holds its items back until the canvas itself is on the server", async () => {
+    const a = await tab();
+    a.server.failure = "retry";
+    a.store.act([{ op: "createCanvas", canvas: fresh, placement }]);
+    const items = a.sync[internals].outbox(fresh);
+    void items.put([{ kind: "node", edit: question() }]);
+    await a.clock.advance(DEBOUNCE_MS);
+    expect(a.server.calls).toEqual([]);
+    expect(await a.pending.load("u1" as never, fresh)).toHaveLength(1);
+
+    a.server.failure = null;
+    await a.clock.advance(60_000);
+    expect(a.server.tables.canvases.map((c) => c.id)).toEqual([fresh]);
+    expect(a.server.calls).toHaveLength(1);
+    expect(a.sync.state().unsaved).toBe(false);
+    await a.sync.stop();
+  });
+
+  it("comes back whole from the pending store when its tab closed before the canvas was created", async () => {
+    const pending = new MemoryStore();
+    const a = await tab(pending);
+    a.server.failure = "retry";
+    a.store.act([{ op: "createCanvas", canvas: fresh, placement }]);
+    void a.sync[internals].outbox(fresh).put([{ kind: "node", edit: question() }]);
+    await a.clock.advance(DEBOUNCE_MS);
+    await a.sync.stop();
+    a.server.failure = null;
+
+    const b = await tab(pending, a.server);
+    const { world: store } = await openWorld(b.sync);
+    expect(store.view().canvases.map((c) => c.id)).toEqual([fresh]);
+    await b.clock.advance(1);
+    await b.clock.advance(1);
+    expect(b.server.tables.canvases.map((c) => c.id)).toEqual([fresh]);
+    expect([...b.server.items.values()].map((i) => [i.canvas_id, i.data.text])).toEqual([[fresh, "First?"]]);
+    expect(await pending.load("u1" as never)).toEqual([]);
+    await b.sync.stop();
+  });
+});
+
 describe("persistence", () => {
   it("due changes reach the pending store before any call: offline, under a hold, and behind a flight; the leave prompt then disarms (ACCT-071, ACCT-042)", async () => {
     const a = await tab();

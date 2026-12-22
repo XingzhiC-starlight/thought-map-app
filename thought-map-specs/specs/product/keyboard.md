@@ -64,7 +64,7 @@ KEY-027 — In the presentation view with no field focused, `↑` and `↓` step
 
 KEY-023 — In an in-place rename, on the workspace page, in the library or on a frame's tab, Enter commits (never inserting a line break) and Esc cancels, restoring the name ([WS-021](workspace.md), [DOC-004](documents.md), [FRAME-023](document-frames.md)). Esc in a rename does only that; it never climbs the ladder further.
 
-KEY-024 — In the sign-in screen's email field, Enter sends the link when the field holds an `@` ([ACCT-002](account-and-data.md)).
+KEY-024 — In an email field, Enter sends the code when the field holds an `@`; in a code field, it continues when the field holds a whole code ([ACCT-002](account-and-data.md), [ACCT-003](account-and-data.md)).
 
 ### Summary table
 
@@ -83,7 +83,7 @@ KEY-024 — In the sign-in screen's email field, Enter sends the link when the f
 | `↑` / `↓` | Step the current slide in the presentation view |
 | `→` `←` Space Enter PageUp PageDown Home End | Step slides while presenting |
 | `Esc` | The ladder of KEY-010 / KEY-011; in the page, selects the caret's rows (KEY-030); closes the presentation view; ends presenting |
-| `Enter` / `⇧Enter` | Commit / newline in the node editor; split or continue blocks on the page; commit a rename; send the sign-in link |
+| `Enter` / `⇧Enter` | Commit / newline in the node editor; split or continue blocks on the page; commit a rename; send or check the sign-in code |
 | `Tab` / `⇧Tab` | List depth in / out (0–3), for every selected list item |
 | `# ` `- ` `1. ` | Markdown conversion at the start of a paragraph |
 

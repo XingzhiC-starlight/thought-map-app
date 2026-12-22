@@ -1,16 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { withAuth } from "./fake-auth";
 import { fakeSupabase, type ItemRow } from "./fake-supabase";
 
 // VITE_FAKE_BACKEND=true: the app runs on the in-memory save_items of fake-supabase.ts, kept in
 // localStorage, so it can be driven in a browser with no Supabase project. Development only.
 
 const KEY = "thought-map-dev-backend";
-const USER = "dev-user";
+const GUEST = "dev-user";
 
 type Stored = { items: ItemRow[]; tables: Record<string, Record<string, unknown>[]> };
 
 export function devClient(): SupabaseClient {
-  const fake = fakeSupabase(USER);
+  const fake = fakeSupabase(GUEST);
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
@@ -79,12 +80,7 @@ export function devClient(): SupabaseClient {
     return result;
   };
   const rowsOut = new BroadcastChannel(`${KEY}:items`);
-  const session = { user: { id: USER, is_anonymous: true, email: null }, access_token: "dev", refresh_token: "dev", expires_in: 3600, token_type: "bearer" };
-  const auth = client.auth as Record<string, unknown>;
-  auth.getSession = async () => ({ data: { session }, error: null });
-  auth.signInAnonymously = async () => ({ data: { session, user: session.user }, error: null });
-  auth.signInWithOtp = async () => ({ data: {}, error: null });
-  auth.signInWithOAuth = async () => ({ data: {}, error: null });
+  withAuth(fake, GUEST);
   client.channel = (name: string) => devChannel(name, (row) => fake.items.set(fake.keyOf(row.canvas_id, row.id), row));
   client.removeChannel = async (ch: { close?: () => void }) => {
     ch.close?.();

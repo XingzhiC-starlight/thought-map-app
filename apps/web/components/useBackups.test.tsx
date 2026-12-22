@@ -23,7 +23,7 @@ const world: World = { canvases: [canvas], folders: [], preferences: FACTORY_PRE
 
 function setup({ settled = true, load = async () => world as World } = {}) {
   const toast = vi.fn();
-  const store = { sync: { settled: async () => settled }, view: () => world, load: vi.fn(load), act: vi.fn(), subscribe: () => () => {} } as unknown as WorldStore;
+  const store = { sync: { settled: async () => settled, asUser: (read: unknown) => read }, view: () => world, load: vi.fn(load), act: vi.fn(), subscribe: () => () => {} } as unknown as WorldStore;
   function Page({ of = store }: { of?: WorldStore | null }) {
     const b = useBackups(of, toast);
     return (

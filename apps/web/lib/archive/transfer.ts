@@ -14,8 +14,9 @@ export async function takeOut(client: SupabaseClient, store: WorldStore, only?: 
   const world = await store.load();
   const chosen = world.canvases.filter((c) => only === undefined || c.id === only).sort((a, b) => a.placement.ord - b.placement.ord);
   if (only !== undefined && chosen.length === 0) throw new Error(`canvas ${only} is gone`);
-  const canvases = await Promise.all(
-    chosen.map(async (c) => ({ name: c.name, folderId: only === undefined ? c.placement.folderId : null, items: await readItems(client, c.id) })),
+  // ACCT-037: under another user's session a canvas reads as empty, which no file may pass off as its content.
+  const canvases = await store.sync.asUser(
+    Promise.all(chosen.map(async (c) => ({ name: c.name, folderId: only === undefined ? c.placement.folderId : null, items: await readItems(client, c.id) }))),
   );
   const folders = only === undefined ? [...world.folders].sort((a, b) => a.ord - b.ord).map(({ id, name }) => ({ id, name })) : [];
   return { folders, canvases };

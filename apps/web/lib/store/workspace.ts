@@ -116,7 +116,7 @@ class WorldHolder implements WorldStore {
   }
   async load(added: readonly CanvasId[] = []): Promise<World> {
     const s = this.sync[internals];
-    const fresh = await loadWorld(s.client, s.user);
+    const fresh = await s.asUser(loadWorld(s.client, s.user));
     if (added.length > 0) {
       const isAdded = (c: CanvasEntry) => added.includes(c.id);
       this.#loaded = { ...this.#loaded, canvases: [...this.#loaded.canvases.filter((c) => !isAdded(c)), ...fresh.canvases.filter(isAdded)] };
@@ -142,7 +142,9 @@ export function holdWorld(loaded: World, sync: Sync): WorldStore {
  */
 export async function openWorld(sync: Sync): Promise<{ readonly world: WorldStore; readonly landing: CanvasId | null }> {
   const s = sync[internals];
-  const loaded = await loadWorld(s.client, s.user); // ACCT-020: one round; throws on malformed data
+  // ACCT-020: one round; throws on malformed data. ACCT-037: another user's session would read it as empty, and replay
+  // would then drop this user's pending changes.
+  const loaded = await s.asUser(loadWorld(s.client, s.user));
   const landing = landingCanvas(loaded); // WS-001
   await s.replay(loaded, landing); // ACCT-073
   return { world: new WorldHolder(loaded, sync), landing };

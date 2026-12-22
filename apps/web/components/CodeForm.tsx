@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { inWebView, type Checked, type How, type Sent } from "@/lib/auth";
+import { inWebView, type Checked, type How, type Proof, type Sent } from "@/lib/auth";
 
 export type CodeSteps = {
   send: (address: string) => Promise<Sent>;
-  check: (address: string, code: string, how: How) => Promise<Checked>;
+  check: (address: string, proof: Proof, how: How) => Promise<Checked>;
 };
 
 type Props = CodeSteps & {
@@ -32,11 +32,13 @@ const NOT_CHECKED = {
   unreachable: "Couldn't check the code — try again in a minute.",
 } as const;
 
-/** ACCT-003: a code is 6 to 10 digits; people paste it with spaces. */
-const digits = (typed: string): string | null => {
-  const code = typed.replace(/\s/g, "");
-  return /^\d{6,10}$/.test(code) ? code : null;
-};
+/** ACCT-003: a code is 6 to 10 digits; people paste it with spaces. No link opens in the web view, so there it can be pasted. */
+function proofIn(typed: string): Proof | null {
+  const text = typed.replace(/\s/g, "");
+  if (/^\d{6,10}$/.test(text)) return { token: text };
+  const token_hash = inWebView() && URL.canParse(text) ? new URL(text).searchParams.get("token") : null;
+  return token_hash ? { token_hash } : null;
+}
 
 // ACCT-002 to ACCT-004: an email address, then the code sent to it. The sign-in screen and a guest's
 // dialog both hold it. When a code is right the page moves on by itself (ACCT-037).
@@ -46,7 +48,7 @@ export function CodeForm({ send, check, intro, note = null, address: given = "",
   const [step, setStep] = useState<Step>({ kind: "address", failure: null });
   const field = useRef<HTMLInputElement>(null);
   const address = typed.trim();
-  const ready = digits(code);
+  const ready = proofIn(code);
 
   useEffect(() => {
     if (step.kind === "address" || step.kind === "code") field.current?.focus();
@@ -118,7 +120,8 @@ export function CodeForm({ send, check, intro, note = null, address: given = "",
     <>
       <div className="dialog-body">
         {/* The hosted project's own mail holds a link and no code, until custom SMTP lets its templates be edited. */}
-        {inWebView() ? `Enter the code we sent to ${address}.` : `We sent an email to ${address}. Open its link in this browser, or enter its code here.`}
+        {`We sent an email to ${address}. `}
+        {inWebView() ? "Enter its code, or copy its link and paste it here." : "Open its link in this browser, or enter its code here."}
       </div>
       {news && (
         <div className={news.failed ? "dialog-note" : "dialog-body"} role={news.failed ? "alert" : "status"}>

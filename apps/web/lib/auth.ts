@@ -165,6 +165,8 @@ export function reloadAsNewUser(): void {
 export type How = "email" | "email_change";
 export type Sent = { readonly ok: true; readonly how: How } | { readonly ok: false; readonly why: "unsaved" | "address" | "later" };
 export type Checked = "ok" | "wrong" | "unreachable";
+/** ACCT-003: what the email carries, the code or the token in its link. */
+export type Proof = { readonly token: string } | { readonly token_hash: string };
 
 const BAD_ADDRESS = new Set(["email_address_invalid", "email_address_not_authorized", "validation_failed"]);
 
@@ -211,10 +213,10 @@ async function holdTicket(client: SupabaseClient, guest: string, address: string
 }
 
 /** On "ok" the auth listener has already heard of the new session (ACCT-037). */
-export function checkCode(client: SupabaseClient, guest: string | null, address: string, code: string, how: How): Promise<Checked> {
+export function checkCode(client: SupabaseClient, guest: string | null, address: string, proof: Proof, how: How): Promise<Checked> {
   return oneTabAtATime(async () => {
     if (guest !== null && (await storedSession(client))?.user.id !== guest) return "unreachable";
-    const { error } = await client.auth.verifyOtp({ email: address, token: code, type: how });
+    const { error } = await client.auth.verifyOtp("token" in proof ? { ...proof, email: address, type: how } : { ...proof, type: how });
     if (!error) return "ok";
     if (unanswered(error)) return "unreachable";
     // The link in the same email, opened on another device, has used up the code and saved this guest.

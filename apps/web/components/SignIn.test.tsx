@@ -72,10 +72,33 @@ it("Enter sends to the trimmed address and asks for the code, and Back keeps the
   expect(email().value).toBe("mei@example.com");
 });
 
-it("leaves the link out in the Mac app, where it would open in another browser", async () => {
-  (window as { webkit?: unknown }).webkit = { messageHandlers: { ideator: {} } };
-  await sent();
-  expect(screen.getByText("Enter the code we sent to mei@example.com.")).toBeTruthy();
+describe("the email's link, pasted", () => {
+  const link = "https://project.supabase.co/auth/v1/verify?token=5f3a&type=magiclink&redirect_to=https://thought-map.test";
+
+  it("signs in inside the Mac app, where no link opens", async () => {
+    (window as { webkit?: unknown }).webkit = { messageHandlers: { ideator: {} } };
+    const { user, check } = await sent();
+    expect(screen.getByText("We sent an email to mei@example.com. Enter its code, or copy its link and paste it here.")).toBeTruthy();
+    await user.click(code());
+    await user.paste(` ${link}\n`);
+    await user.keyboard("{Enter}");
+    expect(check).toHaveBeenCalledWith("mei@example.com", { token_hash: "5f3a" }, "email");
+  });
+
+  it("is not taken when it holds no token", async () => {
+    (window as { webkit?: unknown }).webkit = { messageHandlers: { ideator: {} } };
+    const { user } = await sent();
+    await user.click(code());
+    await user.paste("https://example.com/");
+    expect(button("Continue").disabled).toBe(true);
+  });
+
+  it("is not taken in a browser, which opens it and keeps a guest's canvases (ACCT-038)", async () => {
+    const { user } = await sent();
+    await user.click(code());
+    await user.paste(link);
+    expect(button("Continue").disabled).toBe(true);
+  });
 });
 
 it.each([
@@ -94,7 +117,7 @@ it.each([
 it.each(["123456", "12345678", " 1234 5678 ", "1234567890"])("takes %j as a code, without its spaces", async (typed) => {
   const { user, check } = await sent();
   await user.type(code(), `${typed}{Enter}`);
-  expect(check).toHaveBeenCalledWith("mei@example.com", typed.replaceAll(" ", ""), "email");
+  expect(check).toHaveBeenCalledWith("mei@example.com", { token: typed.replaceAll(" ", "") }, "email");
 });
 
 it.each(["12345", "12345678901", "12ab56"])("does not take %j for a code", async (typed) => {
@@ -113,7 +136,7 @@ it("a wrong code says so and can be corrected", async () => {
   await user.clear(code());
   await user.type(code(), "222222");
   await user.click(button("Continue"));
-  expect(check).toHaveBeenLastCalledWith("mei@example.com", "222222", "email");
+  expect(check).toHaveBeenLastCalledWith("mei@example.com", { token: "222222" }, "email");
 });
 
 it("a code nobody could check says so and stays in the field", async () => {
@@ -134,7 +157,7 @@ it("Send again sends another code to the same address and empties the field", as
   expect(send).toHaveBeenLastCalledWith("mei@example.com");
   expect(code().value).toBe("");
   await user.type(code(), "222222{Enter}");
-  expect(check).toHaveBeenCalledWith("mei@example.com", "222222", "email_change");
+  expect(check).toHaveBeenCalledWith("mei@example.com", { token: "222222" }, "email_change");
 });
 
 it("a Send again that failed keeps the code that was sent before", async () => {
@@ -144,7 +167,7 @@ it("a Send again that failed keeps the code that was sent before", async () => {
   await user.click(button("Send again"));
   expect((await screen.findByRole("alert")).textContent).toBe("Couldn't send the code — try again in a minute.");
   await user.click(button("Continue"));
-  expect(check).toHaveBeenCalledWith("mei@example.com", "111111", "email");
+  expect(check).toHaveBeenCalledWith("mei@example.com", { token: "111111" }, "email");
 });
 
 describe("a guest's dialog", () => {

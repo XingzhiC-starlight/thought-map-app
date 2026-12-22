@@ -176,7 +176,7 @@ export default function App() {
         <SignIn
           note={screen.note}
           send={(address) => sendCode(supabase, null, address)}
-          check={(address, code, how) => checkCode(supabase, null, address, code, how)}
+          check={(address, proof, how) => checkCode(supabase, null, address, proof, how)}
           continueWithGoogle={
             offersGoogle()
               ? () => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } })
@@ -218,7 +218,7 @@ export default function App() {
             if (!(await signedIn.sync.settled())) return { ok: false, why: "unsaved" };
             return sendCode(supabase, shown.current?.id ?? null, address);
           }}
-          check={(address, code, how) => checkCode(supabase, shown.current?.id ?? null, address, code, how)}
+          check={(address, proof, how) => checkCode(supabase, shown.current?.id ?? null, address, proof, how)}
         />
       )}
       {signOutDialog && (

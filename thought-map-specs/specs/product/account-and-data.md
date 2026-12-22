@@ -39,7 +39,7 @@ ACCT-023 — A missing preferences record yields factory preferences: `atHome tr
 
 ACCT-024 — Missing fields default: a placement without a view opens at the fresh-canvas posture ([OM-038](object-model.md)); missing style fields on a node default as in [CLIP-011](canvas-clipboard.md); an edge missing anchors, routing, bend or style takes the defaults of [CLIP-011](canvas-clipboard.md).
 
-ACCT-025 — A placement whose folder names no folder of the user's is shown at the root.
+ACCT-025 — A placement whose folder names no folder of the user's is shown at the root. A placement in a folder just made is sent once that folder is saved, since the server refuses one in a folder it doesn't know.
 
 ACCT-026 — Posture — the user's own view of each canvas (pan, zoom, open document, layout, library collapse, per-document states, `lastOpened`) and the preferences (workspace location, last-open canvas, view mode, settings, working choices and setups) — belongs to the user's account, follows them to every device, and is never seen by anyone else, in a shared canvas too. The one exception is day or night ([SYS-007](../design/system.md)), which belongs to the browser, not the account.
 

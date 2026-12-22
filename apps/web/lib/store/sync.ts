@@ -1031,8 +1031,11 @@ class RecordOutboxImpl implements RecordOutbox {
     this.#retryAt = null;
     await this.#tick(true);
   }
-  /** A canvas's rename or placement waits for its pending create: the server knows the canvas only after the insert. */
+  /** A canvas's rename or placement waits for its pending create, and a placement for its pending folder (ACCT-025): the server knows neither before the insert. */
   #waits(slot: RecordSlot): boolean {
+    const { change } = slot;
+    const folder = change.op === "placement" ? change.patch.folderId : change.op === "createCanvas" ? change.placement.folderId : null;
+    if (folder && this.#slots.get(`folder:${folder}`)?.change.op === "folder") return true;
     const i = slot.key.indexOf(":");
     if (i < 0) return false;
     const prefix = slot.key.slice(0, i);

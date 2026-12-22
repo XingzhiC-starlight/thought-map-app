@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_VERSION, SCHEMA, create, remove, set, type CanvasId, type NodeId, type Version } from "@/lib/model";
+import { NO_VERSION, SCHEMA, create, remove, set, type CanvasId, type FolderId, type NodeId, type Version } from "@/lib/model";
 import type { World } from "@/lib/world";
 import { fakeClock } from "../../tests/fake-clock";
 import { fakeSupabase } from "../../tests/fake-supabase";
@@ -120,6 +120,23 @@ describe("the engine", () => {
     expect(a.sync.state()).toMatchObject({ retrying: false, unsaved: false });
     expect(statusWord(a.sync.state(), "up")).toBe("saved");
     canvas.close();
+    await a.sync.stop();
+  });
+
+  it("a move into a new folder waits for the folder: the server refuses a placement in one it doesn't know", async () => {
+    const a = await tab(new MemoryStore());
+    const asked: string[] = [];
+    const from = a.server.client.from.bind(a.server.client);
+    a.server.client.from = ((table: string) => (asked.push(table), from(table))) as never;
+    a.server.failure = "retry";
+    const folder = { id: "f1" as FolderId, name: "Travel", createdAt: 1, ord: 0 };
+    a.store.act([{ op: "folder", folder }, { op: "placement", canvas: canvasId, patch: { folderId: folder.id } }]);
+    await a.clock.advance(DEBOUNCE_MS);
+    expect(asked).toEqual(["folders"]);
+    a.server.failure = null;
+    await a.clock.advance(BACKOFF_MS[0]);
+    expect(asked).toEqual(["folders", "folders", "members"]);
+    expect(a.sync.state().unsaved).toBe(false);
     await a.sync.stop();
   });
 

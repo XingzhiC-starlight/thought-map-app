@@ -247,6 +247,7 @@ textarea {
 
 .signin .brand {
   width: 430px;
+  max-width: calc(100vw - 32px);
   margin-bottom: 20px;
   align-items: flex-start;
 }
@@ -255,6 +256,7 @@ textarea {
 
 .dialog {
   width: 430px;
+  max-width: calc(100vw - 32px);
   background: var(--surface-raised);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-modal);
@@ -284,6 +286,7 @@ textarea {
 .dialog-body {
   font-size: 13.5px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
   color: var(--text-2);
 }
 
@@ -357,7 +360,7 @@ textarea {
   background: var(--ink-hover);
 }
 
-.button.dark:disabled {
+.button:disabled {
   opacity: 0.4;
   cursor: default;
 }
@@ -595,7 +598,8 @@ textarea {
   font-size: 13px;
   font-weight: 500;
   box-shadow: var(--shadow-pop);
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   z-index: 90;
   animation: toast-in var(--dur-slow) var(--ease);
 }

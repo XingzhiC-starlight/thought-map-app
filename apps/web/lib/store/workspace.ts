@@ -10,6 +10,11 @@ export interface WorldStore {
   view(): World;
   subscribe(listener: () => void): () => void;
   act(changes: readonly WorldChange[]): void;
+  /**
+   * NEW-87: reads the account's world as it is now. Of what it holds, only the canvases in `added`, which the
+   * server has just made, join this tab's world; everything else here keeps following the tab's own changes.
+   */
+  load(added?: readonly CanvasId[]): Promise<World>;
 }
 
 /** WS-003: entering sets atHome false and curCanvasId, and stamps lastOpened. Never touches ord. */
@@ -109,6 +114,16 @@ class WorldHolder implements WorldStore {
     this.sync[internals].records().put(whole);
     this.#changed();
   }
+  async load(added: readonly CanvasId[] = []): Promise<World> {
+    const s = this.sync[internals];
+    const fresh = await s.asUser(loadWorld(s.client, s.user));
+    if (added.length > 0) {
+      const isAdded = (c: CanvasEntry) => added.includes(c.id);
+      this.#loaded = { ...this.#loaded, canvases: [...this.#loaded.canvases.filter((c) => !isAdded(c)), ...fresh.canvases.filter(isAdded)] };
+      this.#changed();
+    }
+    return fresh;
+  }
   #changed(): void {
     this.#view = null;
     for (const l of this.#listeners) l();
@@ -127,7 +142,9 @@ export function holdWorld(loaded: World, sync: Sync): WorldStore {
  */
 export async function openWorld(sync: Sync): Promise<{ readonly world: WorldStore; readonly landing: CanvasId | null }> {
   const s = sync[internals];
-  const loaded = await loadWorld(s.client, s.user); // ACCT-020: one round; throws on malformed data
+  // ACCT-020: one round; throws on malformed data. ACCT-037: another user's session would read it as empty, and replay
+  // would then drop this user's pending changes.
+  const loaded = await s.asUser(loadWorld(s.client, s.user));
   const landing = landingCanvas(loaded); // WS-001
   await s.replay(loaded, landing); // ACCT-073
   return { world: new WorldHolder(loaded, sync), landing };

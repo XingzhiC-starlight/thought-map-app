@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The complete, self-contained specification of Thought Map for a team that will build it from scratch, online-only and account-required, on Supabase and hosted on Vercel, with live multi-person collaboration in shared canvases. This file maps the set, defines the vocabulary, and states the invariants that cut across files. Every other file follows one skeleton — purpose, worked example, behaviors, edge cases, out of scope — and every behavior is one ID'd, testable statement (`PREFIX-NNN — When…, the app…`), each rule living in exactly one file and cited by ID elsewhere. `tokens.json` is the one file that cannot carry the skeleton; its `$description` holds the same four parts. IDs: `INV-`.
+The complete, self-contained specification of Thought Map for a team that will build it from scratch, online-only, with an account needed only to open one's canvases elsewhere, on Supabase and hosted on Vercel, with live multi-person collaboration in shared canvases. This file maps the set, defines the vocabulary, and states the invariants that cut across files. Every other file follows one skeleton — purpose, worked example, behaviors, edge cases, out of scope — and every behavior is one ID'd, testable statement (`PREFIX-NNN — When…, the app…`), each rule living in exactly one file and cited by ID elsewhere. `tokens.json` is the one file that cannot carry the skeleton; its `$description` holds the same four parts. IDs: `INV-`.
 
 ## Worked example
 
@@ -27,7 +27,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/presentation.md](product/presentation.md) | The canvas's presentation: slides from a selection, default titles, the presentation view, presenting full screen, PNG and PDF download | `PRES-` |
 | [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, emptied documents deleted with their last section, the dialog for a move that empties a document, document/canvas/folder deletion | `DEL-` |
 | [product/keyboard.md](product/keyboard.md) | Every key, the complete Esc ladder, where shortcuts are inert | `KEY-` |
-| [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, schema proposal | `ACCT-` |
+| [product/account-and-data.md](product/account-and-data.md) | Guests, sign-in and codes, moving a guest's canvases into an account, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, backups and downloads, schema proposal | `ACCT-` |
 | [product/collaboration.md](product/collaboration.md) | Roles, the Share dialog, invites and joining, leaving and losing access, presence (strip, pointers, selections, caret bars), how remote changes land | `COLLAB-` |
 | [design/system.md](design/system.md) | Quiet Ink: the design principles, the three color layers, type, elevation, the canvas | `SYS-` |
 | [design/tokens.json](design/tokens.json) | Every color (day and night), paint swatch, collaborator ink, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
@@ -37,7 +37,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [design/components-workspace.md](design/components-workspace.md) | Workspace header, toggle, tiles, rows, menus, chip, marks | `CWS-` |
 | [design/components-collab.md](design/components-collab.md) | Presence strip, initials, remote pointers and outlines, caret bars, the Share dialog's parts | `CCOL-` |
 | [design/components-presentation.md](design/components-presentation.md) | Presentation view, sorter, stage, the slide page in slide units, presenting, downloads | `CPRS-` |
-| [design/components-dialogs.md](design/components-dialogs.md) | Modal shell, sign-in screen, status word, failure sentence, toast, account rows | `CDLG-` |
+| [design/components-dialogs.md](design/components-dialogs.md) | Modal shell, sign-in screen, account dialog, status word, failure sentence, toast, account rows | `CDLG-` |
 | [design/motion-and-copy.md](design/motion-and-copy.md) | Every timing and easing; every user-facing string verbatim | `MOTION-`, `COPY-` |
 | [_extraction-notes.md](_extraction-notes.md) | Spec/code disagreements, NEW decisions for the owner, what was dropped, premise questions, fixes from prototype testing | `DIS-`, `NEW-`, `DROP-`, `PREM-`, `DETAIL-`, `FIX-` |
 
@@ -117,7 +117,7 @@ INV-008 — The member highlight dresses an open document's members in the selec
 
 INV-009 — Undo is per person and in memory, on two kinds of stack: the canvas's, for canvas acts — a drop into a frame included, with the memberships it changes — and each document's own, for everything done on its page — answers, memberships and mints included; `⌘Z` picks one by layout and, in split layout, by the side you last worked on; in full map it reaches the page's stack right after a document-chip act, so it always reverses what you just did. Neither reverts a change someone else saved since; the end-of-question dialog's node deletion or type change is one step on the canvas's stack, and the document and answer changes it makes are on neither ([CANVAS-038](product/canvas.md), [EDIT-080](product/documents-editing.md), [KEY-014](product/keyboard.md)).
 
-INV-010 — An account is required; signed out, only the sign-in screen renders; the browser never holds a copy of the user's world, only the changes the account has not yet confirmed, each leaving the browser once confirmed ([ACCT-001](product/account-and-data.md), [ACCT-007](product/account-and-data.md), [ACCT-070](product/account-and-data.md)).
+INV-010 — No account is needed to start; a guest's canvases are never lost on the way to an account, whatever fails or closes in between; signed out of an account, only the sign-in screen renders; the browser never holds a copy of the user's world, only the changes the server has not yet confirmed, each leaving the browser once confirmed ([ACCT-001](product/account-and-data.md), [ACCT-007](product/account-and-data.md), [ACCT-036](product/account-and-data.md), [ACCT-037](product/account-and-data.md), [ACCT-070](product/account-and-data.md)).
 
 INV-011 — Every change saves automatically, item by item and field group by field group; within a group the later save wins, but never over a version its device had not received; the account is the only store, and browser storage only holds changes on their way to it; every saved change reaches everyone in the canvas live ([ACCT-010](product/account-and-data.md), [ACCT-014](product/account-and-data.md), [ACCT-018](product/account-and-data.md)).
 
@@ -127,7 +127,7 @@ INV-013 — No instructional chrome, ever; the quiet hints are an exhaustive lis
 
 INV-014 — Every count, name and sentence the user sees is in [motion-and-copy.md](design/motion-and-copy.md) verbatim; "Canvases", never "homepage".
 
-INV-015 — A first sign-in to an empty account shows an empty workspace with only the create tile; a fresh canvas is born blank; no demo content ever ships ([WS-002](product/workspace.md), [OM-038](product/object-model.md)).
+INV-015 — A new guest, and a first sign-in to an empty account, sees an empty workspace with only the create tile; a fresh canvas is born blank; no demo content ever ships ([WS-002](product/workspace.md), [OM-038](product/object-model.md)).
 
 INV-018 — Collaboration never takes control from the person at the keyboard: a remote change never interrupts a gesture or the field being typed in, never enters or clears their undo stacks, and their undo never reverts anyone else's change ([COLLAB-051](product/collaboration.md), [COLLAB-052](product/collaboration.md), [CANVAS-040](product/canvas.md)).
 
@@ -145,4 +145,4 @@ INV-017 — Where the prototype's documentation and its code disagreed, these sp
 
 ## Out of scope
 
-Export and import of canvases or the account (a presentation's slides download as PNG and PDF, [PRES-060](product/presentation.md)), offline use beyond the pending store, character-level merging of concurrent typing in one block, public or link sharing and publishing, comments and notifications beyond the invitation email, ownership transfer, images, search, mobile and touch input, billing, telemetry, the development process and test tooling of the prototype.
+Offline use beyond the pending store, character-level merging of concurrent typing in one block, public or link sharing and publishing, comments and notifications beyond the invitation email, ownership transfer, images, search, mobile and touch input, billing, telemetry, the development process and test tooling of the prototype.

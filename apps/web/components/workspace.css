@@ -73,6 +73,29 @@
   color: var(--text);
 }
 
+/* ACCT-009: a quiet line under the heading, for a guest. */
+.guest-line {
+  margin: -16px 0 24px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+.guest-line button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.guest-line button:hover {
+  color: var(--text);
+}
+
 .menu-row.danger {
   color: var(--danger);
 }
@@ -238,6 +261,11 @@
   cursor: pointer;
   min-width: 0;
   user-select: none;
+}
+
+/* CWS-030: a hovered face's transform keeps the menu inside its own layer, so the tile itself goes over the others. */
+.tile:has(.menu) {
+  z-index: 1;
 }
 
 .tile-face {

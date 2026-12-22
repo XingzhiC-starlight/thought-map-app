@@ -12,7 +12,7 @@ Mei opens the app on a new laptop. She lands directly inside "Human memory", the
 
 ### Launch and leaving
 
-WS-001 — After the account's world has loaded ([ACCT-020](account-and-data.md)), the app lands on the workspace page when `preferences.atHome` is true or `curCanvasId` names no existing canvas; otherwise it opens straight into the canvas `curCanvasId`, restoring that canvas's full view state (open document, layout, pan, zoom, library collapse, per-document states).
+WS-001 — After the account's world has loaded ([ACCT-020](account-and-data.md)), the app lands on the workspace page when `preferences.atHome` is true or `curCanvasId` names no existing canvas; otherwise it opens straight into the canvas `curCanvasId`, restoring that canvas's full view state (open document, layout, pan, zoom, library collapse, per-document states). The page an account opens after it has taken in a guest's canvases ([ACCT-036](account-and-data.md)) is the workspace page, whatever it had open last, so what arrived is in view.
 *Why:* the workspace page is not the returning user's landing surface; the last-open canvas is.
 
 WS-002 — An account with no canvases and no folders lands on the workspace page showing only the create tile. No demo or seed content is ever created.
@@ -31,7 +31,7 @@ WS-008 — The Esc ladder never exits a canvas ([KEY-010](keyboard.md)); leaving
 
 ### The page
 
-WS-009 — The page header shows the compass mark and the title "Thought Map" (both click to reset to root), the save-status word when it has something to say ([ACCT-040](account-and-data.md)), the view toggle, the night switch ([SYS-007](../design/system.md)), and the account `⋮` button ([ACCT-030](account-and-data.md)) when it has something to show: an email, Sign out or Delete account. A guest (sign-in off) has none, so the button is hidden.
+WS-009 — The page header shows the compass mark and the title "Thought Map" (both click to reset to root), the save-status word when it has something to say ([ACCT-040](account-and-data.md)), the view toggle, the night switch ([SYS-007](../design/system.md)), and the account `⋮` button ([ACCT-030](account-and-data.md)), which every user has. At the root, a guest sees one quiet line under the page heading ([ACCT-009](account-and-data.md)), 13px in `text-3` with its text button underlined in `text-2`.
 
 WS-010 — The view toggle has two segments, Rows (list) first and Tiles (grid) second; the choice persists as `preferences.homeView` and governs the root and every folder view alike.
 
@@ -67,7 +67,7 @@ WS-023 — While an item is renaming, a press on that item does not start a drag
 
 ### Menus
 
-WS-024 — Every tile and row has a `⋮` button opening its menu ([CWS-030](../design/components-workspace.md)). A canvas menu depends on the user's role in it: owner — `Rename` · `Share…` · `Move to folder ▸` · a hairline · `Delete…`; editor — `Rename` · `Move to folder ▸` · a hairline · `Leave…`; viewer — `Move to folder ▸` · a hairline · `Leave…`. `Share…` opens the Share dialog ([COLLAB-010](collaboration.md)). A folder menu holds `Rename` · a hairline · `Delete…`; folders have no Move because they are one level deep. Folders are the user's own and never shared.
+WS-024 — Every tile and row has a `⋮` button opening its menu ([CWS-030](../design/components-workspace.md)). A canvas menu depends on the user's role in it: owner — `Rename` · `Share…` · `Move to folder ▸` · a hairline · `Download as Markdown` · `Download backup` · `Earlier versions…` · a hairline · `Delete…`; editor — `Rename` · `Move to folder ▸` · a hairline · `Download as Markdown` · `Download backup` · a hairline · `Leave…`; viewer — the editor's without `Rename`. The downloads are [ACCT-094](account-and-data.md), and `Earlier versions…` opens the canvas's backups ([ACCT-092](account-and-data.md)). `Share…` opens the Share dialog ([COLLAB-010](collaboration.md)). A folder menu holds `Rename` · a hairline · `Delete…`; folders have no Move because they are one level deep. Folders are the user's own and never shared.
 
 WS-025 — `Move to folder ▸` opens a submenu to the right listing `Canvases` (only when the canvas is inside a folder), then every OTHER folder by name in the folders' current order, then a hairline and `New folder`. Picking an entry moves the canvas to the FIRST slot of the target ([WSO-020](workspace-organize.md)) and toasts `Moved to "X"` (X the folder's name) or `Moved to Canvases`. Picking the canvas's current container is a no-op that closes the menu.
 

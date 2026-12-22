@@ -22,7 +22,7 @@ KEY-003 — Mutating shortcuts (tools, undo, redo, select all, delete, paste, re
 
 KEY-010 — Inside a canvas, one Esc press does exactly the first applicable rung and nothing more: (1) an open dialog closes (KEY-002); (2) an open floating-toolbar popover (the section popover included, [SPLIT-018](split-view.md)), block insert or action menu, the selection bar's Turn into menu, library menu, MAP SETTINGS popover, or dock flyout closes; (3) a block selection on the page clears, and the selection bar with it ([EDIT-052](documents-editing.md)); (4) with a document open in split or full-map layout and a node, arrow or frame selection on the map or a creation tool armed, the tool returns to Select and the node, arrow and frame selections clear; (5) with a document open in full-document or full-map layout, the layout returns to split; (6) with a document open in split layout, the document closes and the library expands (browse); (7) with no document open, the tool returns to Select and the node, arrow and frame selections clear. The ladder never exits the canvas. With the presentation view open ([PRES-022](presentation.md)) the ladder is its own: (1) an open slide menu closes; (2) the view closes, back to the shell exactly as it was. While presenting, Esc ends presenting and nothing more ([PRES-053](presentation.md)).
 
-KEY-011 — On the workspace page, Esc: (1) closes the account menu; else (2) closes an open tile menu; else (3) cancels an in-place rename (reverting); else (4) steps a folder view back to the root; at the root it is unbound. Every other shortcut is inert on the workspace page.
+KEY-011 — On the workspace page, Esc closes an open dialog; with none it: (1) closes the account menu; else (2) closes an open tile menu; else (3) cancels an in-place rename (reverting); else (4) steps a folder view back to the root; at the root it is unbound. Every other shortcut is inert on the workspace page.
 
 KEY-012 — Esc while a creation tool is armed: with its flyout open, the flyout closes and the tool stays armed (rung 2); otherwise the tool returns to Select (rung 4 in split or full-map layout, rung 7 with no document open).
 
@@ -64,7 +64,7 @@ KEY-027 — In the presentation view with no field focused, `↑` and `↓` step
 
 KEY-023 — In an in-place rename, on the workspace page, in the library or on a frame's tab, Enter commits (never inserting a line break) and Esc cancels, restoring the name ([WS-021](workspace.md), [DOC-004](documents.md), [FRAME-023](document-frames.md)). Esc in a rename does only that; it never climbs the ladder further.
 
-KEY-024 — In the sign-in screen's email field, Enter sends the link when the field holds an `@` ([ACCT-002](account-and-data.md)).
+KEY-024 — In an email field, Enter sends the code when the field holds an `@`; in a code field, it continues when the field holds a whole code ([ACCT-002](account-and-data.md), [ACCT-003](account-and-data.md)).
 
 ### Summary table
 
@@ -83,7 +83,7 @@ KEY-024 — In the sign-in screen's email field, Enter sends the link when the f
 | `↑` / `↓` | Step the current slide in the presentation view |
 | `→` `←` Space Enter PageUp PageDown Home End | Step slides while presenting |
 | `Esc` | The ladder of KEY-010 / KEY-011; in the page, selects the caret's rows (KEY-030); closes the presentation view; ends presenting |
-| `Enter` / `⇧Enter` | Commit / newline in the node editor; split or continue blocks on the page; commit a rename; send the sign-in link |
+| `Enter` / `⇧Enter` | Commit / newline in the node editor; split or continue blocks on the page; commit a rename; send or check the sign-in code |
 | `Tab` / `⇧Tab` | List depth in / out (0–3), for every selected list item |
 | `# ` `- ` `1. ` | Markdown conversion at the start of a paragraph |
 

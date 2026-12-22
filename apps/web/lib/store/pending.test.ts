@@ -67,6 +67,52 @@ describe("the pending store", () => {
     }
   });
 
+  describe("purge with a guest whose canvases moved into the account (ACCT-037)", () => {
+    const guest = "guest" as UserId;
+    const text = (e: PendingEntry) => (e.body as unknown as { value: { text: string } }).value.text;
+    const typed = (over: Partial<PendingEntry>, value: string) => entry({ ...over, body: { op: "update", kind: "node", base: 0 as never, value: { text: value } } });
+
+    it("hands the guest's entries to the account, and doing it again changes nothing", async () => {
+      for (const store of await stores()) {
+        const theirs = [entry({ user: guest }), entry({ user: guest, scope: "world", item: `create:${c1}`, group: "*", body: { op: "record", base: null, change: { op: "createCanvas", canvas: c1 } } as never })];
+        await store.write([...theirs, entry({ user: u2 })], []);
+        await store.purge(u1, guest);
+        const moved = await store.load(u1);
+        expect(moved.map((e) => e.item).sort()).toEqual([`create:${c1}`, "n1"]);
+        expect(moved.find((e) => e.item === "n1")).toEqual(entry());
+        expect(await store.load(guest)).toEqual([]);
+        expect(await store.load(u2)).toEqual([]);
+        await store.purge(u1, guest);
+        expect(await store.load(u1)).toEqual(moved);
+      }
+    });
+
+    it("keeps the newer of two entries for the same thing, whichever way round they arrived", async () => {
+      for (const store of await stores()) {
+        // A tab still open as the guest wrote again after the first boot had moved its earlier entry.
+        await store.write([typed({ seq: 4 as Seq }, "earlier"), typed({ user: guest, seq: 9 as Seq }, "later")], []);
+        await store.purge(u1, guest);
+        expect((await store.load(u1)).map(text)).toEqual(["later"]);
+        await store.write([typed({ user: guest, seq: 5 as Seq }, "old again")], []);
+        await store.purge(u1, guest);
+        expect((await store.load(u1)).map(text)).toEqual(["later"]);
+        // Another tab's change, made as the account: it came after the guest was gone.
+        await store.write([typed({ writer: "tab-b" as WriterId, seq: 1 as Seq }, "as the account"), typed({ user: guest, seq: 99 as Seq }, "as the guest")], []);
+        await store.purge(u1, guest);
+        expect((await store.load(u1)).map(text)).toEqual(["as the account"]);
+      }
+    });
+
+    it("leaves the guest's preferences behind", async () => {
+      for (const store of await stores()) {
+        await store.write([entry({ user: guest, scope: "world", item: "preferences", group: "*", body: { op: "record", base: null, change: { op: "preferences", patch: {} } } as never })], []);
+        expect(await store.load(guest)).toHaveLength(1);
+        await store.purge(u1, guest);
+        expect(await store.load(u1)).toEqual([]);
+      }
+    });
+  });
+
   it("remove drops the named entries, and an unreadable entry is dropped at load", async () => {
     for (const store of await stores()) {
       await store.write([entry(), entry({ item: "n2" })], []);

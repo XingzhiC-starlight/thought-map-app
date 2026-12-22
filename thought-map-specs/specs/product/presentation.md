@@ -96,7 +96,7 @@ PRES-073 — Another person's slide changes land live in the view ([COLLAB-050](
 
 PRES-074 — Presenting while someone edits the map shows their edits as they land. When the slide on screen is deleted, the slide that takes its place shows; when none is left, presenting and the view both end.
 
-PRES-075 — Deleting the canvas destroys its presentation with it ([DEL-043](deletion.md)); leaving a canvas leaves its presentation too.
+PRES-075 — Deleting the canvas destroys its presentation with it ([DEL-043](deletion.md)), and a canvas that comes back from a backup has its slides again; leaving a canvas leaves its presentation too.
 
 ## Out of scope
 

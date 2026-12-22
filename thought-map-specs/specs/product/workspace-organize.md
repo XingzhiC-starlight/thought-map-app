@@ -60,7 +60,7 @@ WSO-020 — Moving a canvas to a folder or to the root (menu or drag) sets its `
 
 WSO-021 — Deleting a folder releases its canvases to the root: they are spliced into the root sequence at the folder's own slot, in their in-folder order, and the root's `ord`s are rewritten as multiples of ten. No canvas content or document is touched ([DEL-045](deletion.md)).
 
-WSO-022 — Deleting a canvas removes it and every placement of it, and changes no other item's `ord`. Leaving a shared canvas removes only the user's placement ([DEL-047](deletion.md)); like deletion it changes no other item's `ord`. All `ord`s are the user's own: another person's reordering never moves anything on this user's page ([OM-027](object-model.md)).
+WSO-022 — Deleting a canvas removes it and every placement of it, and changes no other item's `ord`. One that comes back, from a backup or a file, is filed anew: first at the root, or in its folder when a file names one ([ACCT-093](account-and-data.md), [ACCT-097](account-and-data.md)). Leaving a shared canvas removes only the user's placement ([DEL-047](deletion.md)); like deletion it changes no other item's `ord`. All `ord`s are the user's own: another person's reordering never moves anything on this user's page ([OM-027](object-model.md)).
 
 ## Edge cases
 

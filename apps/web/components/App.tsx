@@ -1,11 +1,15 @@
+import type { Session } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CanvasId } from "@/lib/model";
 import { isSuperseded, openCanvas, openWorld, startSync, realtimeFeed, type CanvasSession, type Notice, type Sync, type WorldStore, StoreProvider } from "@/lib/store";
-import { SIGN_IN_REQUIRED } from "@/lib/auth";
+import { checkCode, guestSaved, offersGoogle, reloadAsNewUser, savedTo, sendCode, startSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import type { Account } from "./account";
+import { AccountDialog, type Ask } from "./AccountDialog";
 import { Canvas } from "./Canvas";
 import { SignIn } from "./SignIn";
 import { Toast, useToast } from "./Toast";
+import { useBackups } from "./useBackups";
 import { Workspace } from "./Workspace";
 
 // ACCT-020, ACCT-021, ACCT-027, ACCT-028: what the frame shows.
@@ -13,8 +17,8 @@ type Screen =
   | { kind: "loading" }
   | { kind: "signedOut"; note: string | null }
   | { kind: "failed" }
-  | { kind: "workspace"; email: string; sync: Sync; world: WorldStore }
-  | { kind: "canvas"; email: string; sync: Sync; world: WorldStore; id: CanvasId; canvas: "loading" | CanvasSession | "failed" };
+  | { kind: "workspace"; sync: Sync; world: WorldStore }
+  | { kind: "canvas"; sync: Sync; world: WorldStore; id: CanvasId; canvas: "loading" | CanvasSession | "failed" };
 
 // ACCT-043: which sign-in note to show.
 const SESSION_NOTES = {
@@ -31,46 +35,76 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
   const { state: toastState, show: showToast } = useToast();
   const [signOutDialog, setSignOutDialog] = useState(false);
-  const booted = useRef<{ sync: Sync; world: WorldStore; email: string } | null>(null);
+  /** ACCT-034: the guest's dialog; null while it is closed. */
+  const [ask, setAsk] = useState<Ask | null>(null);
+  /** Empty for a guest. */
+  const [email, setEmail] = useState("");
+  const booted = useRef<{ sync: Sync; world: WorldStore } | null>(null);
+  /** ACCT-037: whose canvases this page shows; null on the sign-in screen. */
+  const shown = useRef<{ id: string; guest: boolean } | null>(null);
 
   const showNotice = useCallback(
     (notice: Notice) => {
-      if (notice.kind === "discarded") showToast(discardedToast(notice.items));
-      else setScreen({ kind: "signedOut", note: SESSION_NOTES[notice.pending] }); // ACCT-043: saving has stopped, the store is kept
+      if (notice.kind === "discarded") return showToast(discardedToast(notice.items));
+      // ACCT-043: saving has stopped, the store is kept. A guest has nothing to sign in to again.
+      const guest = shown.current?.guest;
+      shown.current = null;
+      setAsk(null);
+      setScreen(guest ? { kind: "failed" } : { kind: "signedOut", note: SESSION_NOTES[notice.pending] });
     },
     [showToast],
   );
 
   useEffect(() => {
-    // ACCT-006: only an arrival from a link or from Google toasts.
-    const arrived = window.location.hash.includes("access_token=");
     let live = true;
     let sync: Sync | null = null;
+    let unsubscribe = () => {};
+
+    // ACCT-037: a code typed here, a link opened in another tab and a sign-in there all arrive as a new session.
+    let seen: string | null = null;
+    const onSession = (session: Session | null) => {
+      if (!session) return; // the engine notices a session that ended (ACCT-043)
+      const { user, access_token: token } = session;
+      // Coming back to the front, a tab hears its stored session again; on the sign-in screen that one is spent.
+      const repeated = token === seen;
+      seen = token;
+      if (user.id !== shown.current?.id) {
+        if (!repeated) void Promise.resolve(sync?.stop()).then(reloadAsNewUser); // stop puts what is unsaved in the pending store
+      } else if (shown.current.guest && !user.is_anonymous) {
+        shown.current = { id: user.id, guest: false };
+        guestSaved();
+        setEmail(user.email ?? "");
+        setAsk(null);
+        showToast(savedTo(user.email ?? ""));
+      }
+    };
 
     (async () => {
-      const { data, error } = await supabase.auth.getSession();
-      if (!live) return;
-      let session = data.session;
-      if (!error && !session && !SIGN_IN_REQUIRED) {
-        // No login for now: this browser gets its own anonymous account (see lib/auth.ts).
-        const anon = await supabase.auth.signInAnonymously();
-        if (!live) return;
-        if (anon.error) console.error("Thought Map couldn't start an anonymous session", anon.error);
-        session = anon.data.session;
-        if (!session) return setScreen({ kind: "failed" });
-      }
-      if (error || !session) return setScreen({ kind: "signedOut", note: null });
-      // Mints this tab's writer id and holds its lock (ACCT-044), opens the pending store or falls back
-      // to memory (ACCT-076), and discards every other user's entries (ACCT-061, ACCT-074).
-      sync = await startSync({ client: supabase, session, notify: showNotice, feed: realtimeFeed(supabase) });
-      // Seam: claim_invites() runs here once sharing exists (ACCT-020, COLLAB-015).
       try {
+        const start = await startSession(supabase);
+        if (!live) return;
+        if (start.kind === "signedOut") setScreen({ kind: "signedOut", note: start.note });
+        else {
+          const { user, access_token } = start.session;
+          shown.current = { id: user.id, guest: !!user.is_anonymous };
+          seen = access_token;
+          setEmail(user.is_anonymous ? "" : (user.email ?? ""));
+        }
+        // Tells of the stored session first, so a change since startSession read it is not missed.
+        const { data } = supabase.auth.onAuthStateChange((_event, session) => onSession(session));
+        unsubscribe = () => data.subscription.unsubscribe();
+        if (start.kind === "signedOut") return;
+        // Mints this tab's writer id and holds its lock (ACCT-044), opens the pending store or falls back
+        // to memory (ACCT-076), takes in a moved guest's entries (ACCT-037), and discards every other
+        // user's (ACCT-061, ACCT-074).
+        sync = await startSync({ client: supabase, session: start.session, movedFrom: start.movedFrom, notify: showNotice, feed: realtimeFeed(supabase) });
+        // Seam: claim_invites() runs here once sharing exists (ACCT-020, COLLAB-015).
         const { world, landing } = await openWorld(sync); // load, then replay every canvas but `landing`
         if (!live) return;
-        const email = session.user.is_anonymous ? "" : (session.user.email ?? "");
-        booted.current = { sync, world, email };
-        setScreen({ kind: "workspace", email, sync, world });
-        if (arrived) showToast(`Signed in as ${email}`);
+        booted.current = { sync, world };
+        setScreen({ kind: "workspace", sync, world });
+        if (start.toast) showToast(start.toast);
+        if (start.linkFor) setAsk({ kind: "link", address: start.linkFor });
         if (landing) void enter(landing); // WS-001; its entries replay inside openCanvas, after its catch-up
       } catch (cause) {
         console.error("Thought Map couldn't load the account's world", cause);
@@ -80,6 +114,7 @@ export default function App() {
 
     return () => {
       live = false;
+      unsubscribe();
       void sync?.stop(); // StrictMode runs this effect twice; stop keeps the pending store and is idempotent
     };
   }, [showNotice, showToast]);
@@ -120,30 +155,32 @@ export default function App() {
     // ACCT-031, ACCT-074: this browser only; empties this user's pending store, then signs out.
     await boot?.sync.signOut();
     booted.current = null;
+    shown.current = null;
     setScreen({ kind: "signedOut", note: null });
     showToast("Signed out");
   }
 
   const signedIn = screen.kind === "workspace" || screen.kind === "canvas" ? screen : null;
+  const backups = useBackups(signedIn?.world ?? null, showToast);
+  // ACCT-030. Signing out a guest would lose its canvases, so a guest gets the way to an account in its place.
+  const guest = email ? null : { save: () => setAsk({ kind: "save" }), signIn: () => setAsk({ kind: "signIn" }) };
+  const account: Account = {
+    email,
+    guest,
+    groups: [[guest ? { label: "Save to an account…", run: guest.save } : { label: "Sign out", run: requestSignOut }], backups.rows],
+  };
 
   return (
     <>
       {screen.kind === "signedOut" && (
         <SignIn
           note={screen.note}
-          sendLink={async (email) => {
-            const { error } = await supabase.auth.signInWithOtp({
-              email,
-              options: { emailRedirectTo: window.location.origin },
-            });
-            if (error) console.error("Sign-in link not sent", error);
-            return { ok: !error };
-          }}
-          continueWithGoogle={() =>
-            void supabase.auth.signInWithOAuth({
-              provider: "google",
-              options: { redirectTo: window.location.origin },
-            })
+          send={(address) => sendCode(supabase, null, address)}
+          check={(address, proof, how) => checkCode(supabase, null, address, proof, how)}
+          continueWithGoogle={
+            offersGoogle()
+              ? () => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } })
+              : null
           }
         />
       )}
@@ -153,12 +190,10 @@ export default function App() {
       {signedIn && (
         <StoreProvider sync={signedIn.sync} world={signedIn.world} canvas={signedIn.kind === "canvas" && typeof signedIn.canvas !== "string" ? signedIn.canvas : null}>
           {signedIn.kind === "workspace" && (
-            // Signing out an anonymous account would orphan its canvases, so the menu offers it only with sign-in on.
             <Workspace
               world={signedIn.world}
-              email={signedIn.email}
-              signOut={SIGN_IN_REQUIRED ? requestSignOut : null}
-              deleteAccount={null}
+              account={account}
+              backups={backups.canvas}
               enter={(id) => void enter(id)}
               toast={showToast}
             />
@@ -169,12 +204,22 @@ export default function App() {
               world={signedIn.world}
               leave={() => leave(signedIn.canvas)}
               toast={showToast}
-              email={signedIn.email}
-              signOut={SIGN_IN_REQUIRED ? requestSignOut : null}
-              deleteAccount={null}
+              account={account}
             />
           )}
         </StoreProvider>
+      )}
+      {signedIn && ask && (
+        <AccountDialog
+          ask={ask}
+          close={() => setAsk(null)}
+          send={async (address) => {
+            // ACCT-034: an account can't save what this guest left unsaved, so that goes first.
+            if (!(await signedIn.sync.settled())) return { ok: false, why: "unsaved" };
+            return sendCode(supabase, shown.current?.id ?? null, address);
+          }}
+          check={(address, proof, how) => checkCode(supabase, shown.current?.id ?? null, address, proof, how)}
+        />
       )}
       {signOutDialog && (
         <div className="dialog-backdrop">
@@ -194,6 +239,7 @@ export default function App() {
           </div>
         </div>
       )}
+      {backups.element}
       <Toast state={toastState} />
     </>
   );

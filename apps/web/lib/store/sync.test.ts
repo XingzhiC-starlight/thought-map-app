@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_VERSION, SCHEMA, create, remove, set, type CanvasId, type NodeId, type Version } from "@/lib/model";
+import { NO_VERSION, SCHEMA, create, remove, set, type CanvasId, type FolderId, type NodeId, type Version } from "@/lib/model";
 import type { World } from "@/lib/world";
 import { fakeClock } from "../../tests/fake-clock";
 import { fakeSupabase } from "../../tests/fake-supabase";
@@ -123,6 +123,23 @@ describe("the engine", () => {
     await a.sync.stop();
   });
 
+  it("a move into a new folder waits for the folder: the server refuses a placement in one it doesn't know", async () => {
+    const a = await tab(new MemoryStore());
+    const asked: string[] = [];
+    const from = a.server.client.from.bind(a.server.client);
+    a.server.client.from = ((table: string) => (asked.push(table), from(table))) as never;
+    a.server.failure = "retry";
+    const folder = { id: "f1" as FolderId, name: "Travel", createdAt: 1, ord: 0 };
+    a.store.act([{ op: "folder", folder }, { op: "placement", canvas: canvasId, patch: { folderId: folder.id } }]);
+    await a.clock.advance(DEBOUNCE_MS);
+    expect(asked).toEqual(["folders"]);
+    a.server.failure = null;
+    await a.clock.advance(BACKOFF_MS[0]);
+    expect(asked).toEqual(["folders", "folders", "members"]);
+    expect(a.sync.state().unsaved).toBe(false);
+    await a.sync.stop();
+  });
+
   it("a lost session halts saving, keeps the store and notifies which note to show (ACCT-043)", async () => {
     const pending = new MemoryStore();
     const a = await tab(pending);
@@ -233,5 +250,81 @@ describe("the engine", () => {
     expect(server.items.get(id)?.data.text).toBe("Replayed");
     canvas.close();
     await a.sync.stop();
+  });
+
+  describe("a change of user (ACCT-037)", () => {
+    /** Signs the browser in as someone else: requests and getSession go out as them from now on. */
+    const asSomeoneElse = (server: ReturnType<typeof fakeSupabase>) => (server.user = "u2");
+
+    it("settled sends what sits in the debounce window and says whether everything is saved", async () => {
+      const a = await tab(new MemoryStore());
+      seed(a.server);
+      const canvas = await openCanvas(a.store, canvasId);
+      expect(await a.sync.settled()).toBe(true);
+      canvas.act("canvas", [set(id, "text", { text: "Typed just now" })]);
+      expect(await a.sync.settled()).toBe(true);
+      expect(a.server.items.get(id)?.data.text).toBe("Typed just now");
+      a.server.failure = "retry";
+      canvas.act("canvas", [set(id, "text", { text: "Not saved" })]);
+      expect(await a.sync.settled()).toBe(false);
+      canvas.close();
+      await a.sync.stop();
+    });
+
+    it("stop keeps what sits in the debounce window for the next boot", async () => {
+      const pending = new MemoryStore();
+      const a = await tab(pending);
+      seed(a.server);
+      const canvas = await openCanvas(a.store, canvasId);
+      canvas.act("canvas", [set(id, "text", { text: "Typed just now" })]);
+      await a.sync.stop();
+      expect(a.server.calls).toHaveLength(0);
+      expect(await pending.load("u1" as never, canvasId)).toMatchObject([{ item: id, group: "text", body: { value: { text: "Typed just now" } } }]);
+    });
+
+    it("an answer given to someone else's session settles nothing: the change stays pending and saving stops", async () => {
+      const pending = new MemoryStore();
+      const a = await tab(pending);
+      seed(a.server);
+      const canvas = await openCanvas(a.store, canvasId);
+      await a.sync.settled(); // opening the canvas saved a little of its own
+      canvas.act("canvas", [set(id, "text", { text: "Mine" })]);
+      asSomeoneElse(a.server);
+      a.server.role = "viewer"; // the canvas isn't theirs, so the server answers "forbidden", which would drop the change
+      await a.clock.advance(DEBOUNCE_MS);
+      expect(a.server.calls).toHaveLength(1);
+      expect(a.sync.state().halted).toBe(true);
+      expect(a.notices).toEqual([{ kind: "sessionLost", pending: "lost" }]);
+      expect(await pending.load("u1" as never, canvasId)).toMatchObject([{ item: id, body: { value: { text: "Mine" } } }]);
+      canvas.close();
+      await a.sync.stop();
+    });
+
+    it("a tab that boots across the change neither empties the new user's entries nor shows their world", async () => {
+      const pending = new MemoryStore();
+      await pending.write([{ user: "u2" as never, scope: canvasId, item: id, group: "text", writer: "tab-b" as never, seq: 1 as never, body: { op: "update", kind: "node", base: 1 as Version, value: { text: "Theirs" } } }], []);
+      const server = fakeSupabase("u1");
+      asSomeoneElse(server);
+      const a = await tab(pending, server);
+      expect(await pending.load("u2" as never)).toHaveLength(1);
+      await expect(openWorld(a.sync)).rejects.toThrow();
+      await a.sync.stop();
+    });
+
+    it("the account replays the moved guest's changes", async () => {
+      const pending = new MemoryStore();
+      const a = await tab(pending);
+      seed(a.server);
+      const canvas = await openCanvas(a.store, canvasId);
+      canvas.act("canvas", [set(id, "text", { text: "Typed as the guest" })]);
+      await a.sync.stop();
+      asSomeoneElse(a.server);
+      const b = await startSync({ client: a.server.client, session: { user: { id: "u2" } }, movedFrom: "u1", notify: () => {}, clock: a.clock, feed: memoryFeed(), pending });
+      await b[internals].replay(world(), null);
+      await a.clock.advance(1);
+      expect(a.server.items.get(id)?.data.text).toBe("Typed as the guest");
+      expect(await pending.load("u2" as never)).toEqual([]);
+      await b.stop();
+    });
   });
 });

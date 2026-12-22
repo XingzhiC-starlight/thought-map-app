@@ -181,7 +181,7 @@ function go() {
   free();
   if (step.do === "hang") return setInterval(() => {}, 1000);
   if (step.do === "exit") process.exit(3);
-  if (step.do === "move" || step.do === "move-then-error") move(process.argv[3], ids.filter((id) => !step.only || step.only.includes(id)), from, to);
+  if (step.do === "move" || step.do === "move-then-error") move(process.argv[3] ?? step.folder, ids.filter((id) => !step.only || step.only.includes(id)), from, to);
   const reply =
     step.do === "garbage" ? "Ideator says hi"
     : step.do === "error" || step.do === "move-then-error" ? JSON.stringify({ jsonrpc: "2.0", id: call.id, error: { code: -32601, message: "Unknown tool: move_cards" } })
@@ -439,6 +439,26 @@ test("the bridge's writes answer {archived|unarchived, refused} once the feed sh
       [["-CardsFolder", folder], call([A], "current", "archive")],
       [["-CardsFolder", folder], call([A], "archive", "backlog")],
     ]);
+  });
+});
+
+test("on Ideator Local's own folder the helper gets no arguments, with IDEATOR_FOLDER unset or naming it", async () => {
+  const files = { [`Documents/Ideator Local/Idea — ${A}.md`]: "# Idea\n", [`Documents/Ideator Local/Other — ${B}.md`]: "# Other\n" };
+  await withCards(files, [], async ({ folder: home, fake }) => {
+    const own = path.join(home, "Documents", "Ideator Local");
+    // A call with no arguments names no folder, so the plan does.
+    await writeFile(path.join(fake.dir, "plan.json"), JSON.stringify([{ do: "move", folder: own }]));
+    for (const [named, ref] of [[undefined, A], [own, B]]) {
+      const bridge = await startBridge(named, { HOME: home, IDEATOR_HELPER: fake.path });
+      try {
+        const res = await send(bridge.port, "POST", "/v1/archive", { refs: [ref] });
+        assert.deepEqual([res.status, JSON.parse(res.text)], [200, { archived: [ref], refused: [] }]);
+        assert.equal(await placeOf(bridge.port, ref), "archive");
+      } finally {
+        await bridge.stop();
+      }
+    }
+    assert.deepEqual((await fake.calls()).map((c) => c.argv), [[], []]);
   });
 });
 

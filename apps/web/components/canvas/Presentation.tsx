@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { remove, set, type CanvasView, type Slide, type SlideId } from "@/lib/model";
 import { useCanvasView, useWorld } from "@/lib/store";
+import { fileBase, saveFile } from "../download";
 import { useCtl } from "./controller";
 import { boxOf, edgeGeometry, readingOrder, unionBox } from "./geometry";
 import { paint } from "@/lib/paint";
@@ -28,11 +29,6 @@ function defaultTitle(view: CanvasView, slide: Slide): { text: string; fallback:
   if (!first) return { text: "Untitled slide", fallback: true };
   const t = first.text.trim();
   return t ? { text: t, fallback: false } : { text: "Untitled question", fallback: true };
-}
-
-/** PRES-062: a name a file system can hold. */
-function fileBase(name: string): string {
-  return (name.trim() || "Untitled canvas").replace(/[/\\:*?"<>|]/g, "-");
 }
 
 function useCanvasName(): string {
@@ -228,21 +224,11 @@ export function PresentationView() {
     const els = [...exportRoot.current.querySelectorAll<HTMLElement>(".slide-page")];
     requestAnimationFrame(() => done(els));
   }, [exporting]);
-  const save = (blob: Blob, file: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  };
   const downloadPng = async (id: SlideId) => {
     setMenu(null);
     const n = slides.findIndex((s) => s.id === id) + 1;
     const [canvas] = await rasterize([id]);
-    canvas.toBlob((b) => b && save(b, `${fileBase(name)} — slide ${two(n)}.png`), "image/png");
+    canvas.toBlob((b) => b && saveFile(b, `${fileBase(name)} — slide ${two(n)}.png`), "image/png");
   };
   const downloadPdf = async () => {
     if (preparing) return;
@@ -257,7 +243,7 @@ export function PresentationView() {
             ),
         ),
       );
-      save(jpegsToPdf(jpegs, { w: 1920, h: 1080 }, { w: 960, h: 540 }, name.trim() || "Untitled canvas"), `${fileBase(name)} — presentation.pdf`);
+      saveFile(jpegsToPdf(jpegs, { w: 1920, h: 1080 }, { w: 960, h: 540 }, name.trim() || "Untitled canvas"), `${fileBase(name)} — presentation.pdf`);
     } finally {
       setPreparing(false);
     }

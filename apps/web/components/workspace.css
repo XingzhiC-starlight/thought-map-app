@@ -240,6 +240,11 @@
   user-select: none;
 }
 
+/* CWS-030: a hovered face's transform keeps the menu inside its own layer, so the tile itself goes over the others. */
+.tile:has(.menu) {
+  z-index: 1;
+}
+
 .tile-face {
   position: relative;
   height: 120px;

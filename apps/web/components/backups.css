@@ -1,0 +1,59 @@
+/* CDLG-036: the backups dialog, on the rows of CDLG-004. */
+
+.backups:focus {
+  outline: none;
+}
+
+.backup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: max(120px, calc(100vh - 300px));
+  margin-top: 14px;
+  overflow-y: auto;
+}
+
+.backup-list .eyebrow {
+  margin: 8px 0 4px;
+}
+
+.backup-list .eyebrow:first-child {
+  margin-top: 0;
+}
+
+.backup-list .dialog-row {
+  flex: 0 0 auto;
+}
+
+/* The list clips what is drawn outside a row, so the focus ring sits inside. */
+.backup-list :focus-visible {
+  outline-offset: -2px;
+}
+
+.backup-canvas {
+  width: 100%;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.backup-canvas:hover {
+  background: var(--active);
+}
+
+.backup-canvas .dialog-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backup-version {
+  align-items: center;
+  font-weight: 400;
+}
+
+.backup-empty {
+  font-size: 13.5px;
+  color: var(--text-3);
+}

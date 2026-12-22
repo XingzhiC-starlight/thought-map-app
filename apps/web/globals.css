@@ -255,6 +255,7 @@ textarea {
 
 .dialog {
   width: 430px;
+  max-width: calc(100vw - 32px);
   background: var(--surface-raised);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-modal);
@@ -357,7 +358,7 @@ textarea {
   background: var(--ink-hover);
 }
 
-.button.dark:disabled {
+.button:disabled {
   opacity: 0.4;
   cursor: default;
 }
@@ -595,7 +596,8 @@ textarea {
   font-size: 13px;
   font-weight: 500;
   box-shadow: var(--shadow-pop);
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   z-index: 90;
   animation: toast-in var(--dur-slow) var(--ease);
 }

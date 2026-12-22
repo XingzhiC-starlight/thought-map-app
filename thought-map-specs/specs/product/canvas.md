@@ -95,7 +95,7 @@ CANVAS-033 — Pan and zoom changes are never undoable and never dismiss the mem
 
 ### Map settings
 
-CANVAS-034 — The gear (tooltip `Map settings`) toggles the MAP SETTINGS popover above the widget ([COMP-052](../design/components.md)): the eyebrow `MAP SETTINGS`, one checkbox row `Grid` (default on), and past a hairline the account rows when there are any ([ACCT-030](account-and-data.md)). Clicking the row toggles the grid. This checkbox is the only setting in the product.
+CANVAS-034 — The gear (tooltip `Map settings`) toggles the MAP SETTINGS popover above the widget ([COMP-052](../design/components.md)): the eyebrow `MAP SETTINGS`, one checkbox row `Grid` (default on), and past a hairline the account rows ([ACCT-030](account-and-data.md)). Clicking the row toggles the grid. This checkbox is the only setting in the product.
 
 CANVAS-035 — The grid setting is an account-wide preference and applies to every canvas and to the read-only map alike.
 

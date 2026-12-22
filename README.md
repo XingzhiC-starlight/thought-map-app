@@ -46,11 +46,23 @@ npm test
 npm run test:db
 ```
 
-`npm test` runs the component tests. `npm run test:db` runs `save_items` and the row-level security rules against the local Supabase, as real signed-in users. It needs `npm run db:start` first.
+`npm test` runs the component tests. `npm run test:db` runs `save_items`, the backups and the row-level security rules against the local Supabase, as real signed-in users. It needs `npm run db:start` first.
 
 ## Change the database
 
 Add a new file to `supabase/migrations/` with `npx supabase migration new <name> --workdir ../..` in `apps/web`, then run `npm run db:reset` to apply it. Never edit a migration that the hosted project has already applied.
+
+## Backups
+
+The database backs itself up, with no server of its own to run. `supabase/migrations/20261222120000_backups.sql` schedules `private.back_up_all()` with pg_cron at 7 minutes past every hour. It adds a row to `canvas_backups` for each canvas that changed since its last backup, then deletes what is too old: it keeps every backup of the last day, then the last one of each day for 30 days. Deleting a canvas backs it up first, and an existing canvas always keeps its newest backup. ACCT-090 to ACCT-097 in the specification have the rules and the format of the downloaded file.
+
+To make a backup now on the local Supabase, run this in `apps/web`:
+
+```bash
+npx supabase db query --local --workdir ../.. "select private.back_up_all()"
+```
+
+The backups are in the same database as the canvases, so they protect against a deleted canvas or a bad edit, not against losing the Supabase project. For that, download everything from the account menu, or use Supabase's own database backups.
 
 ## Hosting
 

@@ -27,7 +27,7 @@ Thought Map is a thinking tool. On an infinite canvas the user maps **questions*
 | [product/presentation.md](product/presentation.md) | The canvas's presentation: slides from a selection, default titles, the presentation view, presenting full screen, PNG and PDF download | `PRES-` |
 | [product/deletion.md](product/deletion.md) | The end-of-question dialog (delete, convert), remove-from-document, emptied documents deleted with their last section, the dialog for a move that empties a document, document/canvas/folder deletion | `DEL-` |
 | [product/keyboard.md](product/keyboard.md) | Every key, the complete Esc ladder, where shortcuts are inert | `KEY-` |
-| [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, schema proposal | `ACCT-` |
+| [product/account-and-data.md](product/account-and-data.md) | Sign-in gate and methods, loading, the save model (per field group, version-guarded), live delivery, status word, failures, the pending store, sign-out, account deletion, backups and downloads, schema proposal | `ACCT-` |
 | [product/collaboration.md](product/collaboration.md) | Roles, the Share dialog, invites and joining, leaving and losing access, presence (strip, pointers, selections, caret bars), how remote changes land | `COLLAB-` |
 | [design/system.md](design/system.md) | Quiet Ink: the design principles, the three color layers, type, elevation, the canvas | `SYS-` |
 | [design/tokens.json](design/tokens.json) | Every color (day and night), paint swatch, collaborator ink, face, size, radius, shadow, duration, easing (W3C DTCG) | — |
@@ -145,4 +145,4 @@ INV-017 — Where the prototype's documentation and its code disagreed, these sp
 
 ## Out of scope
 
-Export and import of canvases or the account (a presentation's slides download as PNG and PDF, [PRES-060](product/presentation.md)), offline use beyond the pending store, character-level merging of concurrent typing in one block, public or link sharing and publishing, comments and notifications beyond the invitation email, ownership transfer, images, search, mobile and touch input, billing, telemetry, the development process and test tooling of the prototype.
+Offline use beyond the pending store, character-level merging of concurrent typing in one block, public or link sharing and publishing, comments and notifications beyond the invitation email, ownership transfer, images, search, mobile and touch input, billing, telemetry, the development process and test tooling of the prototype.

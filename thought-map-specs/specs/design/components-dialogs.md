@@ -14,7 +14,7 @@ Over a canvas dimmed by `scrim`, a 430px `surface-raised` box with 12px corners 
 
 ### The modal shell
 
-CDLG-001 — Scrim: fixed, inset 0, `rgba(63,48,32,0.38)`, flex centered, z 100; a mousedown on it dismisses. Box: width 430, white, hover shadow, padding 22px 24px, `1px solid #9A7B4F`, radius 0, `box-sizing: border-box`; mousedowns inside do not dismiss.
+CDLG-001 — Scrim: fixed, inset 0, `rgba(63,48,32,0.38)`, flex centered, z 100; a mousedown on it dismisses. Box: width 430, never wider than the window less 16px on each side, white, hover shadow, padding 22px 24px, `1px solid #9A7B4F`, radius 0, `box-sizing: border-box`; mousedowns inside do not dismiss.
 
 CDLG-002 — Title: heading face 800 17px `#3F3020`, margin-bottom 8. Body: 12.5px, line-height 1.6, muted. Note line (failures): 12.5px, line-height 1.6, `#F4845F`, margin-top 4, directly under the body.
 
@@ -40,17 +40,19 @@ CDLG-031 — A load failure renders one element filling the frame: flex centered
 
 ### Toast
 
-CDLG-032 — A single toast: fixed bottom 24, horizontally centered (`left: 50%; translateX(−50%)`), background `#3F3020`, color `#FBF8F2`, padding 10px 18px, 12.5px body face, hover shadow, radius 0, `white-space: nowrap`, z 90; it enters with `animation: 180ms ease` from opacity 0 and `translate(−50%, 8px)` to opacity 1. It shows for 2.6s; a new toast replaces the current one and restarts the timer. Toasts render over every screen, the sign-in screen included.
+CDLG-032 — A single toast: fixed bottom 24, horizontally centered (`left: 50%; translateX(−50%)`), background `#3F3020`, color `#FBF8F2`, padding 10px 18px, 12.5px body face, hover shadow, radius 0, as wide as its text but never wider than the window less 16px on each side, z 90; it enters with `animation: 180ms ease` from opacity 0 and `translate(−50%, 8px)` to opacity 1. It shows for 2.6s; a new toast replaces the current one and restarts the timer. Toasts render over every screen, the sign-in screen included.
 
 ### Account rows
 
-CDLG-033 — The account rows share one grammar on both surfaces: a non-interactive email line (10.5px muted, single line, ellipsis) over `Sign out`, then a hairline and `Delete account…` in `#F4845F`; row metrics follow their host — the popover's row grammar in MAP SETTINGS ([COMP-052](components.md)) and the menu row grammar in the header menu ([CWS-005](components-workspace.md)).
+CDLG-033 — The account rows share one grammar on both surfaces: a non-interactive email line (10.5px muted, single line, ellipsis) over `Sign out`, then a hairline and `Delete account…` in `#F4845F`, then a hairline and the backup rows ([ACCT-030](../product/account-and-data.md)); row metrics follow their host — the popover's row grammar in MAP SETTINGS ([COMP-052](components.md)) and the menu row grammar in the header menu ([CWS-005](components-workspace.md)).
 
 ## Edge cases
 
 CDLG-034 — Dialog buttons wrap to a second line when three do not fit at 430px minus padding; the order is preserved.
 
-CDLG-035 — The toast's text never wraps; a very long document name in `Added to "…"` has already been truncated at 52 characters.
+CDLG-035 — The toast's text wraps only when the window is narrower than it; a very long name in it has already been truncated at 52 characters.
+
+CDLG-036 — The backups dialog ([ACCT-091](../product/account-and-data.md) to [ACCT-093](../product/account-and-data.md)): title and body as any dialog, then the list, margin-top 14, its rows and gaps those of CDLG-004. A canvas's row is a button: the name on one line with ellipsis, the time as the note, hover on the active tint. A version's row holds its time and question count over the plain button `Restore`. Group headings are eyebrows. The list scrolls inside the dialog once the dialog would outgrow the window, and focus rings sit inside the rows so that the scroll edge doesn't cut them. Its sentences are 13.5px in the muted ink. Actions: `All backups` on a canvas's page, then `Close` (dark). The dialog takes the focus when it opens and on each step.
 
 ## Out of scope
 

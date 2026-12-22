@@ -9,12 +9,14 @@ import type { Account } from "./account";
 import { Compass } from "./Brand";
 import { NightSwitch } from "./NightSwitch";
 import { StatusWord } from "./StatusWord";
+import type { CanvasBackups } from "./useBackups";
 
 // WS-001 to WS-034, WSO-001 to WSO-024, CWS-001 to CWS-044: the Canvases page.
 
 type Props = {
   world: WorldStore;
   account: Account;
+  backups: CanvasBackups;
   enter: (id: CanvasId) => void;
   toast: (text: string) => void;
 };
@@ -50,7 +52,7 @@ const metaOf = (i: Item, w: World) => {
   return i.c.role === "viewer" ? `${base} · View only` : i.c.shared ? `${base} · Shared` : base;
 };
 
-export function Workspace({ world, account, enter, toast }: Props) {
+export function Workspace({ world, account, backups, enter, toast }: Props) {
   const w = useWorld((x) => x);
   const word = useStatusWord("workspace");
   const prefs = w.preferences;
@@ -187,11 +189,12 @@ export function Workspace({ world, account, enter, toast }: Props) {
         },
       });
     }
+    // Only questions are counted, and only as of this page's load, so a count of 0 doesn't mean an empty canvas.
     const q = c.questionCount;
-    const parts = q > 0 ? (q === 1 ? "1 question" : `${q} questions`) : "";
-    let body = parts ? `Its map — ${parts} — is destroyed.` : "The canvas is empty.";
-    if (c.shared) body += " It is also destroyed for the people it is shared with.";
-    if (parts) body += " There is no undo.";
+    const body =
+      (q > 0 ? `Its map — ${q === 1 ? "1 question" : `${q} questions`} — is deleted. You` : "If anything is on it, you") +
+      " can bring it back from Backups for 30 days" +
+      (c.shared ? ", but only for yourself: the people it is shared with lose it." : ".");
     setDialog({
       title: `Delete "${trunc(nameOf(i))}"?`,
       body,
@@ -253,6 +256,18 @@ export function Workspace({ world, account, enter, toast }: Props) {
               </div>
             )}
           </div>
+          <div className="menu-divider" />
+          <button className="menu-row" onClick={() => (setMenu(null), backups.downloadMarkdown(i.c.id))}>
+            Download as Markdown
+          </button>
+          <button className="menu-row" onClick={() => (setMenu(null), backups.downloadBackup(i.c.id))}>
+            Download backup
+          </button>
+          {i.c.role === "owner" && (
+            <button className="menu-row" onClick={() => (setMenu(null), backups.versions(i.c.id))}>
+              Earlier versions…
+            </button>
+          )}
           <div className="menu-divider" />
           <button className="menu-row danger" onClick={() => requestDelete(i)}>
             {i.c.role === "owner" ? "Delete…" : "Leave…"}

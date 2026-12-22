@@ -7,6 +7,7 @@ import type { Account } from "./account";
 import { Canvas } from "./Canvas";
 import { SignIn } from "./SignIn";
 import { Toast, useToast } from "./Toast";
+import { useBackups } from "./useBackups";
 import { Workspace } from "./Workspace";
 
 // ACCT-020, ACCT-021, ACCT-027, ACCT-028: what the frame shows.
@@ -126,10 +127,11 @@ export default function App() {
   }
 
   const signedIn = screen.kind === "workspace" || screen.kind === "canvas" ? screen : null;
+  const backups = useBackups(signedIn?.world ?? null, showToast);
   // Signing out an anonymous account would orphan its canvases, so the menu offers it only with sign-in on.
   const account: Account = {
     email: signedIn?.email ?? "",
-    groups: SIGN_IN_REQUIRED ? [[{ label: "Sign out", run: requestSignOut }]] : [],
+    groups: [...(SIGN_IN_REQUIRED ? [[{ label: "Sign out", run: requestSignOut }]] : []), backups.rows],
   };
 
   return (
@@ -162,6 +164,7 @@ export default function App() {
             <Workspace
               world={signedIn.world}
               account={account}
+              backups={backups.canvas}
               enter={(id) => void enter(id)}
               toast={showToast}
             />
@@ -195,6 +198,7 @@ export default function App() {
           </div>
         </div>
       )}
+      {backups.element}
       <Toast state={toastState} />
     </>
   );

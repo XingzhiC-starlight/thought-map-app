@@ -15,8 +15,14 @@ export function devClient(): SupabaseClient {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const stored = JSON.parse(raw) as Stored;
-      for (const row of stored.items) fake.items.set(row.id, row);
+      for (const row of stored.items) fake.items.set(fake.keyOf(row.canvas_id, row.id), row);
       Object.assign(fake.tables, stored.tables);
+      // Each page load stands in for the hourly run (NEW-87): a backup of every canvas changed since its last.
+      for (const { id, name_ver } of fake.tables.canvases) {
+        const vers = [...fake.items.values()].filter((r) => r.canvas_id === id).map((r) => r.ver);
+        const last = fake.tables.canvas_backups.filter((b) => b.canvas_id === id).at(-1);
+        if (Math.max(name_ver as number, ...vers) > ((last?.ver as number) ?? 0)) fake.backUp(id as string);
+      }
     }
   } catch (cause) {
     console.warn("dev backend: starting empty", cause);
@@ -30,7 +36,7 @@ export function devClient(): SupabaseClient {
       const c = canvases.get(m.canvas_id as string)!;
       m.canvases = { id: c.id, name: c.name, name_ver: c.name_ver };
     }
-    for (const [id, row] of fake.items) if (!canvases.has(row.canvas_id)) fake.items.delete(id);
+    for (const [key, row] of fake.items) if (!canvases.has(row.canvas_id)) fake.items.delete(key);
     fake.tables.canvas_stats = [...canvases.keys()].map((id) => ({
       canvas_id: id,
       member_count: fake.tables.members.filter((m) => m.canvas_id === id).length,
@@ -67,7 +73,7 @@ export function devClient(): SupabaseClient {
     // Other tabs hear the saved rows as postgres_changes would deliver them (ACCT-055).
     if (name === "save_items") {
       const ids = ((params.p_writes as { id: string }[] | undefined) ?? []).map((w) => w.id);
-      const rows = ids.flatMap((id) => (fake.items.has(id) ? [fake.items.get(id)!] : []));
+      const rows = ids.flatMap((id) => fake.items.get(fake.keyOf(params.p_canvas as string, id)) ?? []);
       if (rows.length) rowsOut.postMessage(rows);
     }
     return result;
@@ -79,7 +85,7 @@ export function devClient(): SupabaseClient {
   auth.signInAnonymously = async () => ({ data: { session, user: session.user }, error: null });
   auth.signInWithOtp = async () => ({ data: {}, error: null });
   auth.signInWithOAuth = async () => ({ data: {}, error: null });
-  client.channel = (name: string) => devChannel(name, (row) => fake.items.set(row.id, row));
+  client.channel = (name: string) => devChannel(name, (row) => fake.items.set(fake.keyOf(row.canvas_id, row.id), row));
   client.removeChannel = async (ch: { close?: () => void }) => {
     ch.close?.();
     return "ok";

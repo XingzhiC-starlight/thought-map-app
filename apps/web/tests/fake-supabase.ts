@@ -24,6 +24,10 @@ export interface FakeSupabase {
   client: SupabaseClient;
   readonly items: Map<string, ItemRow>;
   readonly tables: Record<string, Row[]>;
+  /** The `items` key of one canvas's item: its id, unless another canvas's copy already has that (NEW-87). */
+  keyOf(canvas: string, id: string): string;
+  /** NEW-87: private.back_up. */
+  backUp(canvas: string): void;
   /** Every save_items call, in order. */
   readonly calls: { writer: string; writes: Row[] }[];
   /** The role save_items sees for the caller. */
@@ -44,7 +48,7 @@ export interface FakeSupabase {
 
 export function fakeSupabase(user = "u1"): FakeSupabase {
   const items = new Map<string, ItemRow>();
-  const tables: Record<string, Row[]> = { members: [], folders: [], preferences: [], canvas_stats: [], canvases: [] };
+  const tables: Record<string, Row[]> = { members: [], folders: [], preferences: [], canvas_stats: [], canvases: [], canvas_backups: [] };
   const calls: { writer: string; writes: Row[] }[] = [];
   let version = 0;
   const nextval = () => {
@@ -52,12 +56,50 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
     for (const c of tables.canvases) version = Math.max(version, (c.name_ver as number) ?? 0);
     return ++version;
   };
+  const keyOf = (canvas: string, id: string) => {
+    const copy = `${canvas}/${id}`;
+    const stored = items.get(id);
+    return items.has(copy) || (stored && stored.canvas_id !== canvas) ? copy : id;
+  };
+  const addCanvas = (id: string, name: string): Row => {
+    const row: Row = { id, name, name_ver: nextval(), name_writer: null };
+    tables.canvases.push(row);
+    // The canvases_add_owner trigger.
+    tables.members.push({ canvas_id: id, user_id: fake.user, role: "owner", ink: 0, folder_id: null, ord: 0, last_opened: 0, view: {}, canvases: row });
+    return row;
+  };
+  /** NEW-87: private.fill_canvas. */
+  const fillCanvas = (canvas: string, archived: Row[]) => {
+    const v = nextval();
+    for (const i of archived) {
+      const groups = i.groups as string[];
+      const each = <T,>(value: T) => Object.fromEntries(groups.map((g) => [g, value]));
+      items.set(keyOf(canvas, i.id as string), {
+        canvas_id: canvas, id: i.id as string, kind: i.kind as string, data: i.data as Record<string, unknown>, vers: each(v), writers: each("restore"),
+        ver: v, create_key: crypto.randomUUID(), create_ver: v, deleted: false, updated_by: fake.user,
+      });
+    }
+    const ords = [...tables.members, ...tables.folders].map((r) => r.ord as number);
+    tables.members.find((m) => m.canvas_id === canvas)!.ord = Math.min(...ords) - 10;
+  };
   let waiting: { run: () => Promise<Result>; resolve: (r: Promise<Result>) => void }[] = [];
   const listeners: ((event: string) => void)[] = [];
   const fake: FakeSupabase = {
     client: null as unknown as SupabaseClient,
     items,
     tables,
+    keyOf,
+    backUp(canvas) {
+      const c = tables.canvases.find((x) => x.id === canvas);
+      const rows = [...items.values()].filter((r) => r.canvas_id === canvas && !r.deleted);
+      if (!c || rows.length === 0) return;
+      tables.canvas_backups.push({
+        id: crypto.randomUUID(), canvas_id: canvas, name: c.name, taken_at: new Date().toISOString(),
+        ver: Math.max(c.name_ver as number, ...rows.map((r) => r.ver)),
+        question_count: rows.filter((r) => r.kind === "node" && (r.data.type ?? "question") === "question").length,
+        items: structuredClone(rows.map((r) => ({ id: r.id, kind: r.kind, data: r.data, groups: Object.keys(r.vers).filter((g) => g !== "deleted") }))),
+      });
+    },
     calls,
     role: "owner",
     user,
@@ -93,7 +135,8 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
       let accepted: Record<string, number> = {};
       const refused: string[] = [];
       let reason: string | null = null;
-      const stored = items.get(id);
+      const key = keyOf(canvas, id);
+      const stored = items.get(key);
       let r: ItemRow | undefined = stored;
       let changed = false;
       const groups = (w.groups ?? {}) as Record<string, { base?: number | null; fields?: Record<string, unknown> }>;
@@ -111,7 +154,7 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
             r.vers[g] = v;
             r.writers[g] = writer;
           }
-          items.set(id, r);
+          items.set(key, r);
         }
         reason = "items_pkey";
       } else if (w.op === "create" && !stored) {
@@ -128,7 +171,7 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
           reason = violated;
           accepted = {};
           r = undefined;
-        } else items.set(id, r);
+        } else items.set(key, r);
       } else if (!stored) reason = "missing";
       else if (w.op === "create" && stored.create_key !== w.createKey) reason = "id taken";
       else if (w.op === "delete") {
@@ -171,7 +214,7 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
       if (changed && r) {
         r.ver = Math.max(r.ver, ...Object.values(accepted));
         r.updated_by = fake.user;
-        items.set(id, r);
+        items.set(key, r);
       }
       return {
         id,
@@ -214,6 +257,15 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
         canvas.name_writer = params.p_writer;
         return { data: { reason: null, nameVersion: canvas.name_ver }, error: null, status: 200 };
       }
+      if (name === "import_canvas" || name === "restore_backup") {
+        const backup = tables.canvas_backups.find((b) => b.id === params.p_backup);
+        if (name === "restore_backup" && !backup) return { data: null, error: { code: "P0002", message: "no such backup" }, status: 400 };
+        const gone = backup && !tables.canvases.some((c) => c.id === backup.canvas_id);
+        const canvas = gone ? (backup.canvas_id as string) : crypto.randomUUID();
+        addCanvas(canvas, (gone ? backup.name : (params.p_copy_name ?? params.p_name)) as string);
+        fillCanvas(canvas, structuredClone((backup?.items ?? params.p_items) as Row[]));
+        return { data: canvas, error: null, status: 200 };
+      }
       return { data: null, error: { message: `no rpc ${name}` }, status: 404 };
     };
     if (!fake.hold) return run();
@@ -231,6 +283,14 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
         for (const r of rows) Object.assign(r, q.payload);
       } else if (q.op === "delete") {
         if (table === "items") throw new Error("delete on items is revoked");
+        if (table === "canvases") {
+          // The backup trigger, then the cascades.
+          for (const { id } of rows) {
+            fake.backUp(id as string);
+            for (const [key, item] of items) if (item.canvas_id === id) items.delete(key);
+            tables.members = tables.members.filter((m) => m.canvas_id !== id);
+          }
+        }
         tables[table] = (tables[table] ?? []).filter((r) => !rows.includes(r));
       } else if (q.op === "insert" || q.op === "upsert") {
         const key = table === "preferences" ? "user_id" : "id";
@@ -238,16 +298,12 @@ export function fakeSupabase(user = "u1"): FakeSupabase {
         if (existing && q.op === "insert") return { data: null, error: { code: "23505", message: "duplicate" }, status: 409 };
         if (existing) Object.assign(existing, q.payload);
         else {
-          const stored: Row = { [key]: fake.user, ...q.payload };
-          if (table === "canvases") {
-            // The schema's defaults and the canvases_add_owner trigger.
-            stored.name ??= "Untitled canvas";
-            stored.name_ver = nextval();
-            stored.name_writer = null;
-            (tables.members ??= []).push({ canvas_id: stored.id, user_id: fake.user, role: "owner", ink: 0, folder_id: null, ord: 0, last_opened: 0, view: {}, canvases: { id: stored.id, name: stored.name, name_ver: stored.name_ver } });
+          if (table === "canvases") rows = [addCanvas(q.payload!.id as string, "Untitled canvas")];
+          else {
+            const stored: Row = { [key]: fake.user, ...q.payload };
+            (tables[table] ??= []).push(stored);
+            rows = [stored];
           }
-          (tables[table] ??= []).push(stored);
-          rows = [stored];
         }
         if (existing) rows = [existing];
       }

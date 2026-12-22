@@ -98,6 +98,11 @@ export interface Sync {
   state(): SaveState;
   subscribe(listener: () => void): () => void;
   /**
+   * NEW-87: sends everything waiting now. True once nothing is unsaved; false when something is and saving
+   * is failing, offline or halted. For acts that read the account back: a download, a list of backups.
+   */
+  settled(): Promise<boolean>;
+  /**
    * ACCT-031, ACCT-074: halts saving, empties this user's pending entries, then signs this browser
    * out (local scope). The engine's own auth listener knows this SIGNED_OUT was asked for, so it is
    * never mistaken for a lost session. Also the last step after `delete_account()` (ACCT-032).
@@ -1333,6 +1338,23 @@ class Engine implements SyncInternals {
     for (const l of this.#listeners) l();
   }
 
+  settled(): Promise<boolean> {
+    // Also ends a backoff, so one failed save earlier is tried again before this answers.
+    for (const outbox of this.#outboxes.values()) void outbox.flushNow();
+    void this.#records.flushNow();
+    return new Promise((resolve) => {
+      let stop = () => {};
+      const check = () => {
+        const { unsaved, retrying, online, halted } = this.state();
+        if (unsaved && online && !retrying && !halted) return;
+        stop();
+        resolve(!unsaved);
+      };
+      stop = this.subscribe(check);
+      check();
+    });
+  }
+
   sessionLost(): void {
     if (this.halted) return;
     const unsaved = this.state().unsaved;
@@ -1380,6 +1402,7 @@ export async function startSync(deps: SyncDeps): Promise<Sync> {
   return {
     state: () => engine.state(),
     subscribe: (l) => engine.subscribe(l),
+    settled: () => engine.settled(),
     signOut: () => engine.signOut(),
     stop: () => engine.stop(),
     [internals]: engine,

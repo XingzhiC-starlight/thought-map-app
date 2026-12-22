@@ -10,6 +10,11 @@ export interface WorldStore {
   view(): World;
   subscribe(listener: () => void): () => void;
   act(changes: readonly WorldChange[]): void;
+  /**
+   * NEW-87: reads the account's world as it is now. Of what it holds, only the canvases in `added`, which the
+   * server has just made, join this tab's world; everything else here keeps following the tab's own changes.
+   */
+  load(added?: readonly CanvasId[]): Promise<World>;
 }
 
 /** WS-003: entering sets atHome false and curCanvasId, and stamps lastOpened. Never touches ord. */
@@ -108,6 +113,16 @@ class WorldHolder implements WorldStore {
     const whole = changes.map((c): WorldChange => (c.op === "preferences" ? { op: "preferences", patch: { ...view.preferences, ...c.patch } } : c));
     this.sync[internals].records().put(whole);
     this.#changed();
+  }
+  async load(added: readonly CanvasId[] = []): Promise<World> {
+    const s = this.sync[internals];
+    const fresh = await loadWorld(s.client, s.user);
+    if (added.length > 0) {
+      const isAdded = (c: CanvasEntry) => added.includes(c.id);
+      this.#loaded = { ...this.#loaded, canvases: [...this.#loaded.canvases.filter((c) => !isAdded(c)), ...fresh.canvases.filter(isAdded)] };
+      this.#changed();
+    }
+    return fresh;
   }
   #changed(): void {
     this.#view = null;

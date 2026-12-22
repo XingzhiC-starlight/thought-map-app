@@ -3,6 +3,7 @@ import type { CanvasId } from "@/lib/model";
 import { isSuperseded, openCanvas, openWorld, startSync, realtimeFeed, type CanvasSession, type Notice, type Sync, type WorldStore, StoreProvider } from "@/lib/store";
 import { SIGN_IN_REQUIRED } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import type { Account } from "./account";
 import { Canvas } from "./Canvas";
 import { SignIn } from "./SignIn";
 import { Toast, useToast } from "./Toast";
@@ -125,6 +126,11 @@ export default function App() {
   }
 
   const signedIn = screen.kind === "workspace" || screen.kind === "canvas" ? screen : null;
+  // Signing out an anonymous account would orphan its canvases, so the menu offers it only with sign-in on.
+  const account: Account = {
+    email: signedIn?.email ?? "",
+    groups: SIGN_IN_REQUIRED ? [[{ label: "Sign out", run: requestSignOut }]] : [],
+  };
 
   return (
     <>
@@ -153,12 +159,9 @@ export default function App() {
       {signedIn && (
         <StoreProvider sync={signedIn.sync} world={signedIn.world} canvas={signedIn.kind === "canvas" && typeof signedIn.canvas !== "string" ? signedIn.canvas : null}>
           {signedIn.kind === "workspace" && (
-            // Signing out an anonymous account would orphan its canvases, so the menu offers it only with sign-in on.
             <Workspace
               world={signedIn.world}
-              email={signedIn.email}
-              signOut={SIGN_IN_REQUIRED ? requestSignOut : null}
-              deleteAccount={null}
+              account={account}
               enter={(id) => void enter(id)}
               toast={showToast}
             />
@@ -169,9 +172,7 @@ export default function App() {
               world={signedIn.world}
               leave={() => leave(signedIn.canvas)}
               toast={showToast}
-              email={signedIn.email}
-              signOut={SIGN_IN_REQUIRED ? requestSignOut : null}
-              deleteAccount={null}
+              account={account}
             />
           )}
         </StoreProvider>

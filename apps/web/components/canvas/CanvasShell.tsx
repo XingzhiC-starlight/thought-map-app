@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useCanvasView, useWorld, type CanvasSession, type WorldStore } from "@/lib/store";
 import type { DocId } from "@/lib/model";
 import { FRESH_POSTURE } from "@/lib/world";
+import type { Account } from "../account";
 import { Controller, ControllerContext, useCtl } from "./controller";
 import { DocPane } from "./DocPane";
 import { IdeatorConnector } from "./ideator";
@@ -20,20 +21,18 @@ export interface ShellProps {
   readonly world: WorldStore;
   readonly leave: () => void;
   readonly toast: (text: string) => void;
-  readonly email: string;
-  readonly signOut: (() => void) | null;
-  readonly deleteAccount: (() => void) | null;
+  readonly account: Account;
 }
 
-export function CanvasShell({ session, world, leave, toast, email, signOut, deleteAccount }: ShellProps) {
+export function CanvasShell({ session, world, leave, toast, account }: ShellProps) {
   const posture = useWorld((w) => w.canvases.find((c) => c.id === session.id)?.placement.view);
   const [{ shell, ctl }] = useState(() => {
     const shell = new Shell(initialShell(posture ?? FRESH_POSTURE));
     return { shell, ctl: new Controller(session, world, shell, toast, leave) };
   });
   useLayoutEffect(() => {
-    ctl.setAccount({ email, signOut, deleteAccount });
-  }, [ctl, email, signOut, deleteAccount]);
+    ctl.setAccount(account);
+  }, [ctl, account]);
   useEffect(() => ctl.start(), [ctl]);
   useKeyboard(ctl);
   useClipboard(ctl);

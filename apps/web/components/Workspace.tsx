@@ -1,10 +1,11 @@
 import "./workspace.css";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { newCanvasId, newFolderId, type CanvasId, type FolderId } from "@/lib/model";
 import { useStatusWord, useWorld, type WorldChange, type WorldStore } from "@/lib/store";
 import type { CanvasEntry, Folder, World } from "@/lib/world";
 import { FRESH_POSTURE } from "@/lib/world";
 import { paint } from "@/lib/paint";
+import type { Account } from "./account";
 import { Compass } from "./Brand";
 import { NightSwitch } from "./NightSwitch";
 import { StatusWord } from "./StatusWord";
@@ -13,9 +14,7 @@ import { StatusWord } from "./StatusWord";
 
 type Props = {
   world: WorldStore;
-  email: string;
-  signOut: (() => void) | null;
-  deleteAccount: (() => void) | null;
+  account: Account;
   enter: (id: CanvasId) => void;
   toast: (text: string) => void;
 };
@@ -51,7 +50,7 @@ const metaOf = (i: Item, w: World) => {
   return i.c.role === "viewer" ? `${base} · View only` : i.c.shared ? `${base} · Shared` : base;
 };
 
-export function Workspace({ world, email, signOut, deleteAccount, enter, toast }: Props) {
+export function Workspace({ world, account, enter, toast }: Props) {
   const w = useWorld((x) => x);
   const word = useStatusWord("workspace");
   const prefs = w.preferences;
@@ -60,7 +59,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
   const folder = loc ? w.folders.find((f) => f.id === loc)! : null;
   const [menu, setMenu] = useState<string | null>(null);
   const [sub, setSub] = useState(false);
-  const [account, setAccount] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [drillKey, setDrillKey] = useState(0);
@@ -88,7 +87,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (dialog) return setDialog(null);
-      if (account) return setAccount(false);
+      if (accountOpen) return setAccountOpen(false);
       if (menu) return setMenu(null);
       if (renaming) return;
       goRoot();
@@ -97,17 +96,17 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
     return () => window.removeEventListener("keydown", onKey);
   });
   useEffect(() => {
-    if (!menu && !account) return;
+    if (!menu && !accountOpen) return;
     const onDown = (e: MouseEvent) => {
       if (!(e.target as Element).closest?.(".menu, .tile-more, .account-button")) {
         setMenu(null);
-        setAccount(false);
+        setAccountOpen(false);
         setSub(false);
       }
     };
     document.addEventListener("mousedown", onDown, true);
     return () => document.removeEventListener("mousedown", onDown, true);
-  }, [menu, account]);
+  }, [menu, accountOpen]);
 
   /** WS-014. */
   const create = () => {
@@ -289,7 +288,7 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
       onClick={(e) => {
         e.stopPropagation();
         cancelOpen();
-        setAccount(false);
+        setAccountOpen(false);
         setSub(false);
         setMenu(menu === idOf(i) ? null : idOf(i));
       }}
@@ -325,36 +324,35 @@ export function Workspace({ world, email, signOut, deleteAccount, enter, toast }
           </button>
         </div>
         <NightSwitch className="icon-button" />
-        {(email || signOut || deleteAccount) && (
-        <div className="account">
-          <button
-            className="icon-button account-button"
-            title="Account"
-            onClick={() => {
-              cancelOpen();
-              setMenu(null);
-              setAccount((o) => !o);
-            }}
-          >
-            ⋮
-          </button>
-          {account && (
-            <div className="menu" role="menu">
-              {email && <div className="menu-email">{email}</div>}
-              {(signOut || deleteAccount) && <div className="menu-divider" />}
-              {signOut && (
-                <button className="menu-row" role="menuitem" onClick={signOut}>
-                  Sign out
-                </button>
-              )}
-              {deleteAccount && (
-                <button className="menu-row danger" role="menuitem" onClick={deleteAccount}>
-                  Delete account…
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+        {(account.email || account.groups.length > 0) && (
+          <div className="account">
+            <button
+              className="icon-button account-button"
+              title="Account"
+              onClick={() => {
+                cancelOpen();
+                setMenu(null);
+                setAccountOpen((o) => !o);
+              }}
+            >
+              ⋮
+            </button>
+            {accountOpen && (
+              <div className="menu" role="menu">
+                {account.email && <div className="menu-email">{account.email}</div>}
+                {account.groups.map((rows, i) => (
+                  <Fragment key={i}>
+                    {(i > 0 || account.email) && <div className="menu-divider" />}
+                    {rows.map((r) => (
+                      <button key={r.label} className={r.danger ? "menu-row danger" : "menu-row"} role="menuitem" onClick={() => (setAccountOpen(false), r.run())}>
+                        {r.label}
+                      </button>
+                    ))}
+                  </Fragment>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </header>
       <section className="workspace-content">

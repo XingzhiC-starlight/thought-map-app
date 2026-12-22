@@ -191,21 +191,20 @@ export function MapSettingsPanel() {
       <button className="check-row" onClick={() => ctl.setPrefs({ settings: { grid: !settings.grid } })}>
         <span className={settings.grid ? "check on" : "check"}>{settings.grid ? "✓" : ""}</span>Grid
       </button>
-      {(account.email || account.signOut || account.deleteAccount) && (
+      {account.email && (
         <div className="account-rows">
-          {account.email && <div className="account-email">{account.email}</div>}
-          {account.signOut && (
-            <button className="account-row" onClick={account.signOut}>
-              Sign out
-            </button>
-          )}
-          {account.deleteAccount && (
-            <button className="account-row danger" onClick={account.deleteAccount}>
-              Delete account…
-            </button>
-          )}
+          <div className="account-email">{account.email}</div>
         </div>
       )}
+      {account.groups.map((rows, i) => (
+        <div key={i} className="account-rows">
+          {rows.map((r) => (
+            <button key={r.label} className={r.danger ? "account-row danger" : "account-row"} onClick={() => (ctl.shell.set({ settings: false }), r.run())}>
+              {r.label}
+            </button>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

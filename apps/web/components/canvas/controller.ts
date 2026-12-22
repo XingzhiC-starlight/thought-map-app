@@ -22,6 +22,7 @@ import {
 } from "@/lib/model";
 import { HeldElsewhere, type CanvasSession, type Field, type Grip, type Loss, type Stack, type StepMemo, type WorldStore } from "@/lib/store";
 import type { DocState, Posture, Preferences } from "@/lib/world";
+import type { Account } from "../account";
 import { FACTORY_SIZE, boxOf, readingOrder, unionBox, type Point } from "./geometry";
 import {
   addedToast,
@@ -95,8 +96,8 @@ export class Controller {
   /** CLIP-009. */
   pasteCascade = { at: null as Point | null, count: 0 };
   /** ACCT-030: the account rows in MAP SETTINGS. */
-  account: { email: string; signOut: (() => void) | null; deleteAccount: (() => void) | null } = { email: "", signOut: null, deleteAccount: null };
-  setAccount(account: Controller["account"]): void {
+  account: Account = { email: "", groups: [] };
+  setAccount(account: Account): void {
     this.account = account;
   }
   /** KEY-010 rung 2: open menus outside the shell state (library rows, page menus) close themselves. */

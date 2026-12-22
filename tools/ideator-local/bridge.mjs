@@ -17,8 +17,9 @@
 // result, or answered `isError`, as it does when Ideator refuses the call or can't be reached), so
 // the map asks again on a later feed, and 503, moving nothing, while it has no helper to ask.
 //
-// Settings, all optional: IDEATOR_FOLDER (default ~/Documents/Ideator Local), IDEATOR_BRIDGE_PORT
-// (55340), IDEATOR_SOURCE_ID ("ideator-local"), IDEATOR_SOURCE_NAME ("Ideator Local"),
+// Settings, all optional: IDEATOR_FOLDER (default ~/Documents/Ideator Local, Ideator Local's own
+// folder; only for another folder does the helper get -CardsFolder), IDEATOR_BRIDGE_PORT (55340),
+// IDEATOR_SOURCE_ID ("ideator-local"), IDEATOR_SOURCE_NAME ("Ideator Local"),
 // IDEATOR_ALLOWED_ORIGINS (comma-separated origins beyond localhost and the deployed app),
 // IDEATOR_HELPER (Ideator's helper, <app>/Contents/Helpers/ideator-mcp; without it the writes are
 // off), IDEATOR_HELPER_TIMEOUT_MS (how long a move may take, 75000).
@@ -30,7 +31,8 @@ import path from "node:path";
 import { archiveCards, readCards, unarchiveCards } from "./cards.mjs";
 
 const PORT = Number(process.env.IDEATOR_BRIDGE_PORT ?? 55340);
-const FOLDER = path.resolve(process.env.IDEATOR_FOLDER ?? path.join(os.homedir(), "Documents", "Ideator Local"));
+const OWN_FOLDER = path.join(os.homedir(), "Documents", "Ideator Local");
+const FOLDER = path.resolve(process.env.IDEATOR_FOLDER ?? OWN_FOLDER);
 const SOURCE = {
   kind: "ideator",
   id: process.env.IDEATOR_SOURCE_ID ?? "ideator-local",
@@ -44,6 +46,8 @@ const BODY_LIMIT = 1 << 20;
 const timeout = Number(process.env.IDEATOR_HELPER_TIMEOUT_MS);
 const HELPER = {
   path: process.env.IDEATOR_HELPER ? path.resolve(process.env.IDEATOR_HELPER) : null,
+  // No arguments reach Ideator Local's normal run; -CardsFolder reaches its run on another folder.
+  args: FOLDER === OWN_FOLDER ? [] : ["-CardsFolder", FOLDER],
   timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : HELPER_TIMEOUT_MS,
 };
 

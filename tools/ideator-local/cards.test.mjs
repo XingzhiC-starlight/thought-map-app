@@ -205,7 +205,7 @@ async function withCards(files, plan, body) {
   const folder = await folderWith(files);
   const fake = await fakeHelper(plan);
   try {
-    await body({ folder, fake, helper: { path: fake.path, timeoutMs: 5000 } });
+    await body({ folder, fake, helper: { path: fake.path, args: ["-CardsFolder", folder], timeoutMs: 5000 } });
   } finally {
     await rm(folder, { recursive: true, force: true });
     await rm(fake.dir, { recursive: true, force: true });
@@ -338,8 +338,8 @@ test("a move that couldn't be asked is a failed call: a JSON-RPC error, an answe
       assert.match(result.failedCalls[0], why, mode);
     });
   }
-  await withCards({ [`Archive/Idea — ${A}.md`]: "# Idea\n" }, [{ do: "move" }], async ({ folder }) => {
-    const result = await unarchiveCards(folder, [{ ref: A, to: "current" }], { path: path.join(folder, "no-such-helper"), timeoutMs: 5000 });
+  await withCards({ [`Archive/Idea — ${A}.md`]: "# Idea\n" }, [{ do: "move" }], async ({ folder, helper }) => {
+    const result = await unarchiveCards(folder, [{ ref: A, to: "current" }], { ...helper, path: path.join(folder, "no-such-helper") });
     assert.deepEqual(result.refused, [{ ref: A, why: "stayed" }]);
     assert.match(result.failedCalls[0], /^archive to current: the helper didn't start: .*ENOENT/);
   });
@@ -357,9 +357,9 @@ test("the folder is read again after a move that couldn't be asked: a card Ideat
 });
 
 test("a helper that never answers is killed at the timeout, and its move is a failed call", async () => {
-  await withCards({ [`Idea — ${A}.md`]: "# Idea\n" }, [{ do: "hang" }], async ({ folder, fake }) => {
+  await withCards({ [`Idea — ${A}.md`]: "# Idea\n" }, [{ do: "hang" }], async ({ folder, fake, helper }) => {
     const started = Date.now();
-    const result = await archiveCards(folder, [A], { path: fake.path, timeoutMs: 400 });
+    const result = await archiveCards(folder, [A], { ...helper, timeoutMs: 400 });
     assert.ok(Date.now() - started < 3000);
     assert.deepEqual(result.refused, [{ ref: A, why: "stayed" }]);
     assert.deepEqual(result.failedCalls, ["current to archive: the helper gave no answer within 0.4 s"]);

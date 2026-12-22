@@ -57,7 +57,7 @@ Add a new file to `supabase/migrations/` with `npx supabase migration new <name>
 
 ## Backups
 
-The database backs itself up, with no server of its own to run. `supabase/migrations/20261222120000_backups.sql` schedules `private.back_up_all()` with pg_cron at 7 minutes past every hour. It adds a row to `canvas_backups` for each canvas that changed since its last backup, then deletes what is too old: it keeps every backup of the last day, then the last one of each day for 30 days. Deleting a canvas backs it up first, and an existing canvas always keeps its newest backup. ACCT-090 to ACCT-097 in the specification have the rules and the format of the downloaded file.
+The database backs itself up, with no server of its own to run. `supabase/migrations/20261222224732_backups.sql` schedules `private.back_up_all()` with pg_cron at 7 minutes past every hour. It adds a row to `canvas_backups` for each canvas that changed since its last backup, then deletes what is too old: it keeps every backup of the last day, then the last one of each day for 30 days. Deleting a canvas backs it up first, and an existing canvas always keeps its newest backup. ACCT-090 to ACCT-097 in the specification have the rules and the format of the downloaded file.
 
 To make a backup now on the local Supabase, run this in `apps/web`:
 

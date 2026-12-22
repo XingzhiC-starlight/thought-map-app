@@ -2,7 +2,7 @@ import { parseItemRow, type Inbound } from "@/lib/items";
 import { isMalformed, type ItemKind, type JsonObject, type Malformed } from "@/lib/model";
 
 // NEW-87: the downloaded file, format 1, and the one item shape it shares with a backup's `items` and
-// import_canvas's argument (supabase/migrations/20261222120000_backups.sql).
+// import_canvas's argument (supabase/migrations/20261222224732_backups.sql).
 
 export interface ArchiveItem {
   readonly id: string;
